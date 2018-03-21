@@ -318,6 +318,11 @@ void test_scale_power()
             );
         }
 
+    if(D::has_infinity)
+        {
+        BOOST_TEST_EQUAL( 0, scale_power( 9,   D::infinity(),   D::infinity()));
+        }
+
     // Test positive and negative zeros.
 
     BOOST_TEST_EQUAL( 0, scale_power( 9,               0.0,               0.0));
