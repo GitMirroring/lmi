@@ -22,9 +22,40 @@
 #include "pchfile.hpp"
 
 #include "test_tools.hpp"
+#include "timer.hpp"
+
+#include <numeric>
+#include <vector>
 
 int test_main(int, char*[])
 {
+    std::vector<long long int>v(10'000'000);
+    std::iota(v.begin(), v.end(), 1);
+
+    {
+    Timer timer;
+    unsigned long long int sum = 0LL;
+    for(unsigned long long int j = 0; j < v.size(); ++j) sum += v.at(j);
+    std::cout << sum << " sum with at()\n"
+        << timer.stop().elapsed_msec_str() << std::endl;
+    }
+
+    {
+    Timer timer;
+    unsigned long long int sum = 0LL;
+    for(unsigned long long int j = 0; j < v.size(); ++j) sum += v[j];
+    std::cout << sum << " sum with []\n"
+        << timer.stop().elapsed_msec_str() << std::endl;
+    }
+
+    {
+    Timer timer;
+    unsigned long long int sum = 0LL;
+    for(auto const& i : v) sum += i;
+    std::cout << sum << " sum with ranged-for\n"
+        << timer.stop().elapsed_msec_str() << std::endl;
+    }
+
     return 0;
 }
 

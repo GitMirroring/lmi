@@ -907,6 +907,7 @@ safely_dereference_as_test$(EXEEXT): \
 sandbox_test$(EXEEXT): \
   $(common_test_objects) \
   sandbox_test.o \
+  timer.o \
 
 snprintf_test$(EXEEXT): \
   $(common_test_objects) \
