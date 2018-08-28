@@ -114,8 +114,8 @@ inline tier_entity_adapter::tier_entity_adapter
     (std::vector<double>& limits
     ,std::vector<double>& values
     )
-    :limits_ (&limits)
-    ,values_ (&values)
+    :limits_ {&limits}
+    ,values_ {&values}
 {
     if(limits.size() != values.size())
         {
