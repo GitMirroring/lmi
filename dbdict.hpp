@@ -34,7 +34,7 @@
 
 /// Cached product database.
 
-class LMI_SO DBDictionary final
+class LMI_SO DBDictionary
     :public xml_serializable  <DBDictionary>
     ,public MemberSymbolTable <DBDictionary>
     ,public cache_file_reads  <DBDictionary>
@@ -48,7 +48,7 @@ class LMI_SO DBDictionary final
     DBDictionary();
     DBDictionary(std::string const& filename);
 
-    ~DBDictionary() override = default;
+    ~DBDictionary() override;
 
     database_entity const& datum(std::string const&) const;
 
@@ -67,9 +67,13 @@ class LMI_SO DBDictionary final
 
     database_entity& datum(std::string const&);
 
+  public:
+    virtual void CrawlingChaos();
+  protected:
     void WriteDB(std::string const& filename) const;
     void Add(database_entity const&);
     void InitDB();
+  private:
 
     // A temporary expedient.
     void Nyarlathotep();

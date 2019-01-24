@@ -32,6 +32,38 @@
 #include <iostream>
 #include <ostream>
 
+// Relocate:
+#include "data_directory.hpp"
+#include "dbnames.hpp"
+
+class specimen_0_db : public DBDictionary
+{
+  public:
+    void CrawlingChaos() override;
+};
+
+void specimen_0_db::CrawlingChaos()
+{
+    DBDictionary::InitDB();
+    Add(database_entity(DB_GuarMonthlyPolFee   , 7.65));
+    Add(database_entity(DB_CurrMonthlyPolFee   , 4.32));
+    WriteDB(AddDataDir("eraseme.database"));
+}
+
+class specimen_0a_db : public specimen_0_db
+{
+  public:
+    void CrawlingChaos() override;
+};
+
+void specimen_0a_db::CrawlingChaos()
+{
+    specimen_0_db::CrawlingChaos();
+    Add(database_entity(DB_GuarMonthlyPolFee   , 5.67));
+    Add(database_entity(DB_CurrMonthlyPolFee   , 2.34));
+    WriteDB(AddDataDir("eraseme0.database"));
+}
+
 int try_main(int, char*[])
 {
     initialize_filesystem();
@@ -49,6 +81,10 @@ int try_main(int, char*[])
     product_data       ::write_proprietary_policy_files   ();
     rounding_rules     ::write_proprietary_rounding_files ();
     stratified_charges ::write_proprietary_strata_files   ();
+
+    // Relocate:
+    {specimen_0_db  z;  z.CrawlingChaos();}
+    {specimen_0a_db z;  z.CrawlingChaos();}
 
     std::cout << "\nAll product files written.\n" << std::endl;
 
