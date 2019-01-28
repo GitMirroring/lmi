@@ -34,7 +34,7 @@
 
 /// Cached product database.
 
-class LMI_SO DBDictionary final
+class LMI_SO DBDictionary
     :public xml_serializable  <DBDictionary>
     ,public MemberSymbolTable <DBDictionary>
     ,public cache_file_reads  <DBDictionary>
@@ -57,6 +57,9 @@ class LMI_SO DBDictionary final
 
     void InitAntediluvian();
 
+  protected:
+    virtual void specify() {}
+
   private:
     DBDictionary(DBDictionary const&) = delete;
     DBDictionary& operator=(DBDictionary const&) = delete;
@@ -67,11 +70,14 @@ class LMI_SO DBDictionary final
 
     database_entity& datum(std::string const&);
 
+  protected:
+  public:
     void WriteDB(std::string const& filename) const;
     void Add(database_entity const&);
+  private:
     void InitDB();
 
-    // A temporary expedient.
+    // A temporary expedient soon to be banished forevermore.
     void Nyarlathotep();
 
     // xml_serializable required implementation.

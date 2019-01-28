@@ -32,9 +32,99 @@
 #include <iostream>
 #include <ostream>
 
+// Experimental:
+#include "data_directory.hpp"
+#include "dbnames.hpp"
+
+class E0 : public DBDictionary { public: void specify() override; };
+class E1 : public E0           { public: void specify() override; };
+
+void E0::specify()
+{
+    Add(database_entity(DB_GuarMonthlyPolFee   , 7.65));
+    Add(database_entity(DB_CurrMonthlyPolFee   , 4.32));
+}
+
+void E1::specify()
+{
+    // Calling this is crucial, but unfortunately possible to forget:
+    E0::specify();
+    // Perhaps it should be a ctor instead?
+
+//  Add(database_entity(DB_CurrMonthlyPolFee   , 4.32));
+    Add({DB_CurrMonthlyPolFee   , 4.32, "Four thirty-two."});
+
+    // Forbid substandard table ratings with simplified or guaranteed issue.
+    int dim_uw_basis[e_number_of_axes] = {1, 1, 1, 1, 5, 1, 1};
+    //                              med  para nonmed   SI     GI
+    double allow_substd_table[] = {true, true, true, false, false};
+    Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table});
+// Also try one with a gloss...
+    Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table, "Gloss..."});
+}
+
+class F0 : public DBDictionary { public: F0(); };
+class F1 : public F0           { public: F1(); };
+
+F0::F0()
+{
+    Add(database_entity(DB_GuarMonthlyPolFee   , 7.65));
+    Add(database_entity(DB_CurrMonthlyPolFee   , 4.32));
+}
+
+F1::F1()
+{
+//  F0::F0(); // called implicitly
+
+//  Add(database_entity(DB_CurrMonthlyPolFee   , 4.32));
+    Add({DB_CurrMonthlyPolFee   , 4.32, "Four thirty-two."});
+
+    // Forbid substandard table ratings with simplified or guaranteed issue.
+    int dim_uw_basis[e_number_of_axes] = {1, 1, 1, 1, 5, 1, 1};
+    //                              med  para nonmed   SI     GI
+    double allow_substd_table[] = {true, true, true, false, false};
+    Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table});
+// Also try one with a gloss...
+    Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table, "Gloss..."});
+}
+
+// free fn: convenient, but can't use inheritance
+void specimen9()
+{
+    DBDictionary z;
+    z.Add(database_entity(DB_GuarMonthlyPolFee   , 7.65));
+    z.Add({DB_CurrMonthlyPolFee   , 4.32, "Four thirty-two."});
+
+    // Forbid substandard table ratings with simplified or guaranteed issue.
+    int dim_uw_basis[e_number_of_axes] = {1, 1, 1, 1, 5, 1, 1};
+    //                              med  para nonmed   SI     GI
+    double allow_substd_table[] = {true, true, true, false, false};
+    z.Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table});
+// Also try one with a gloss...
+    z.Add({DB_AllowSubstdTable, e_number_of_axes, dim_uw_basis, allow_substd_table, "Yup!"});
+
+    z.WriteDB(AddDataDir("specimen9.database"));
+}
+
 int try_main(int, char*[])
 {
     initialize_filesystem();
+
+// Experimental:
+    specimen9();
+
+    E0 e0;
+//  e0.InitDB(); // instead, do this in base-class default ctor
+    e0.specify();
+    e0.WriteDB(AddDataDir("specimen0.database"));
+
+    E1 e1;
+    e1.specify();
+    e1.WriteDB(AddDataDir("specimen1.database"));
+
+    F0().WriteDB(AddDataDir("specimen0f.database"));
+
+    F1().WriteDB(AddDataDir("specimen1f.database"));
 
     std::cout << "Generating product files." << std::endl;
 

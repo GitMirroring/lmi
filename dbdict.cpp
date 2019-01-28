@@ -89,6 +89,7 @@ database_entity value_cast<database_entity>(std::string const&)
 DBDictionary::DBDictionary()
 {
     ascribe_members();
+    InitDB();
 }
 
 DBDictionary::DBDictionary(std::string const& filename)
@@ -501,7 +502,13 @@ void DBDictionary::write_proem
     ::write_proem(document, file_leaf_name);
 }
 
-/// Set a value. (The historical name "Add" is now misleading.)
+/// Set a value. (The historical name "Add" is now misleading.) 'set()' instead?
+/// The classic sgi documentation for std::map said:
+///   operator[] is extremely simple: m[k] is equivalent to
+///   (*((m.insert(value_type(k, data_type()))).first)).second.
+/// 'Add' was the name of a similar function in a pre-STL container
+/// library. 'insert' is obviously a poor name here; 'operator[]'
+/// might be too cute.
 
 void DBDictionary::Add(database_entity const& e)
 {
