@@ -225,8 +225,12 @@ void wx_table_generator::output_headers
             ,headers_by_line.begin() + (1 + i) * number_of_columns
             );
         x = left_margin_;
-if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << " RETURNING" << LMI_FLUSH;
-if(0 == lmi::ssize(all_columns_)) {pos_y = anticipated_pos_y; return;}
+if(0 == lmi::ssize(all_columns_))
+  {
+  warning() << __LINE__ << " RETURNING" << LMI_FLUSH;
+  pos_y = anticipated_pos_y;
+  return;
+  }
         do_output_single_row(x, pos_y, nth_line);
         }
 
