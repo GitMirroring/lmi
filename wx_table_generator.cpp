@@ -375,10 +375,6 @@ void wx_table_generator::output_horz_separator
         {
         warning() << "assertion would have failed" << LMI_FLUSH; return;
         }
-    if(!(end_column <= lmi::ssize(all_columns())))
-        {
-        warning() << "assertion would have failed" << LMI_FLUSH; return;
-        }
     LMI_ASSERT(begin_column < end_column);
     LMI_ASSERT(end_column <= lmi::ssize(all_columns()));
 
