@@ -142,7 +142,6 @@ std::vector<int> set_column_widths
             ;
         warning() << "Not enough room for even the first column." << LMI_FLUSH;
 //      alarum() << "Not enough room for even the first column." << LMI_FLUSH;
-// Add a unit test for zero columns!
         }
 
 if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;

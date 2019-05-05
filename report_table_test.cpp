@@ -399,6 +399,16 @@ void report_table_test::test_column_widths_for_illustrations()
         );
 #endif // 0
     }
+
+    // Zero columns.
+
+    {
+    std::vector<table_column_info> v {};
+    std::vector<int> const observed = set_column_widths(v, total_width, default_margin, 1);
+    std::vector<int> const expected {};
+    BOOST_TEST(sum(expected) < total_width);
+    BOOST_TEST(observed == expected);
+    }
 }
 
 class pagination_demo : public paginator
