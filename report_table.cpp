@@ -127,21 +127,9 @@ std::vector<int> set_column_widths
         else break;
         }
 
-    if(0 == n_columns_to_show)
+    if(0 == n_columns_to_show && 0 != cardinality)
         {
-        warning()
-            << "BIG TROUBLE\n"
-            << max_table_width << " max_table_width\n"
-            << desired_margin << " desired_margin\n"
-            << minimum_margin << " minimum_margin\n"
-            << cardinality << " cardinality\n"
-// Indexing [0] would crash:
-//          << all_columns[0].col_width() << " all_columns[0].col_width()\n"
-            << data_width << " data_width\n"
-            << LMI_FLUSH
-            ;
-        warning() << "Not enough room for even the first column." << LMI_FLUSH;
-//      alarum() << "Not enough room for even the first column." << LMI_FLUSH;
+        alarum() << "Not enough room for even the first column." << LMI_FLUSH;
         }
 
     // These two are boolean, but vector<bool> isn't a Container.
