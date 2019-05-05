@@ -335,6 +335,15 @@ int pdf_writer_wx::output_html
             // When rendering, all the text should have fit on this page,
             // otherwise this is not the right overload to use -- call
             // paginate_html() and the generic overload above instead.
+            if((get_total_height() - y) < height)
+                warning()
+                    << "assertion would fail: 'height <= get_total_height() - y'\n"
+                    << get_total_height() << " get_total_height()\n"
+                    << y << " y\n"
+                    << (get_total_height() - y) << " (get_total_height() - y)\n"
+                    << height << " height\n"
+                    << LMI_FLUSH
+                    ;
             LMI_ASSERT(height <= get_total_height() - y);
             break;
         case oe_only_measure:

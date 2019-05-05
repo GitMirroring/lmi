@@ -118,7 +118,31 @@ wx_table_generator::wx_table_generator
         ,2 * one_em_
         ,one_puncsp
         );
+if(0 == lmi::ssize(all_columns_))
+    {
+    warning()
+    << vc.size() << " vc.size()\n"
+    << indices.size() << " indices.size()\n"
+    << LMI_FLUSH
+    ;
+    for(auto const& i : vc)
+        {
+        warning()
+            << "vc element: "
+            << '\n' << i.header
+            << '\n' << i.widest_text
+            << '\n' << i.alignment
+            << '\n' << i.elasticity
+            << LMI_FLUSH
+            ;
+        }
+    for(auto const& i : indices)
+        {
+        warning() << "indices element: " << i << LMI_FLUSH;
+        }
+    }
 
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     std::vector<table_column_info> resized_columns;
     for(int j = 0; j < lmi::ssize(all_columns()); ++j)
         {
@@ -202,6 +226,8 @@ void wx_table_generator::output_headers
             ,headers_by_line.begin() + (1 + i) * number_of_columns
             );
         x = left_margin_;
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << " RETURNING" << LMI_FLUSH;
+if(0 == lmi::ssize(all_columns_)) {pos_y = anticipated_pos_y; return;}
         do_output_single_row(x, pos_y, nth_line);
         }
 
@@ -284,6 +310,7 @@ void wx_table_generator::output_highlighted_cell
     dc_.DrawRectangle(cell_rect(column, y));
     }
 
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     dc_.DrawLabel(value, text_rect(column, y), wxALIGN_CENTER_HORIZONTAL);
 
     do_output_vert_separator(cell_pos_x(column), y, y + row_height_);
@@ -302,6 +329,7 @@ void wx_table_generator::output_row
 {
     LMI_ASSERT(values.size() == all_columns().size());
     int x = left_margin_;
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     do_output_single_row(x, pos_y, values);
 
     if(draw_separators_)
@@ -346,6 +374,14 @@ void wx_table_generator::output_horz_separator
             return;
         }
 
+    if(!(begin_column < end_column))
+        {
+        warning() << "assertion would have failed" << LMI_FLUSH; return;
+        }
+    if(!(end_column <= lmi::ssize(all_columns())))
+        {
+        warning() << "assertion would have failed" << LMI_FLUSH; return;
+        }
     LMI_ASSERT(begin_column < end_column);
     LMI_ASSERT(end_column <= lmi::ssize(all_columns()));
 
@@ -379,6 +415,7 @@ int wx_table_generator::separator_line_height() const
 wxRect wx_table_generator::external_text_rect(int a_column, int y) const
 {
     int column = indices_[a_column];
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     return text_rect(column, y);
 }
 
@@ -389,6 +426,7 @@ wxRect wx_table_generator::external_text_rect(int a_column, int y) const
 
 wxRect wx_table_generator::text_rect(int column, int y) const
 {
+    if(!(column < lmi::ssize(all_columns()))) return wxRect{};
     LMI_ASSERT(column < lmi::ssize(all_columns()));
     wxRect z = cell_rect(column, y).Deflate(dc().GetCharWidth(), 0);
     z.Offset(0, (row_height_ - char_height_)/2);
@@ -456,6 +494,8 @@ void wx_table_generator::do_output_single_row
     )
 {
     int const y_top = pos_y;
+
+if(0 == lmi::ssize(all_columns_)) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
 
     int const y_text = text_rect(0, pos_y).y;
     pos_y += row_height_;

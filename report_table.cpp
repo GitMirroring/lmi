@@ -129,17 +129,33 @@ std::vector<int> set_column_widths
 
     if(0 == n_columns_to_show)
         {
-        alarum() << "Not enough room for even the first column." << LMI_FLUSH;
+        warning()
+            << "BIG TROUBLE\n"
+            << max_table_width << " max_table_width\n"
+            << desired_margin << " desired_margin\n"
+            << minimum_margin << " minimum_margin\n"
+            << cardinality << " cardinality\n"
+// Indexing [0] would crash:
+//          << all_columns[0].col_width() << " all_columns[0].col_width()\n"
+            << data_width << " data_width\n"
+            << LMI_FLUSH
+            ;
+        warning() << "Not enough room for even the first column." << LMI_FLUSH;
+//      alarum() << "Not enough room for even the first column." << LMI_FLUSH;
+// Add a unit test for zero columns!
         }
 
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     // These two are boolean, but vector<bool> isn't a Container.
     std::vector<int> bool_inelastic(n_columns_to_show, false);
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     std::vector<int> bool_elastic  (n_columns_to_show, false);
     for(int j = 0; j < n_columns_to_show; ++j)
         {
         if(all_columns[j].is_elastic()) {bool_elastic  [j] = true;}
         else                            {bool_inelastic[j] = true;}
         }
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
 
     int const residue = max_table_width - data_width;
     LMI_ASSERT(0 <= residue);
@@ -147,22 +163,28 @@ std::vector<int> set_column_widths
     // Apportion any residue among inelastic columns, up to the number
     // of such columns times the desired_margin argument.
     int const n_inelastic = std::accumulate(bool_inelastic.begin(), bool_inelastic.end(), 0);
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     int const residue_inelastic = std::min(residue, n_inelastic * desired_margin);
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     LMI_ASSERT(0 <= residue_inelastic);
     std::vector<int> const delta_inelastic = apportion(bool_inelastic, residue_inelastic);
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     // That part of the residue should always be fully consumed.
     LMI_ASSERT(residue_inelastic ==  std::accumulate(delta_inelastic.begin(), delta_inelastic.end(), 0));
 
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     // Apportion all remaining residue, if any, among elastic columns.
     int const residue_elastic = residue - residue_inelastic;
     LMI_ASSERT(0 <= residue_elastic);
     std::vector<int> const delta_elastic   = apportion(bool_elastic, residue_elastic);
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
 
     std::vector<int> w(cardinality);
     for(int j = 0; j < n_columns_to_show; ++j)
         {
         w[j] = all_columns[j].col_width() + delta_inelastic[j] + delta_elastic[j];
         }
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
 
     if(cardinality != n_columns_to_show)
         {
@@ -173,6 +195,7 @@ std::vector<int> set_column_widths
             ;
         }
 
+if(0 == cardinality) warning() << __LINE__ << ' ' << __FILE__ << LMI_FLUSH;
     return w;
 }
 
