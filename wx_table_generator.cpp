@@ -118,6 +118,15 @@ wx_table_generator::wx_table_generator
         ,2 * one_em_
         ,one_puncsp
         );
+// When the cardinality of argument 'vc' is zero, argument 'indices'
+// has one element, because of table_mixin::create_table_generator():
+//   // Add a one-past-the-end index equal to the last value, because
+//   // some member functions of class wx_table_generator expect it.
+//   indices.push_back(lmi::ssize(vc));
+// which explains the output
+//   0 vc.size()
+//   1 indices.size()
+// in this diagnostic block.
 if(0 == lmi::ssize(all_columns_))
     {
     warning()
