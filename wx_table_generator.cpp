@@ -177,9 +177,6 @@ void wx_table_generator::output_headers
     ,oenum_render_or_only_measure output_mode
     )
 {
-    // Does this added line prevent any actual problem?
-    if(0 == lmi::ssize(all_columns_)) return;
-
     int const anticipated_pos_y =
           pos_y
         + draw_separators_
@@ -383,11 +380,11 @@ void wx_table_generator::output_horz_separator
 
     if(!(begin_column < end_column))
         {
-        // This assertion really would fail. Is
-        //   begin_column < end_column
-        // a precondition?
         warning() << "assertion would have failed" << LMI_FLUSH; return;
         }
+    // This assertion really would fail. Is
+    //   begin_column < end_column
+    // a precondition?
     LMI_ASSERT(begin_column < end_column);
     LMI_ASSERT(end_column <= lmi::ssize(all_columns()));
 
@@ -431,8 +428,10 @@ wxRect wx_table_generator::external_text_rect(int a_column, int y) const
 
 wxRect wx_table_generator::text_rect(int column, int y) const
 {
-    // Does this added line prevent any actual problem?
     if(!(column < lmi::ssize(all_columns()))) return wxRect{};
+    // This assertion really would fail. Is
+    //   column < lmi::ssize(all_columns())
+    // a precondition?
     LMI_ASSERT(column < lmi::ssize(all_columns()));
     wxRect z = cell_rect(column, y).Deflate(dc().GetCharWidth(), 0);
     z.Offset(0, (row_height_ - char_height_)/2);
