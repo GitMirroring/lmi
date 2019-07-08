@@ -1166,4 +1166,5 @@ product_files$(EXEEXT): \
   my_proem.o \
   my_rnd.o \
   my_tier.o \
+  products.o \
   liblmi$(SHREXT) \
