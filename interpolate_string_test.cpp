@@ -23,12 +23,36 @@
 
 #include "interpolate_string.hpp"
 
+#include "map_lookup.hpp"
 #include "test_tools.hpp"
 
+#include <map>
 #include <stdexcept>
+
+std::map<std::string,std::string> m =
+    {{"v0", "abc"}
+    ,{"v1", "def"}
+    ,{"v2", "{{v0}}"}
+    };
+
+std::string mst_lookup(std::string const& s, interpolate_lookup_kind k)
+{
+    if(interpolate_lookup_kind::partial == k)
+        throw std::runtime_error("MST 'partials' not supported");
+    return map_lookup(m, s);
+}
+
+std::string mst(std::string const& s)
+{
+    return interpolate_string(s.c_str(), mst_lookup);
+}
 
 int test_main(int, char*[])
 {
+    BOOST_TEST_EQUAL("_def_abc_", mst("_{{v1}}_{{v0}}_"));
+    BOOST_TEST_EQUAL(" abc ", mst(" {{v2}} ")); // This fails--must call mst() twice.
+    BOOST_TEST_EQUAL(" abc ", mst(mst(" {{v2}} ")));
+
     auto const test_interpolate = [](char const* s)
         {
         return interpolate_string
