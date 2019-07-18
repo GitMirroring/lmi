@@ -537,6 +537,12 @@ sample::sample()
     item("GroupQuoteFooterMandatory")  = glossed_string("The employer pays all premiums.");
     item("GroupQuoteFooterVoluntary")  = glossed_string("The employee pays all premiums.");
     item("GroupQuoteFooterFusion")     = glossed_string("The employer and employee pay their respective premiums.");
+    // Experimental.
+    item("GuarMortalityFootnote") =
+        "<br><b>Guaranteed mortality column definition:</b><br>{{InsCoName}}"
+        " guarantees that this {{ContractName}}'s mortality charges will"
+        " never exceed the applicable CSO mortality tables...blah blah blah."
+        ;
 }
 
 /// The 'sample2*' products are designed to facilitate testing.

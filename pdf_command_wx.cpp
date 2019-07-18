@@ -58,6 +58,7 @@
 #include <fstream>
 #include <map>
 #include <memory>                       // make_unique(), unique_ptr
+#include <regex>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -143,6 +144,14 @@ class html_interpolator
         throw std::runtime_error("invalid lookup kind");
     }
 
+    static std::string dehtmlize(std::string const& raw_text)
+    {
+        std::string z = raw_text;
+        z = std::regex_replace(z, std::regex("&lt;"), "<");
+        z = std::regex_replace(z, std::regex("&gt;"), ">");
+        return z;
+    }
+
     // A function which can be used to interpolate an HTML string containing
     // references to the variables defined for this illustration. The general
     // syntax is the same as in the global interpolate_string() function, i.e.
@@ -156,9 +165,21 @@ class html_interpolator
     // variables explicitly defined by add_variable() calls.
     html::text operator()(char const* s) const
     {
+        std::string z =
+            interpolate_string
+                (s
+                ,[this]
+                    (std::string const& str
+                    ,interpolate_lookup_kind kind
+                    )
+                    {
+                        return interpolation_func(str, kind);
+                    }
+                )
+            ;
         return html::text::from_html
             (interpolate_string
-                (s
+                (dehtmlize(z).c_str()
                 ,[this]
                     (std::string const& str
                     ,interpolate_lookup_kind kind
