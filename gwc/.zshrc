@@ -60,7 +60,22 @@ bindkey '^F' history-incremental-search-forward  # emacs Ctrl-S
 bindkey '^G' send-break                          # emacs Ctrl-G
 bindkey '^T' push-line                           # emacs Esc-Q
 
-prompt='%d[%?]%(!.#.$)'
+autoload colors && colors
+
+function zle-line-init zle-keymap-select {
+    local local_prompt='%d[%?]%(!.#.$)'"-${KEYMAP}-$"
+    if [[ ${KEYMAP} == vicmd ]]; then
+        prompt="%{$fg_bold[green]%}${local_prompt}%{$reset_color%}"
+    elif [[ ${KEYMAP} == isearch ]]; then
+        prompt="ISEARCH${local_prompt}"
+    else
+        prompt="${local_prompt}"
+    fi
+    zle reset-prompt
+}
+
+zle -N zle-line-init
+zle -N zle-keymap-select
 
 HISTSIZE=1000
 SAVEHIST=1000
