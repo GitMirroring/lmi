@@ -84,6 +84,7 @@ class input_test
         ,bool               test_speed_only
         );
 
+    static void mete_default_ctor();
     static void mete_copy_ctor();
     static void mete_assign_op();
     static void mete_equal_op();
@@ -446,16 +447,17 @@ void input_test::assay_speed()
 
     std::cout
         << "\n  Class 'Input' speed tests..."
-        << "\n  Copy ctor: " << TimeAnAliquot(mete_copy_ctor         )
-        << "\n  Assign   : " << TimeAnAliquot(mete_assign_op         )
-        << "\n  Equals   : " << TimeAnAliquot(mete_equal_op          )
-        << "\n  Overhead : " << TimeAnAliquot(mete_overhead          )
-        << "\n  Read     : " << TimeAnAliquot(std::bind(mete_read, e))
-        << "\n  Write    : " << TimeAnAliquot(mete_write             )
-        << "\n  'cns' io : " << TimeAnAliquot(mete_cns_io            )
-        << "\n  'ill' io : " << TimeAnAliquot(mete_ill_io            )
-        << "\n  'cns' xsd: " << TimeAnAliquot(mete_cns_xsd           )
-        << "\n  'ill' xsd: " << TimeAnAliquot(mete_ill_xsd           )
+        << "\n  Default ctor: " << TimeAnAliquot(mete_default_ctor      )
+        << "\n  Copy ctor   : " << TimeAnAliquot(mete_copy_ctor         )
+        << "\n  Assign      : " << TimeAnAliquot(mete_assign_op         )
+        << "\n  Equals      : " << TimeAnAliquot(mete_equal_op          )
+        << "\n  Overhead    : " << TimeAnAliquot(mete_overhead          )
+        << "\n  Read        : " << TimeAnAliquot(std::bind(mete_read, e))
+        << "\n  Write       : " << TimeAnAliquot(mete_write             )
+        << "\n  'cns' io    : " << TimeAnAliquot(mete_cns_io            )
+        << "\n  'ill' io    : " << TimeAnAliquot(mete_ill_io            )
+        << "\n  'cns' xsd   : " << TimeAnAliquot(mete_cns_xsd           )
+        << "\n  'ill' xsd   : " << TimeAnAliquot(mete_ill_xsd           )
         << '\n'
         ;
 }
@@ -489,6 +491,11 @@ void input_test::test_document_io
             ,line
             );
         }
+}
+
+void input_test::mete_default_ctor()
+{
+    Input volatile y;
 }
 
 void input_test::mete_copy_ctor()

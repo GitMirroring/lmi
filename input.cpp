@@ -33,8 +33,8 @@
 /// UDT defaults are presently appropriate.
 
 Input::Input()
-    :IssueAge                         {"45"}
-    ,RetirementAge                    {"65"}
+    :IssueAge                         {45}
+    ,RetirementAge                    {65}
     ,Gender                           {"Male"}
     ,Smoking                          {"Nonsmoker"}
     ,UnderwritingClass                {"Standard"}
@@ -42,7 +42,7 @@ Input::Input()
 //    ,AccidentalDeathBenefit           {""}
 //    ,TermRider                        {""}
 //    ,TermRiderAmount                  {""}
-    ,TotalSpecifiedAmount             {"1000000"}
+    ,TotalSpecifiedAmount             {1000000}
 //    ,TermRiderProportion              {""}
 //    ,TermRiderUseProportion           {""}
 //    ,DateOfBirth                      {""}
@@ -69,18 +69,18 @@ Input::Input()
     ,UseCurrentDeclaredRate           {"Yes"}
 //    ,GeneralAccountRateType           {"Credited rate"}
     ,SeparateAccountRateType          {"Gross rate"}
-    ,LoanRate                         {"0.06"}
+    ,LoanRate                         {0.06}
 //    ,LoanRateType                     {""}
     ,OverrideExperienceReserveRate    {"Yes"}
-    ,ExperienceReserveRate            {"0.02"}
-    ,ExperienceRatingInitialKFactor   {"1"}
+    ,ExperienceReserveRate            {0.02}
+    ,ExperienceRatingInitialKFactor   {1}
 //    ,WithdrawToBasisThenLoan          {""}
 //    ,UseAverageOfAllFunds             {""}
 //    ,OverrideFundManagementFee        {""}
     ,FundChoiceType                   {"Choose funds"}
 //    ,InputFundManagementFee           {""}
 //    ,RunOrder                         {""}
-    ,NumberOfIdenticalLives           {"1"}
+    ,NumberOfIdenticalLives           {1}
 //    ,UseExperienceRating              {""}
 //    ,UsePartialMortality              {""}
 //    ,PartialMortalityTable            {""}
@@ -103,9 +103,9 @@ Input::Input()
     ,AgentPhone                       {"*** REQUIRED FIELD MISSING ***"}
     ,AgentId                          {"*** REQUIRED FIELD MISSING ***"}
 //    ,InsuredPremiumTableNumber        {""}
-    ,InsuredPremiumTableFactor        {"1"}
+    ,InsuredPremiumTableFactor        {1}
 //    ,CorporationPremiumTableNumber    {""}
-    ,CorporationPremiumTableFactor    {"1"}
+    ,CorporationPremiumTableFactor    {1}
 //    ,EffectiveDate                    {""}
 //    ,DefinitionOfLifeInsurance        {""}
 //    ,DefinitionOfMaterialChange       {""}
@@ -113,11 +113,11 @@ Input::Input()
 //    ,RetireesCanEnroll                {""}
 //    ,GroupUnderwritingType            {""}
 //    ,LastCoiReentryDate               {""}
-      ,ListBillDate                   {"2440588"} // Assume no inforce <19700101
+      ,ListBillDate                   {calendar_date(jdn_t(2440588))} // Assume no inforce <19700101
 //    ,BlendGender                      {""}
 //    ,BlendSmoking                     {""}
-    ,MaleProportion                   {"1"}
-    ,NonsmokerProportion              {"1"}
+    ,MaleProportion                   {1}
+    ,NonsmokerProportion              {1}
     ,TermAdjustmentMethod             {"Adjust base first"}
     ,IncludeInComposite               {"Yes"}
 //    ,Comments                         {""}
@@ -164,21 +164,21 @@ Input::Input()
     ,Inforce7702AAmountsPaidHistory   {"0"}
     ,Country                          {"US"}
 //    ,OverrideCoiMultiplier            {""}
-    ,CountryCoiMultiplier             {"1"}
+    ,CountryCoiMultiplier             {1}
     ,SurviveToType                    {"Survive to age limit"}
-    ,SurviveToYear                    {"100"}
-    ,SurviveToAge                     {"99"}
-    ,MaximumNaar                      {"1000000000"}
+    ,SurviveToYear                    {100}
+    ,SurviveToAge                     {99}
+    ,MaximumNaar                      {1000000000}
 //    ,ChildRider                       {""}
 //    ,ChildRiderAmount                 {""}
 //    ,SpouseRider                      {""}
 //    ,SpouseRiderAmount                {""}
-    ,SpouseIssueAge                   {"45"}
+    ,SpouseIssueAge                   {45}
     ,StateOfJurisdiction              {"CT"}
     ,PremiumTaxState                  {"CT"}
-    ,SalarySpecifiedAmountFactor      {"1"}
-    ,SalarySpecifiedAmountCap         {"100000"}
-    ,SalarySpecifiedAmountOffset      {"50000"}
+    ,SalarySpecifiedAmountFactor      {1}
+    ,SalarySpecifiedAmountCap         {100000}
+    ,SalarySpecifiedAmountOffset      {50000}
 //    ,HoneymoonEndorsement             {""}
 //    ,PostHoneymoonSpread              {""}
     ,ExtraMonthlyCustodialFee         {"0"}
