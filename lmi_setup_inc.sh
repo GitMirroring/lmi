@@ -28,15 +28,20 @@
 # shellcheck disable=SC2034
 #   (this file should only be sourced)
 
+# $(logname) should do what POSIX says, even if gnome disagrees:
+#   https://bugzilla.gnome.org/show_bug.cgi?id=747046
+# A more complicated method can be considered if this becomes an
+# actual problem for lmi.
+
 set -vx
 
 CODENAME=bullseye
 CHRTVER=1
 CHRTNAME=lmi_${CODENAME}_${CHRTVER}
-NORMAL_USER=greg
-NORMAL_USER_UID=1000
-NORMAL_GROUP=greg
-NORMAL_GROUP_GID=1000
+NORMAL_USER=$(id -un "$(logname)")
+NORMAL_USER_UID=$(id -u "$(logname)")
+NORMAL_GROUP=$(id -gn "$(logname)")
+NORMAL_GROUP_GID=$(id -g "$(logname)")
 GIT_URL_BASE=https://git.savannah.nongnu.org/cgit/lmi.git/plain
 # For a server that, bizarrely, blocks gnu.org but allows github.com:
 # GIT_URL_BASE=https://github.com/vadz/lmi/raw/master
