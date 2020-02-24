@@ -38,13 +38,17 @@ set -vx
 CODENAME=bullseye
 CHRTVER=1
 CHRTNAME=lmi_${CODENAME}_${CHRTVER}
-NORMAL_USER=$(id -un "$(logname)")
-NORMAL_USER_UID=$(id -u "$(logname)")
-NORMAL_GROUP=$(id -gn "$(logname)")
-NORMAL_GROUP_GID=$(id -g "$(logname)")
-GIT_URL_BASE=https://git.savannah.nongnu.org/cgit/lmi.git/plain
+#NORMAL_USER=$(id -un "$(logname)")
+#NORMAL_USER_UID=$(id -u "$(logname)")
+#NORMAL_GROUP=$(id -gn "$(logname)")
+#NORMAL_GROUP_GID=$(id -g "$(logname)")
+NORMAL_USER=${HOST_NORMAL_USER}
+NORMAL_USER_UID=${HOST_NORMAL_USER_UID}
+NORMAL_GROUP=${HOST_NORMAL_GROUP}
+NORMAL_GROUP_GID=${HOST_NORMAL_GROUP_GID}
+# GIT_URL_BASE=https://git.savannah.nongnu.org/cgit/lmi.git/plain
 # For a server that, bizarrely, blocks gnu.org but allows github.com:
-# GIT_URL_BASE=https://github.com/vadz/lmi/raw/master
+GIT_URL_BASE=https://github.com/vadz/lmi/raw/master
 
 set +vx
 

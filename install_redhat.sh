@@ -131,7 +131,8 @@ set -evx
 # ./lmi_setup_11.sh
 cp -a lmi_setup_*.sh /srv/chroot/${CHRTNAME}/tmp
 schroot --chroot=${CHRTNAME} --user=root --directory=/tmp ./lmi_setup_20.sh
-schroot --chroot=${CHRTNAME} --user=root --directory=/tmp ./lmi_setup_21.sh
+#schroot --chroot=${CHRTNAME} --user=root --directory=/tmp ./lmi_setup_21.sh
+schroot --chroot=${CHRTNAME} --user=root --directory=/tmp -- sh -c "HOST_NORMAL_USER=${HOST_NORMAL_USER} HOST_NORMAL_USER_UID=${HOST_NORMAL_USER_UID} HOST_NORMAL_GROUP=${HOST_NORMAL_GROUP} HOST_NORMAL_GROUP_GID=${HOST_NORMAL_GROUP_GID} ./lmi_setup_21.sh"
 sudo -u "${NORMAL_USER}" ./lmi_setup_30.sh
 schroot --chroot=${CHRTNAME} --user="${NORMAL_USER}" --directory=/tmp ./lmi_setup_40.sh
 schroot --chroot=${CHRTNAME} --user="${NORMAL_USER}" --directory=/tmp ./lmi_setup_41.sh
