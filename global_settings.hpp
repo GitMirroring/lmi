@@ -27,8 +27,10 @@
 #include "calendar_date.hpp"
 #include "so_attributes.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/operations.hpp> // fs::system_complete()
 #include <boost/filesystem/path.hpp>
+#include "quash_off.hpp"
 
 #include <string>
 

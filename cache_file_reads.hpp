@@ -26,7 +26,9 @@
 
 #include "assert_lmi.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/operations.hpp>
+#include "quash_off.hpp"
 
 #include <ctime>                        // time_t
 #include <map>

@@ -27,7 +27,9 @@
 #include "mc_enum_type_enums.hpp"       // enum mcenum_emission
 #include "so_attributes.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/path.hpp>
+#include "quash_off.hpp"
 
 #include <memory>                       // unique_ptr
 

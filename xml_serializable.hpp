@@ -27,7 +27,9 @@
 #include "so_attributes.hpp"
 #include "xml_lmi_fwd.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/path.hpp>
+#include "quash_off.hpp"
 
 #include <list>
 #include <map>

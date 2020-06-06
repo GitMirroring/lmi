@@ -24,7 +24,9 @@
 
 #include "config.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/operations.hpp>
+#include "quash_off.hpp"
 
 /// Class helping to check for the expected output file existence.
 ///

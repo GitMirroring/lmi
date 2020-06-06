@@ -27,7 +27,9 @@
 #include "configurable_settings.hpp"
 #include "wx_test_output.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/operations.hpp>
+#include "quash_off.hpp"
 
 /// Specialized version of output_file_existence_checker for the output PDF
 /// files: it takes just the base name of the file, without neither the

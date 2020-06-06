@@ -28,7 +28,9 @@
 #include "mec_state.hpp"
 #include "so_attributes.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/path.hpp>
+#include "quash_off.hpp"
 
 class mec_input;
 

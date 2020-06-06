@@ -27,11 +27,13 @@
 #include "platform_dependent.hpp"       // access()
 #include "test_tools.hpp"
 
+#include "quash_on.hpp"
 #include <boost/filesystem/convenience.hpp> // basename()
 #include <boost/filesystem/exception.hpp>
 #include <boost/filesystem/fstream.hpp>
 #include <boost/filesystem/operations.hpp>
 #include <boost/filesystem/path.hpp>
+#include "quash_off.hpp"
 
 #include <cstdio>                       // remove()
 #include <fstream>
