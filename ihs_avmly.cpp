@@ -404,7 +404,7 @@ void AccountValue::process_distribution(double decrement)
 
 void AccountValue::DecrementAVProportionally(double decrement)
 {
-    if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+    if(materially_equal(decrement, (AVGenAcct + AVSepAcct).operator double()))
         {
         AVGenAcct = 0.0;
         AVSepAcct = 0.0;
@@ -413,8 +413,8 @@ void AccountValue::DecrementAVProportionally(double decrement)
 
     double general_account_proportion  = 0.0;
     double separate_account_proportion = 0.0;
-    double general_account_nonnegative_assets  = std::max(0.0, AVGenAcct);
-    double separate_account_nonnegative_assets = std::max(0.0, AVSepAcct);
+    double general_account_nonnegative_assets  = std::max<double>(0.0, AVGenAcct);
+    double separate_account_nonnegative_assets = std::max<double>(0.0, AVSepAcct);
     if
         (  0.0 == general_account_nonnegative_assets
         && 0.0 == separate_account_nonnegative_assets
@@ -462,23 +462,26 @@ void AccountValue::DecrementAVProgressively
     ,oenum_increment_account_preference preferred_account
     )
 {
-    if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+    if(materially_equal(decrement, (AVGenAcct + AVSepAcct).operator double()))
         {
         AVGenAcct = 0.0;
         AVSepAcct = 0.0;
         return;
         }
 
+// Can this be made to work?
+//  currency z = decrement;
+    currency z(decrement);
     switch(preferred_account)
         {
         case oe_prefer_general_account:
             {
-            AVGenAcct -= progressively_reduce(AVGenAcct, AVSepAcct, decrement);
+            AVGenAcct -= progressively_reduce(AVGenAcct, AVSepAcct, z);
             }
             break;
         case oe_prefer_separate_account:
             {
-            AVGenAcct -= progressively_reduce(AVSepAcct, AVGenAcct, decrement);
+            AVGenAcct -= progressively_reduce(AVSepAcct, AVGenAcct, z);
             }
             break;
         }
@@ -1471,11 +1474,12 @@ void AccountValue::TxLoanRepay()
 
     // TODO ?? This idiom seems too cute. And it can return -0.0 .
     // Maximum repayment is total debt.
-    ActualLoan = -std::min(-RequestedLoan, RegLnBal + PrfLnBal);
+    ActualLoan = -std::min<double>(-RequestedLoan, RegLnBal + PrfLnBal);
 
     process_distribution(ActualLoan);
-    LMI_ASSERT(0.0 == progressively_reduce(AVRegLn , AVPrfLn , -ActualLoan));
-    LMI_ASSERT(0.0 == progressively_reduce(RegLnBal, PrfLnBal, -ActualLoan));
+    currency z(-ActualLoan);
+    LMI_ASSERT(0.0 == progressively_reduce(AVRegLn , AVPrfLn , z));
+    LMI_ASSERT(0.0 == progressively_reduce(RegLnBal, PrfLnBal, z));
 
 // This seems wrong. If we're changing something that's invariant among
 // bases, why do we change it for each basis?
@@ -1508,7 +1512,7 @@ void AccountValue::TxSetBOMAV()
                 )
             : yare_input_.InforceSpecAmtLoadBase
             ;
-        SpecAmtLoadBase = std::min(SpecAmtLoadBase, SpecAmtLoadLimit);
+        SpecAmtLoadBase = std::min<double>(SpecAmtLoadBase, SpecAmtLoadLimit);
         }
 
     // These assignments must happen every month.
@@ -1708,6 +1712,7 @@ void AccountValue::EndTermRider(bool convert)
 void AccountValue::TxSetCoiCharge()
 {
     // Net amount at risk is the death benefit discounted one month
+    //   e.g. divided by (1 + 0.0024663)
     // at the guaranteed interest rate, minus account value iff
     // nonnegative (a negative account value mustn't increase NAAR);
     // but never less than zero. The account value could be negative
@@ -1717,11 +1722,13 @@ void AccountValue::TxSetCoiCharge()
     // than zero because the corridor factor can be as low as unity,
     // but it's constrained to be nonnegative to prevent increasing
     // the account value by deducting a negative mortality charge.
-    NAAR = material_difference
-        (DBReflectingCorr * DBDiscountRate[Year]
-        ,std::max(0.0, TotalAccountValue())
+    NAAR = round_naar()
+        (material_difference
+            (DBReflectingCorr * DBDiscountRate[Year]
+            ,std::max(0.0, TotalAccountValue())
+            )
         );
-    NAAR = std::max(0.0, round_naar()(NAAR));
+    NAAR = std::max(currency(0), NAAR);
 
 // TODO ?? This doesn't work. We need to reconsider the basic transactions.
 //  double naar_forceout = std::max(0.0, NAAR - MaxNAAR);
@@ -1759,10 +1766,11 @@ void AccountValue::TxSetCoiCharge()
                 )
             );
         double retention_rate = round_coi_rate()(coi_rate * CoiRetentionRate);
-        retention_charge = round_coi_charge()(NAAR * retention_rate);
+        retention_charge = round_coi_charge()(NAAR.operator double() * retention_rate);
         }
 
-    CoiCharge    = round_coi_charge()(NAAR * ActualCoiRate);
+    // Yields zero without operator double():
+    CoiCharge    = round_coi_charge()(NAAR.operator double() * ActualCoiRate);
     NetCoiCharge = CoiCharge - retention_charge;
     YearsTotalCoiCharge += CoiCharge;
 
@@ -2267,7 +2275,7 @@ void AccountValue::SetMaxWD()
         {
         MaxWD = 0.0;
         }
-    MaxWD = std::max(0.0, MaxWD);
+    MaxWD = std::max<double>(0.0, MaxWD);
 }
 
 /// Take a withdrawal.
@@ -2312,7 +2320,7 @@ void AccountValue::TxTakeWD()
 
     if(Solving || mce_run_gen_curr_sep_full == RunBasis_)
         {
-        NetWD = std::min(RequestedWD, MaxWD);
+        NetWD = std::min<double>(RequestedWD, MaxWD);
         OverridingWD[Year] = NetWD;
         }
     else
@@ -2438,7 +2446,7 @@ void AccountValue::TxTakeWD()
         return;
         }
 
-    GrossWD = NetWD + std::min(WDFee, NetWD * WDFeeRate);
+    GrossWD = NetWD + std::min<double>(WDFee, NetWD * WDFeeRate);
 
     // Free partial surrenders: for instance, the first 20% of account
     // value might be withdrawn each policy year free of surrender
@@ -2456,7 +2464,7 @@ void AccountValue::TxTakeWD()
         LMI_ASSERT(AVPrfLn == PrfLnBal);
         LMI_ASSERT(av == AVGenAcct + AVSepAcct);
         double free_wd = FreeWDProportion[Year] * av;
-        non_free_wd = std::max(0.0, GrossWD - free_wd);
+        non_free_wd = std::max<double>(0.0, GrossWD - free_wd);
         }
     double partial_surrchg = non_free_wd * surrchg_proportion;
     GrossWD += partial_surrchg;
@@ -2559,7 +2567,7 @@ void AccountValue::TxTakeWD()
 // Calculate maximum permissible total loan (not increment).
 void AccountValue::SetMaxLoan()
 {
-    MaxLoan =
+    double max_loan =
           (AVGenAcct + AVSepAcct) * MaxLoanAVMult
         + (AVRegLn + AVPrfLn)
         - anticipated_deduction(MaxLoanDed_)
@@ -2598,7 +2606,7 @@ void AccountValue::SetMaxLoan()
     // the end of the policy year--but does not guarantee that, e.g.
     // because the specified amount may change between anniversaries,
     // even on illustrations.
-    MaxLoan -=
+    max_loan -=
           RegLnBal * reg_loan_factor
         + PrfLnBal * prf_loan_factor
         ;
@@ -2608,9 +2616,9 @@ void AccountValue::SetMaxLoan()
     // plausible but unasserted assumption that that factor is more
     // liberal than the preferred-loan factor?
     //
-    MaxLoan *= 1.0 - (reg_loan_factor) / (1.0 + reg_loan_factor);
+    max_loan *= 1.0 - (reg_loan_factor) / (1.0 + reg_loan_factor);
 
-    MaxLoan = round_loan()(MaxLoan);
+    MaxLoan = round_loan()(max_loan);
 
     // I do not think we want a MaxLoan < current level of indebtedness.
     MaxLoan = std::max((AVRegLn + AVPrfLn), MaxLoan);

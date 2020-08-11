@@ -25,6 +25,7 @@
 #include "config.hpp"
 
 #include "basic_values.hpp"
+#include "currency.hpp"
 #include "oecumenic_enumerations.hpp"
 #include "so_attributes.hpp"
 
@@ -386,17 +387,17 @@ class LMI_SO AccountValue final
     // Reproposal input.
     int     InforceYear;
     int     InforceMonth;
-    double  InforceAVGenAcct;
-    double  InforceAVSepAcct;
-    double  InforceAVRegLn;
-    double  InforceAVPrfLn;
-    double  InforceRegLnBal;
-    double  InforcePrfLnBal;
-    double  InforceCumNoLapsePrem;
-    double  InforceBasis;
-    double  InforceCumPmts;
-    double  InforceTaxBasis;
-    double  InforceLoanBalance;
+    currency InforceAVGenAcct;
+    currency InforceAVSepAcct;
+    currency InforceAVRegLn;
+    currency InforceAVPrfLn;
+    currency InforceRegLnBal;
+    currency InforcePrfLnBal;
+    currency InforceCumNoLapsePrem;
+    currency InforceBasis;
+    currency InforceCumPmts;
+    currency InforceTaxBasis;
+    currency InforceLoanBalance;
 
     // Intermediate values.
     int     Year;
@@ -405,24 +406,24 @@ class LMI_SO AccountValue final
     bool    daily_interest_accounting;
     int     days_in_policy_month;
     int     days_in_policy_year;
-    double  AVGenAcct;
-    double  AVSepAcct;
-    double  SepAcctValueAfterDeduction;
+    currency AVGenAcct;
+    currency AVSepAcct;
+    currency SepAcctValueAfterDeduction;
     double  GenAcctPaymentAllocation;
     double  SepAcctPaymentAllocation;
-    double  NAAR;
-    double  CoiCharge;
-    double  RiderCharges;
-    double  NetCoiCharge;
-    double  SpecAmtLoadBase;
+    currency NAAR;
+    currency CoiCharge;
+    currency RiderCharges;
+    currency NetCoiCharge;
+    currency SpecAmtLoadBase;
     double  DacTaxRsv;
 
-    double  AVUnloaned; // Antediluvian.
+    currency AVUnloaned; // Antediluvian.
 
     double  NetMaxNecessaryPremium;
     double  GrossMaxNecessaryPremium;
-    double  NecessaryPremium;
-    double  UnnecessaryPremium;
+    currency NecessaryPremium;
+    currency UnnecessaryPremium;
 
     // 7702A CVAT deemed cash value.
     double  Dcv;
@@ -446,21 +447,21 @@ class LMI_SO AccountValue final
     mcenum_mode pmt_mode;  // Antediluvian.
     int         ModeIndex; // Antediluvian.
 
-    double  GenAcctIntCred;
-    double  SepAcctIntCred;
-    double  RegLnIntCred;
-    double  PrfLnIntCred;
-    double  AVRegLn;
-    double  AVPrfLn;
-    double  RegLnBal;
-    double  PrfLnBal;
-    double  MaxLoan;
-    double  UnusedTargetPrem;
-    double  AnnualTargetPrem;
-    double  MaxWD;
-    double  GrossWD;
-    double  NetWD;
-    double  CumWD;
+    currency GenAcctIntCred;
+    currency SepAcctIntCred;
+    currency RegLnIntCred;
+    currency PrfLnIntCred;
+    currency AVRegLn;
+    currency AVPrfLn;
+    currency RegLnBal;
+    currency PrfLnBal;
+    currency MaxLoan;
+    currency UnusedTargetPrem;
+    currency AnnualTargetPrem;
+    currency MaxWD;
+    currency GrossWD;
+    currency NetWD;
+    currency CumWD;
 
     double      wd;           // Antediluvian.
     double      mlyguarv;     // Antediluvian.

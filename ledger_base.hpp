@@ -243,7 +243,7 @@ template<typename T> void SpewVector
     std::ostream_iterator<T> osi(os, "\n");
 
     os << name << '\n';
-    os << std::setprecision(DECIMAL_DIG);
+    os << std::setprecision(15);
     std::copy(elements.begin(), elements.end(), osi);
 }
 
