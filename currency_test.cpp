@@ -41,6 +41,24 @@ void currency_test::test()
 
 void currency_test::test_something()
 {
+    currency a0;
+    std::cout << a0 << std::endl;
+    BOOST_TEST(0.00 == a0.operator double());
+    BOOST_TEST(   0 == a0.m_);
+
+// Figure out what to do about this:
+//  currency a1(3.14);
+
+    currency a1(3.25);
+    BOOST_TEST(3.25 == a1.operator double());
+    BOOST_TEST( 325 == a1.m_);
+    BOOST_TEST(   0 == a1 * a0);
+    a1 += a1;
+    BOOST_TEST(6.50 == a1.operator double());
+    BOOST_TEST( 650 == a1.m_);
+    a1 *= a0;
+    BOOST_TEST(0.00 == a1.operator double());
+    BOOST_TEST(   0 == a1.m_);
 }
 
 int test_main(int, char*[])
