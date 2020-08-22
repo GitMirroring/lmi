@@ -44,12 +44,12 @@ using currency = double;
 #if defined USE_CURRENCY_CLASS
 class currency
 {
-#if defined __GNUC__
-#   pragma GCC diagnostic ignored "-Wuseless-cast"
-#endif // defined __GNUC__
-    using data_type = double;
+//#if defined __GNUC__
+//#   pragma GCC diagnostic ignored "-Wuseless-cast"
+//#endif // defined __GNUC__
+//  using data_type = double;
 //  using data_type = long double;
-//  using data_type = std::int64_t;
+    using data_type = std::int64_t;
 
     friend std::ostream& operator<<(std::ostream&, currency const&);
     friend class currency_test;
