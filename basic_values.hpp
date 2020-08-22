@@ -304,13 +304,15 @@ class LMI_SO BasicValues
     mcenum_defn_life_ins         DefnLifeIns_;
     mcenum_defn_material_change  DefnMaterialChange_;
     mcenum_dbopt_7702            Effective7702DboRop;
-    currency                     MaxNAAR;
+    // Things like this are notionally currency, but they're cached
+    // values from a database of double-only values.
+    double /*currency*/          MaxNAAR;
     int                          EndtAge;
-    currency                     MinSpecAmt; // Antediluvian.
-    currency                     MinIssSpecAmt;
-    currency                     MinIssBaseSpecAmt;
-    currency                     MinRenlSpecAmt;
-    currency                     MinRenlBaseSpecAmt;
+    double /*currency*/          MinSpecAmt; // Antediluvian.
+    double /*currency*/          MinIssSpecAmt;
+    double /*currency*/          MinIssBaseSpecAmt;
+    double /*currency*/          MinRenlSpecAmt;
+    double /*currency*/          MinRenlBaseSpecAmt;
     bool                         NoLapseDboLvlOnly;
     bool                         NoLapseUnratedOnly;
     bool                         OptChgCanIncrSA;
@@ -325,13 +327,13 @@ class LMI_SO BasicValues
     int                          TermForcedConvDur;
     bool                         TermIsDbFor7702;
     bool                         TermIsDbFor7702A;
-    currency                     ExpPerKLimit;
+    double /*currency*/          ExpPerKLimit;
     oenum_modal_prem_type        MinPremType;
     oenum_modal_prem_type        TgtPremType;
     bool                         TgtPremFixedAtIssue;
-    currency                     TgtPremMonthlyPolFee;
-    currency                     CurrCoiTable0Limit;
-    currency                     CurrCoiTable1Limit;
+    double /*currency*/          TgtPremMonthlyPolFee;
+    double /*currency*/          CurrCoiTable0Limit;
+    double /*currency*/          CurrCoiTable1Limit;
     e_actuarial_table_method     CoiInforceReentry;
     mcenum_anticipated_deduction MaxWDDed_;
     double                       MaxWdGenAcctValMult;
@@ -349,11 +351,11 @@ class LMI_SO BasicValues
     bool                         SurrChgOnDecr;
     std::vector<double>          FreeWDProportion;
 
-    currency                AdbLimit;
-    currency                WpLimit;
-    currency                SpecAmtLoadLimit;
-    currency                MinWD;
-    currency                WDFee;
+    double /*currency*/     AdbLimit;
+    double /*currency*/     WpLimit;
+    double /*currency*/     SpecAmtLoadLimit;
+    double /*currency*/     MinWD;
+    double /*currency*/     WDFee;
     double                  WDFeeRate;
 
     bool                    AllowChangeToDBO2;
@@ -383,11 +385,11 @@ class LMI_SO BasicValues
     BasicValues& operator=(BasicValues const&) = delete;
 
     double mly_ded_discount_factor(int year, mcenum_mode mode) const;
-    std::pair<currency,currency> approx_mly_ded
+    std::pair<double,double> approx_mly_ded
         (int      year
         ,currency specamt
         ) const;
-    std::pair<currency,currency> approx_mly_ded_ex
+    std::pair<double,double> approx_mly_ded_ex
         (int      year
         ,currency specamt
         ,currency termamt

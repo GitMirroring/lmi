@@ -107,7 +107,7 @@ class FindSpecAmt
                     ,a_Trial
                     ,NetPmtFactorTgt
                     ,NetPmtFactorExc
-                    ,Values_.GetAnnualTgtPrem(Duration, SpecAmt)
+                    ,Values_.GetAnnualTgtPrem(Duration, currency(SpecAmt))
                     )
             -   Premium
             ;

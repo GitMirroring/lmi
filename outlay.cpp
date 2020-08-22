@@ -32,37 +32,37 @@ modal_outlay::modal_outlay(yare_input const& yi)
     :dumpin_               {yi.Dumpin}
     ,external_1035_amount_ {yi.External1035ExchangeAmount}
     ,internal_1035_amount_ {yi.Internal1035ExchangeAmount}
-    ,ee_modal_premiums_    {yi.Payment}
+    ,ee_modal_premiums_    (currencyize(yi.Payment))
     ,ee_premium_modes_     {yi.PaymentMode}
-    ,er_modal_premiums_    {yi.CorporationPayment}
+    ,er_modal_premiums_    (currencyize(yi.CorporationPayment))
     ,er_premium_modes_     {yi.CorporationPaymentMode}
-    ,new_cash_loans_       {yi.NewLoan}
-    ,withdrawals_          {yi.Withdrawal}
+    ,new_cash_loans_       (currencyize(yi.NewLoan))
+    ,withdrawals_          (currencyize(yi.Withdrawal))
 {
 }
 
-void modal_outlay::set_ee_modal_premiums(double z, int from_year, int to_year)
+void modal_outlay::set_ee_modal_premiums(currency z, int from_year, int to_year)
 {
     std::fill_n(ee_modal_premiums_.begin() + from_year, to_year - from_year, z);
 }
 
-void modal_outlay::set_er_modal_premiums(double z, int from_year, int to_year)
+void modal_outlay::set_er_modal_premiums(currency z, int from_year, int to_year)
 {
     std::fill_n(er_modal_premiums_.begin() + from_year, to_year - from_year, z);
 }
 
-void modal_outlay::set_er_modal_premiums(std::vector<double> const& z)
+void modal_outlay::set_er_modal_premiums(std::vector<currency> const& z)
 {
     LMI_ASSERT(z.size() == er_modal_premiums_.size());
     er_modal_premiums_ = z;
 }
 
-void modal_outlay::set_new_cash_loans(double z, int from_year, int to_year)
+void modal_outlay::set_new_cash_loans(currency z, int from_year, int to_year)
 {
     std::fill_n(new_cash_loans_.begin() + from_year, to_year - from_year, z);
 }
 
-void modal_outlay::set_withdrawals(double z, int from_year, int to_year)
+void modal_outlay::set_withdrawals(currency z, int from_year, int to_year)
 {
     std::fill_n(withdrawals_.begin() + from_year, to_year - from_year, z);
 }

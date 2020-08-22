@@ -131,18 +131,18 @@ std::shared_ptr<Ledger const> AccountValue::ledger_from_av() const
 }
 
 //============================================================================
-double AccountValue::RunAV()
+currency AccountValue::RunAV()
 {
     InvariantValues().Init(this);
-    OverridingPmts = InvariantValues().EePmt;
+    OverridingPmts = currencyize(InvariantValues().EePmt);
     Solving = mce_solve_none != yare_input_.SolveType;
     return RunAllApplicableBases();
 }
 
 //============================================================================
-double AccountValue::RunOneBasis(mcenum_run_basis TheBasis)
+currency AccountValue::RunOneBasis(mcenum_run_basis TheBasis)
 {
-    double z;
+    currency z;
     if(Solving)
         {
         // IHS !! Isn't this unreachable?
@@ -164,7 +164,7 @@ double AccountValue::RunOneBasis(mcenum_run_basis TheBasis)
 //   if running all bases
 //     run all bases
 //
-double AccountValue::RunAllApplicableBases()
+currency AccountValue::RunAllApplicableBases()
 {
     // set pmts, specamt, surrchg
 
@@ -176,11 +176,11 @@ double AccountValue::RunAllApplicableBases()
         ,mce_sep_full
         );
 
-    double z = 0.0;
+    currency z(0.0);
     if(Solving)
         {
         z = Solve();
-        OverridingPmts = InvariantValues().EePmt;
+        OverridingPmts = currencyize(InvariantValues().EePmt);
         ledger_->SetOneLedgerVariant(run_basis, VariantValues());
         Solving = false;
         }
@@ -202,7 +202,7 @@ double AccountValue::RunAllApplicableBases()
 }
 
 //============================================================================
-double AccountValue::RunOneCell(mcenum_run_basis TheBasis)
+currency AccountValue::RunOneCell(mcenum_run_basis TheBasis)
 {
     if(Solving)
         {
@@ -323,8 +323,8 @@ void AccountValue::DoYear
 
     YearsCorridorFactor = BasicValues::GetCorridorFactor()[Year];
 
-    GrossPmts  .assign(12, 0.0);
-    NetPmts    .assign(12, 0.0);
+    GrossPmts  .assign(12, currency(0.0));
+    NetPmts    .assign(12, currency(0.0));
 
     // IHS !! Strategy here?
 
@@ -443,12 +443,12 @@ void AccountValue::PerformSpecAmtStrategy()
             break;
         case mce_sa_maximum:
             {
-            SA = GetModalMaxSpecAmt(InvariantValues().EeMode[0].value(), InvariantValues().EePmt[0]);
+            SA = GetModalMaxSpecAmt(InvariantValues().EeMode[0].value(), currency(InvariantValues().EePmt[0]));
             }
             break;
         case mce_sa_target:
             {
-            SA = GetModalTgtSpecAmt(InvariantValues().EeMode[0].value(), InvariantValues().EePmt[0]);
+            SA = GetModalTgtSpecAmt(InvariantValues().EeMode[0].value(), currency(InvariantValues().EePmt[0]));
             }
             break;
         case mce_sa_mep:
@@ -533,7 +533,7 @@ void AccountValue::TxOptionChange()
             {
             // Option 2: decrease spec amt by AV, but not below min spec amt.
             ActualSpecAmt -= AV;
-            ActualSpecAmt = std::max(ActualSpecAmt, MinSpecAmt);
+            ActualSpecAmt = std::max(ActualSpecAmt, currency(MinSpecAmt));
             // An alternative is to lapse the policy.
             }
             break;
@@ -576,7 +576,7 @@ void AccountValue::TxSpecAmtChange()
         }
 
     // Change specified amount.
-    ActualSpecAmt = std::max(MinSpecAmt, DeathBfts_->specamt()[Year]);
+    ActualSpecAmt = std::max(currency(MinSpecAmt), DeathBfts_->specamt()[Year]);
 
     // Carry the new spec amt forward into all future years.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
@@ -587,7 +587,7 @@ void AccountValue::TxSpecAmtChange()
 
 //============================================================================
 // Set payment according to selected strategy, in each non-solve year.
-void AccountValue::PerformPmtStrategy(double* a_Pmt)
+void AccountValue::PerformPmtStrategy(currency* a_Pmt)
 {
     // Don't override premium during solve period.
     if
@@ -750,13 +750,13 @@ void AccountValue::TxSetDeathBft()
         case mce_option1:
             {
             // Option 1: specamt, or corridor times AV if greater.
-            deathbft = std::max(ActualSpecAmt, YearsCorridorFactor * AV);
+            deathbft = std::max<double>(ActualSpecAmt, YearsCorridorFactor * AV);
             }
             break;
         case mce_option2:
             // Option 2: specamt plus AV, or corridor times AV if greater.
             // Negative AV doesn't decrease death benefit.
-            deathbft = std::max
+            deathbft = std::max<double>
                 (ActualSpecAmt + std::max(0.0, AV)
                 ,YearsCorridorFactor * AV
                 );
@@ -802,7 +802,7 @@ void AccountValue::TxSetRiderDed()
     AdbCharge = 0.0;
     if(hasadb)
         {
-        AdbCharge = YearsAdbRate * std::min(500000.0, ActualSpecAmt);
+        AdbCharge = YearsAdbRate * std::min<double>(500000.0, ActualSpecAmt);
         }
 }
 
@@ -812,7 +812,7 @@ void AccountValue::TxDoMlyDed()
 {
     AVUnloaned -=             CoiCharge + AdbCharge + WpCharge;
     MlyDed = YearsMonthlyPolicyFee + CoiCharge + AdbCharge + WpCharge;
-    mlydedtonextmodalpmtdate = MlyDed * MonthsToNextModalPmtDate();
+    mlydedtonextmodalpmtdate = doubleize(MlyDed) * MonthsToNextModalPmtDate(); // bad solution
 }
 
 /// Credit interest on account value.
@@ -915,7 +915,7 @@ void AccountValue::TxTakeWD()
             //   lapse the policy?
 // IHS !!            ActualSpecAmt = std::min(ActualSpecAmt, deathbft - wd);
             ActualSpecAmt -= wd;
-            ActualSpecAmt = std::max(ActualSpecAmt, MinSpecAmt);
+            ActualSpecAmt = std::max(ActualSpecAmt, currency(MinSpecAmt));
             ActualSpecAmt = round_specamt()(ActualSpecAmt);
             // IHS !! If WD causes AV < min AV, do we:
             //   reduce the WD?
@@ -941,7 +941,7 @@ void AccountValue::TxTakeWD()
         }
 
     // Deduct withdrawal fee.
-    wd -= std::min(WDFee, wd * WDFeeRate);
+    wd -= std::min<double>(WDFee, wd * WDFeeRate);
     // IHS !! This treats input WD as gross; it probably should be net. But compare lmi.
 
     InvariantValues().NetWD[Year] = wd;
@@ -979,7 +979,7 @@ void AccountValue::TxTakeLoan()
     double IntAdj = std::pow((1.0 + YearsRegLnIntDueRate), 12 - Month);
     IntAdj = (IntAdj - 1.0) / IntAdj;
     MaxLoan *= 1.0 - IntAdj;
-    MaxLoan = std::max(0.0, MaxLoan);
+    MaxLoan = std::max<double>(0.0, MaxLoan);
     MaxLoan = round_loan()(MaxLoan);
 
     // IHS !! Preferred loan calculations would go here: implemented in lmi.
@@ -1054,11 +1054,11 @@ double AccountValue::GetCurtateNetCoiChargeInforce() const
     {return 0.0;}
 double AccountValue::GetProjectedCoiChargeInforce() const
     {return 0.0;}
-double AccountValue::GetSepAcctAssetsInforce() const
-    {return 0.0;}
-double AccountValue::IncrementBOM(int, int, double)
-    {return 0.0;}
-void   AccountValue::IncrementEOM(int, int, double, double)
+currency AccountValue::GetSepAcctAssetsInforce() const
+    {return currency(0.0);}
+currency AccountValue::IncrementBOM(int, int, double)
+    {return currency(0.0);}
+void   AccountValue::IncrementEOM(int, int, currency, currency)
     {return;}
 void   AccountValue::IncrementEOY(int)
     {return;}

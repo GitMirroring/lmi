@@ -59,6 +59,12 @@ void currency_test::test_something()
     a1 *= a0;
     BOOST_TEST(0.00 == a1.operator double());
     BOOST_TEST(   0 == a1.m_);
+// Not sure what this should do, if anything, but it prints "6.5".
+std::cout << a1 << std::endl;
+
+    currency a2 = currency(0.0) - a1;
+    BOOST_TEST(-6.50 == a2.operator double());
+    BOOST_TEST( -650 == a2.m_);
 }
 
 int test_main(int, char*[])

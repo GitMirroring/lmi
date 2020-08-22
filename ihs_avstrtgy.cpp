@@ -55,19 +55,19 @@
 ///
 /// No minimum is imposed here; see PerformSpecAmtStrategy().
 
-double AccountValue::CalculateSpecAmtFromStrategy
+currency AccountValue::CalculateSpecAmtFromStrategy
     (int                actual_year
     ,int                reference_year
-    ,double             explicit_value
+    ,currency           explicit_value
     ,mcenum_sa_strategy strategy
     ) const
 {
-    double annualized_pmt =
+    currency annualized_pmt(
             InvariantValues().EeMode[reference_year].value()
           * InvariantValues().EePmt [reference_year]
         +   InvariantValues().ErMode[reference_year].value()
           * InvariantValues().ErPmt [reference_year]
-        ;
+          );
     switch(strategy)
         {
         case mce_sa_input_scalar:
@@ -130,8 +130,8 @@ void AccountValue::PerformSpecAmtStrategy()
     for(int j = 0; j < BasicValues::Length; ++j)
         {
         bool t = yare_input_.TermRider && 0.0 != yare_input_.TermRiderAmount;
-        double m = minimum_specified_amount(0 == j, t);
-        double explicit_value = DeathBfts_->specamt()[j];
+        currency m = minimum_specified_amount(0 == j, t);
+        currency explicit_value = DeathBfts_->specamt()[j];
         mcenum_sa_strategy strategy = yare_input_.SpecifiedAmountStrategy[j];
         // Don't override a specamt that's being solved for.
         if
@@ -144,7 +144,7 @@ void AccountValue::PerformSpecAmtStrategy()
             strategy = mce_sa_input_scalar;
             }
         double z = CalculateSpecAmtFromStrategy(j, 0, explicit_value, strategy);
-        DeathBfts_->set_specamt(round_specamt()(std::max(m, z)), j, 1 + j);
+        DeathBfts_->set_specamt(currency(round_specamt()(std::max<double>(m, z))), j, 1 + j); // rounding
         if
             (  j == InforceYear
             && yare_input_.EffectiveDate != yare_input_.InforceAsOfDate
@@ -171,22 +171,22 @@ void AccountValue::PerformSupplAmtStrategy()
 {
     for(int j = 0; j < BasicValues::Length; ++j)
         {
-        double m = 0.0; // No minimum other than zero is defined.
-        double explicit_value = DeathBfts_->supplamt()[j];
+        currency m = currency(0.0); // No minimum other than zero is defined.
+        currency explicit_value = DeathBfts_->supplamt()[j];
         mcenum_sa_strategy strategy = yare_input_.SupplementalAmountStrategy[j];
-        double z = CalculateSpecAmtFromStrategy(j, 0, explicit_value, strategy);
-        DeathBfts_->set_supplamt(round_specamt()(std::max(m, z)), j, 1 + j);
+        currency z = CalculateSpecAmtFromStrategy(j, 0, explicit_value, strategy);
+        DeathBfts_->set_supplamt(currency(round_specamt()(std::max(m, z))), j, 1 + j); // rounding
         }
 }
 
 /// Set payment according to selected strategy in a non-solve year.
 
-double AccountValue::DoPerformPmtStrategy
+currency AccountValue::DoPerformPmtStrategy
     (mcenum_solve_type                       a_SolveForWhichPrem
     ,mcenum_mode                             a_CurrentMode
     ,mcenum_mode                             a_InitialMode
     ,double                                  a_TblMult
-    ,std::vector<double> const&              a_PmtVector
+    ,std::vector<currency> const&            a_PmtVector
     ,std::vector<mcenum_pmt_strategy> const& a_StrategyVector
     ) const
 {
@@ -257,7 +257,7 @@ double AccountValue::DoPerformPmtStrategy
                 }
             else
                 {
-                double sa = ActualSpecAmt + TermSpecAmt;
+                currency sa = ActualSpecAmt + TermSpecAmt;
                 return GetModalMinPrem(Year, a_CurrentMode, sa);
                 }
             }
@@ -265,38 +265,38 @@ double AccountValue::DoPerformPmtStrategy
         case mce_pmt_target:
             {
             int const target_year = TgtPremFixedAtIssue ? 0 : Year;
-            double sa = InvariantValues().SpecAmt[target_year];
+            currency sa = requantize(InvariantValues().SpecAmt[target_year]);
             return GetModalTgtPrem(Year, a_CurrentMode, sa);
             }
         case mce_pmt_mep:
             {
-            double sa =
-                                      InvariantValues().SpecAmt    [0]
-                + (TermIsDbFor7702A ? InvariantValues().TermSpecAmt[0] : 0.0)
+            currency sa =
+                                      requantize(InvariantValues().SpecAmt    [0])
+                + (TermIsDbFor7702A ? requantize(InvariantValues().TermSpecAmt[0]) : currency(0.0))
                 ;
             return GetModalPremMaxNonMec(0, a_InitialMode, sa);
             }
         case mce_pmt_glp:
             {
-            double sa =
-                                     InvariantValues().SpecAmt    [0]
-                + (TermIsDbFor7702 ? InvariantValues().TermSpecAmt[0] : 0.0)
+            currency sa =
+                                     requantize(InvariantValues().SpecAmt    [0])
+                + (TermIsDbFor7702 ? requantize(InvariantValues().TermSpecAmt[0]) : currency(0.0))
                 ;
             return GetModalPremGLP(0, a_InitialMode, sa, sa);
             }
         case mce_pmt_gsp:
             {
-            double sa =
-                                     InvariantValues().SpecAmt    [0]
-                + (TermIsDbFor7702 ? InvariantValues().TermSpecAmt[0] : 0.0)
+            currency sa =
+                                     requantize(InvariantValues().SpecAmt    [0])
+                + (TermIsDbFor7702 ? requantize(InvariantValues().TermSpecAmt[0]) : currency(0.0))
                 ;
             return GetModalPremGSP(0, a_InitialMode, sa, sa);
             }
         case mce_pmt_corridor:
             {
-            double sa =
-                                     InvariantValues().SpecAmt    [0]
-                + (TermIsDbFor7702 ? InvariantValues().TermSpecAmt[0] : 0.0)
+            currency sa =
+                                     requantize(InvariantValues().SpecAmt    [0])
+                + (TermIsDbFor7702 ? requantize(InvariantValues().TermSpecAmt[0]) : currency(0.0))
                 ;
             return GetModalPremCorridor(0, a_InitialMode, sa);
             }
@@ -315,28 +315,28 @@ double AccountValue::DoPerformPmtStrategy
 
 /// Set employee payment according to selected strategy.
 
-double AccountValue::PerformEePmtStrategy() const
+currency AccountValue::PerformEePmtStrategy() const
 {
     return DoPerformPmtStrategy
         (mce_solve_ee_prem
         ,InvariantValues().EeMode[Year].value()
         ,InvariantValues().EeMode[0]   .value()
         ,yare_input_.InsuredPremiumTableFactor
-        ,InvariantValues().EePmt
+        ,currencyize(InvariantValues().EePmt)
         ,yare_input_.PaymentStrategy
         );
 }
 
 /// Set employer payment according to selected strategy.
 
-double AccountValue::PerformErPmtStrategy() const
+currency AccountValue::PerformErPmtStrategy() const
 {
     return DoPerformPmtStrategy
         (mce_solve_er_prem
         ,InvariantValues().ErMode[Year].value()
         ,InvariantValues().ErMode[0]   .value()
         ,yare_input_.CorporationPremiumTableFactor
-        ,InvariantValues().ErPmt
+        ,currencyize(InvariantValues().ErPmt)
         ,yare_input_.CorporationPaymentStrategy
         );
 }

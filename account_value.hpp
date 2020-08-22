@@ -148,11 +148,11 @@ class LMI_SO AccountValue final
         ,int              a_InforceMonth = 0
         );
 
-    void   SolveSetSpecAmt      (currency a_CandidateValue);
-    void   SolveSetEePrem       (currency a_CandidateValue);
-    void   SolveSetErPrem       (currency a_CandidateValue);
-    void   SolveSetLoan         (currency a_CandidateValue);
-    void   SolveSetWD           (currency a_CandidateValue);
+    void   SolveSetSpecAmt      (double a_CandidateValue);
+    void   SolveSetEePrem       (double a_CandidateValue);
+    void   SolveSetErPrem       (double a_CandidateValue);
+    void   SolveSetLoan         (double a_CandidateValue);
+    void   SolveSetWD           (double a_CandidateValue);
 
     void   DebugPrint           ();
 
@@ -190,21 +190,21 @@ class LMI_SO AccountValue final
 
     bool PrecedesInforceDuration(int year, int month);
 
-    currency Solve(); // Antediluvian.
-    currency Solve
+    double Solve(); // Antediluvian.
+    double Solve
         (mcenum_solve_type   a_SolveType
         ,int                 a_SolveBeginYear
         ,int                 a_SolveEndYear
         ,mcenum_solve_target a_SolveTarget
-        ,currency            a_SolveTargetCsv
+        ,double              a_SolveTargetCsv
         ,int                 a_SolveTargetYear
         ,mcenum_gen_basis    a_SolveGenBasis
         ,mcenum_sep_basis    a_SolveSepBasis
         );
 
-    currency SolveTest             (currency a_CandidateValue);
+    double SolveTest             (double a_CandidateValue);
 
-    currency SolveGuarPremium      ();
+    double SolveGuarPremium      ();
 
     double GetPartMortQ            (int year) const;
 
@@ -236,13 +236,13 @@ class LMI_SO AccountValue final
     void TxTestGPT                  ();
     void TxPmt(); // Antediluvian.
     void TxAscertainDesiredPayment  ();
-    void TxLimitPayment             (currency a_maxpmt);
+    void TxLimitPayment             (double a_maxpmt);
     void TxRecognizePaymentFor7702A
         (currency a_pmt
         ,bool     a_this_payment_is_unnecessary
         );
     void TxAcceptPayment            (currency payment);
-    double GetPremLoad
+    currency GetPremLoad
         (currency a_pmt
         ,double   a_portion_exempt_from_premium_tax
         );
@@ -271,14 +271,14 @@ class LMI_SO AccountValue final
     // Reflects optional daily interest accounting.
     double ActualMonthlyRate    (double monthly_rate) const;
     currency InterestCredited
-        (double currency
-        ,double monthly_rate
+        (currency principal
+        ,double   monthly_rate
         ) const;
 
     bool   IsModalPmtDate          (mcenum_mode) const;
     bool   IsModalPmtDate          (); // Antediluvian.
     int    MonthsToNextModalPmtDate() const;
-    currency anticipated_deduction   (mcenum_anticipated_deduction);
+    currency anticipated_deduction (mcenum_anticipated_deduction);
 
     currency minimum_specified_amount(bool issuing_now, bool term_rider) const;
     void   ChangeSpecAmtBy         (currency delta);
@@ -422,8 +422,8 @@ class LMI_SO AccountValue final
 
     currency  NetMaxNecessaryPremium;
     currency  GrossMaxNecessaryPremium;
-    currency  NecessaryPremium;
-    currency  UnnecessaryPremium;
+    currency  NecessaryPremium   {currency(0.0)};
+    currency  UnnecessaryPremium {currency(0.0)};
 
     // 7702A CVAT deemed cash value.
     double  Dcv;
@@ -555,22 +555,29 @@ class LMI_SO AccountValue final
     currency  RequestedLoan;
     currency  RequestedWD;
 
-    currency  AdbCharge;
-    currency  SpouseRiderCharge;
-    currency  ChildRiderCharge;
-    currency  WpCharge;
-    currency  TermCharge;
+// These really ought to be rounded individually:
+//  currency  AdbCharge;
+//  currency  SpouseRiderCharge;
+//  currency  ChildRiderCharge;
+//  currency  WpCharge;
+//  currency  TermCharge;
+
+    double    AdbCharge;
+    double    SpouseRiderCharge;
+    double    ChildRiderCharge;
+    double    WpCharge;
+    double    TermCharge;
 
     currency  MlyDed;
     currency  mlydedtonextmodalpmtdate; // Antediluvian.
 
     currency  YearsTotalCoiCharge;
     currency  YearsTotalRiderCharges;
-    currency  YearsAVRelOnDeath;
-    currency  YearsLoanRepaidOnDeath;
-    currency  YearsGrossClaims;
-    currency  YearsDeathProceeds;
-    currency  YearsNetClaims;
+    double    YearsAVRelOnDeath;
+    double    YearsLoanRepaidOnDeath;
+    double    YearsGrossClaims;
+    double    YearsDeathProceeds;
+    double    YearsNetClaims;
     double    YearsTotalNetIntCredited;
     double    YearsTotalGrossIntCredited;
     double    YearsTotalLoanIntAccrued;

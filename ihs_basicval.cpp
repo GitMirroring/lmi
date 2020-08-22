@@ -596,7 +596,7 @@ void BasicValues::Init7702A()
 
 /// Public function used for GPT specamt calculation.
 
-double BasicValues::GetAnnualTgtPrem(int a_year, double a_specamt) const
+currency BasicValues::GetAnnualTgtPrem(int a_year, currency a_specamt) const
 {
     return GetModalTgtPrem(a_year, mce_annual, a_specamt);
 }
@@ -843,10 +843,10 @@ void BasicValues::SetMaxSurvivalDur()
 ///    value would otherwise be negative), or
 ///  - keeps account value nonnegative (preventing lapse directly).
 
-double BasicValues::GetModalMinPrem
+currency BasicValues::GetModalMinPrem
     (int         a_year
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
     switch(MinPremType)
@@ -863,10 +863,10 @@ double BasicValues::GetModalMinPrem
 
 /// Ascertain modal payment for a target-premium strategy.
 
-double BasicValues::GetModalTgtPrem
+currency BasicValues::GetModalTgtPrem
     (int         a_year
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
     int const target_year = TgtPremFixedAtIssue ? 0 : a_year;
@@ -889,15 +889,16 @@ double BasicValues::GetModalTgtPrem
 /// and specified amount. Thus, arguments should represent initial
 /// premium and mode.
 
-double BasicValues::GetModalPremMaxNonMec
+currency BasicValues::GetModalPremMaxNonMec
     (int      // a_year // Unused.
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
     // TAXATION !! No table available if 7PP calculated from first principles.
     double temp = MortalityRates_->SevenPayRates()[0];
-    return round_max_premium()(ldbl_eps_plus_one_times(temp * a_specamt / a_mode));
+    double z = round_max_premium()(ldbl_eps_plus_one_times(temp * a_specamt / a_mode));
+    return currency(z);
 }
 
 /// Calculate premium using a minimum-premium ratio.
@@ -907,19 +908,20 @@ double BasicValues::GetModalPremMaxNonMec
 /// the initial specified amount may also be fixed at issue, but that
 /// choice is left to the caller.
 
-double BasicValues::GetModalPremMinFromTable
+currency BasicValues::GetModalPremMinFromTable
     (int      // a_year // Unused.
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
-    return round_max_premium()
+    double z = round_max_premium()
         (ldbl_eps_plus_one_times
             (
-                a_specamt * MortalityRates_->MinimumPremiumRates()[0]
+                doubleize(a_specamt) * MortalityRates_->MinimumPremiumRates()[0]
             /   a_mode
             )
         );
+    return currency(z);
 }
 
 /// Calculate premium using a target-premium ratio.
@@ -945,13 +947,13 @@ double BasicValues::GetModalPremMinFromTable
 /// asserted to be zero--upstream, so that it'll signal an error even
 /// if a target strategy isn't used.
 
-double BasicValues::GetModalPremTgtFromTable
+currency BasicValues::GetModalPremTgtFromTable
     (int      // a_year // Unused.
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
-    return round_max_premium()
+    double z = round_max_premium()
         (ldbl_eps_plus_one_times
             (
                 ( TgtPremMonthlyPolFee * 12
@@ -960,24 +962,26 @@ double BasicValues::GetModalPremTgtFromTable
             /   a_mode
             )
         );
+    return currency(z);
 }
 
 /// Calculate premium using a tabular proxy for group insurance.
 
-double BasicValues::GetModalPremProxyTable
+currency BasicValues::GetModalPremProxyTable
     (int         a_year
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ,double      a_table_multiplier
     ) const
 {
-    return round_gross_premium()
+    double z = round_gross_premium()
         (
           a_specamt
         * MortalityRates_->GroupProxyRates()[a_year]
         * a_table_multiplier
         / a_mode
         );
+    return currency(z);
 }
 
 /// Calculate premium using a corridor ratio.
@@ -986,22 +990,23 @@ double BasicValues::GetModalPremProxyTable
 /// strategy makes sense only at issue. Thus, arguments should
 /// represent initial specified amount and mode.
 
-double BasicValues::GetModalPremCorridor
+currency BasicValues::GetModalPremCorridor
     (int      // a_year // Unused.
     ,mcenum_mode a_mode
-    ,double      a_specamt
+    ,currency    a_specamt
     ) const
 {
     double temp = GetCorridorFactor()[0];
-    return round_max_premium()(ldbl_eps_plus_one_times((a_specamt / temp) / a_mode));
+    double z = round_max_premium()(ldbl_eps_plus_one_times((a_specamt / temp) / a_mode));
+    return currency(z);
 }
 
 //============================================================================
-double BasicValues::GetModalPremGLP
+currency BasicValues::GetModalPremGLP
     (int         a_duration
     ,mcenum_mode a_mode
-    ,double      a_bft_amt
-    ,double      a_specamt
+    ,currency    a_bft_amt
+    ,currency    a_specamt
     ) const
 {
     // TAXATION !! Use GetAnnualTgtPrem() to get target here if needed
@@ -1019,15 +1024,16 @@ double BasicValues::GetModalPremGLP
 // term rider, dumpin
 
     z /= a_mode;
-    return round_max_premium()(ldbl_eps_plus_one_times(z));
+    z = round_max_premium()(ldbl_eps_plus_one_times(z));
+    return currency(z);
 }
 
 //============================================================================
-double BasicValues::GetModalPremGSP
+currency BasicValues::GetModalPremGSP
     (int         a_duration
     ,mcenum_mode a_mode
-    ,double      a_bft_amt
-    ,double      a_specamt
+    ,currency    a_bft_amt
+    ,currency    a_specamt
     ) const
 {
     double z = Irc7702_->CalculateGSP
@@ -1042,7 +1048,8 @@ double BasicValues::GetModalPremGSP
 // term rider, dumpin
 
     z /= a_mode;
-    return round_max_premium()(ldbl_eps_plus_one_times(z));
+    z = round_max_premium()(ldbl_eps_plus_one_times(z));
+    return currency(z);
 }
 
 /// Calculate a monthly-deduction discount factor on the fly.
@@ -1116,8 +1123,8 @@ double BasicValues::mly_ded_discount_factor(int year, mcenum_mode mode) const
 /// is desired.
 
 std::pair<double,double> BasicValues::approx_mly_ded
-    (int    year
-    ,double specamt
+    (int      year
+    ,currency specamt
     ) const
 {
     double mly_ded = specamt * DBDiscountRate[year];
@@ -1126,7 +1133,7 @@ std::pair<double,double> BasicValues::approx_mly_ded
     if(yare_input_.AccidentalDeathBenefit)
         {
         double const r = MortalityRates_->AdbRates()[year];
-        mly_ded += r * std::min(specamt, AdbLimit);
+        mly_ded += r * std::min<double>(specamt, AdbLimit);
         }
 
     if(yare_input_.SpouseRider)
@@ -1144,7 +1151,7 @@ std::pair<double,double> BasicValues::approx_mly_ded
     if(true) // Written thus for parallelism and to keep 'r' local.
         {
         double const r = Loads_->specified_amount_load(mce_gen_curr)[year];
-        mly_ded += r * std::min(specamt, SpecAmtLoadLimit);
+        mly_ded += r * std::min<double>(specamt, SpecAmtLoadLimit);
         }
 
     mly_ded += Loads_->monthly_policy_fee(mce_gen_curr)[year];
@@ -1158,7 +1165,7 @@ std::pair<double,double> BasicValues::approx_mly_ded
             {
             case oe_waiver_times_specamt:
                 {
-                mly_ded += r * std::min(specamt, WpLimit);
+                mly_ded += r * std::min<double>(specamt, WpLimit);
                 }
                 break;
             case oe_waiver_times_deductions:
@@ -1171,6 +1178,9 @@ std::pair<double,double> BasicValues::approx_mly_ded
         }
 
     double const load = Loads_->target_premium_load_maximum_premium_tax()[year];
+    // Don't round!
+//  mly_ded /= round_minutiae()(1.0 - load);
+//  ann_ded /= round_minutiae()(1.0 - load);
     mly_ded /= 1.0 - load;
     ann_ded /= 1.0 - load;
 
@@ -1194,9 +1204,9 @@ std::pair<double,double> BasicValues::approx_mly_ded
 /// between ee and er would not be wanted.
 
 std::pair<double,double> BasicValues::approx_mly_ded_ex
-    (int    year
-    ,double specamt
-    ,double termamt
+    (int      year
+    ,currency specamt
+    ,currency termamt
     ) const
 {
     if(0.0 != Loads_->annual_policy_fee(mce_gen_curr)[year])
@@ -1214,7 +1224,7 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
     if(yare_input_.AccidentalDeathBenefit)
         {
         double const r = MortalityRates_->AdbRates()[year];
-        er_ded += r * std::min(specamt, AdbLimit);
+        er_ded += r * std::min<double>(specamt, AdbLimit);
         }
 
     // Paid by ee.
@@ -1235,7 +1245,7 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
     if(true) // Written thus for parallelism and to keep 'r' local.
         {
         double const r = Loads_->specified_amount_load(mce_gen_curr)[year];
-        er_ded += r * std::min(specamt, SpecAmtLoadLimit);
+        er_ded += r * std::min<double>(specamt, SpecAmtLoadLimit);
         }
 
     // Paid by er.
@@ -1249,7 +1259,7 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
             case oe_waiver_times_specamt:
                 {
                 // Paid by er. (In this case, WP excludes term.)
-                er_ded += r * std::min(specamt, WpLimit);
+                er_ded += r * std::min<double>(specamt, WpLimit);
                 }
                 break;
             case oe_waiver_times_deductions:
@@ -1263,6 +1273,9 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
         }
 
     double const load = Loads_->target_premium_load_maximum_premium_tax()[year];
+    // Don't round!
+//  ee_ded /= round_minutiae()(1.0 - load);
+//  er_ded /= round_minutiae()(1.0 - load);
     ee_ded /= 1.0 - load;
     er_ded /= 1.0 - load;
 
@@ -1271,10 +1284,10 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
 
 /// Determine an approximate "pay as you go" modal premium.
 
-double BasicValues::GetModalPremMlyDed
+currency BasicValues::GetModalPremMlyDed
     (int         year
     ,mcenum_mode mode
-    ,double      specamt
+    ,currency    specamt
     ) const
 {
     auto const deductions = approx_mly_ded(year, specamt);
@@ -1282,16 +1295,16 @@ double BasicValues::GetModalPremMlyDed
     double const mly_ded = deductions.second;
     double const v12 = mly_ded_discount_factor(year, mode);
     double const annuity = (1.0 - std::pow(v12, 12.0 / mode)) / (1.0 - v12);
-    return round_min_premium()(ann_ded + mly_ded * annuity);
+    return currency(round_min_premium()(ann_ded + mly_ded * annuity));
 }
 
 /// Determine approximate ee and er "pay as you go" modal premiums.
 
-std::pair<double,double> BasicValues::GetModalPremMlyDedEx
+std::pair<currency,currency> BasicValues::GetModalPremMlyDedEx
     (int         year
     ,mcenum_mode mode
-    ,double      specamt
-    ,double      termamt
+    ,currency    specamt
+    ,currency    termamt
     ) const
 {
     auto const deductions = approx_mly_ded_ex(year, specamt, termamt);
@@ -1300,8 +1313,8 @@ std::pair<double,double> BasicValues::GetModalPremMlyDedEx
     double const v12 = DBDiscountRate[year];
     double const annuity = (1.0 - std::pow(v12, 12.0 / mode)) / (1.0 - v12);
     return std::make_pair
-        (round_min_premium()(ee_ded * annuity)
-        ,round_min_premium()(er_ded * annuity)
+        (currency(round_min_premium()(ee_ded * annuity))
+        ,currency(round_min_premium()(er_ded * annuity))
         );
 }
 
@@ -1322,10 +1335,10 @@ std::pair<double,double> BasicValues::GetModalPremMlyDedEx
 /// are extraordinary, and occur only on products for which list bills
 /// would not be wanted.
 
-double BasicValues::GetListBillPremMlyDed
+currency BasicValues::GetListBillPremMlyDed
     (int         year
     ,mcenum_mode mode
-    ,double      specamt
+    ,currency    specamt
     ) const
 {
     double const p0 = approx_mly_ded(year, specamt).second;
@@ -1343,14 +1356,14 @@ double BasicValues::GetListBillPremMlyDed
         ,yare_input_.ListBillDate
         ,mly_ded_discount_factor(year, mode)
         );
-    return round_min_premium()(z);
+    return currency(round_min_premium()(z));
 }
 
-std::pair<double,double> BasicValues::GetListBillPremMlyDedEx
+std::pair<currency,currency> BasicValues::GetListBillPremMlyDedEx
     (int         year
     ,mcenum_mode mode
-    ,double      specamt
-    ,double      termamt
+    ,currency    specamt
+    ,currency    termamt
     ) const
 {
     auto const p0 = approx_mly_ded_ex(year, specamt, termamt);
@@ -1377,12 +1390,12 @@ std::pair<double,double> BasicValues::GetListBillPremMlyDedEx
         ,DBDiscountRate[year]
         );
     return std::make_pair
-        (round_min_premium()(ee_prem)
-        ,round_min_premium()(er_prem)
+        (currency(round_min_premium()(ee_prem))
+        ,currency(round_min_premium()(er_prem))
         );
 }
 
-double BasicValues::GetModalSpecAmtMax(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtMax(currency annualized_pmt) const
 {
     switch(MinPremType)
         {
@@ -1391,10 +1404,12 @@ double BasicValues::GetModalSpecAmtMax(double annualized_pmt) const
         case oe_modal_nonmec:
             return GetModalSpecAmtMinNonMec(annualized_pmt);
         case oe_modal_table:
-            return round_min_specamt()
-                (
-                    annualized_pmt
-                /   MortalityRates_->MinimumPremiumRates()[0]
+            return currency
+                (round_min_specamt()
+                    (
+                        annualized_pmt
+                    /   MortalityRates_->MinimumPremiumRates()[0]
+                    )
                 );
         }
     throw "Unreachable--silences a compiler diagnostic.";
@@ -1406,7 +1421,7 @@ double BasicValues::GetModalSpecAmtMax(double annualized_pmt) const
 /// duration. It's taken to include 'TgtPremMonthlyPolFee', to make
 /// this function the inverse of GetModalPremTgtFromTable(), q.v.
 
-double BasicValues::GetModalSpecAmtTgt(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtTgt(currency annualized_pmt) const
 {
     switch(TgtPremType)
         {
@@ -1415,10 +1430,12 @@ double BasicValues::GetModalSpecAmtTgt(double annualized_pmt) const
         case oe_modal_nonmec:
             return GetModalSpecAmtMinNonMec(annualized_pmt);
         case oe_modal_table:
-            return round_min_specamt()
-                (
-                    (annualized_pmt - TgtPremMonthlyPolFee * 12)
-                /   MortalityRates_->TargetPremiumRates()[0]
+            return currency
+                (round_min_specamt()
+                    (
+                        (annualized_pmt - TgtPremMonthlyPolFee * 12)
+                    /   MortalityRates_->TargetPremiumRates()[0]
+                    )
                 );
         }
     throw "Unreachable--silences a compiler diagnostic.";
@@ -1430,23 +1447,24 @@ double BasicValues::GetModalSpecAmtTgt(double annualized_pmt) const
 /// changes dramatically complicate the relationship between premium
 /// and specified amount.
 
-double BasicValues::GetModalSpecAmtMinNonMec(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtMinNonMec(currency annualized_pmt) const
 {
     // TAXATION !! No table available if 7PP calculated from first principles.
-    return round_min_specamt()(annualized_pmt / MortalityRates_->SevenPayRates()[0]);
+    // shouldn't this be rounded?
+    return currency(round_min_specamt()(annualized_pmt / MortalityRates_->SevenPayRates()[0]));
 }
 
 //============================================================================
-double BasicValues::GetModalSpecAmtGLP(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtGLP(currency annualized_pmt) const
 {
     mcenum_dbopt_7702 const z = effective_dbopt_7702(DeathBfts_->dbopt()[0], Effective7702DboRop);
-    return gpt_specamt::CalculateGLPSpecAmt(*this, 0, annualized_pmt, z);
+    return currency(gpt_specamt::CalculateGLPSpecAmt(*this, 0, annualized_pmt, z));
 }
 
 //============================================================================
-double BasicValues::GetModalSpecAmtGSP(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtGSP(currency annualized_pmt) const
 {
-    return gpt_specamt::CalculateGSPSpecAmt(*this, 0, annualized_pmt);
+    return currency(gpt_specamt::CalculateGSPSpecAmt(*this, 0, annualized_pmt));
 }
 
 /// Calculate specified amount using a corridor ratio.
@@ -1486,12 +1504,12 @@ double BasicValues::GetModalSpecAmtGSP(double annualized_pmt) const
 /// integral cents, this implementation cannot guarantee to give the
 /// desired answer in every case.
 
-double BasicValues::GetModalSpecAmtCorridor(double annualized_pmt) const
+currency BasicValues::GetModalSpecAmtCorridor(currency annualized_pmt) const
 {
     int const k = round_corridor_factor().decimals();
     double const s = nonstd::power(10, k);
     double const z = std::round(s * GetCorridorFactor()[0]);
-    return round_min_specamt()((z * annualized_pmt) / s);
+    return currency(round_min_specamt()((z * annualized_pmt) / s));
 }
 
 /// Calculate specified amount based on salary.
@@ -1501,7 +1519,7 @@ double BasicValues::GetModalSpecAmtCorridor(double annualized_pmt) const
 /// sufficiently large, then specamt would be negative, which cannot
 /// make any sense.
 
-double BasicValues::GetModalSpecAmtSalary(int a_year) const
+currency BasicValues::GetModalSpecAmtSalary(int a_year) const
 {
     double z =
           yare_input_.ProjectedSalary[a_year]
@@ -1512,7 +1530,7 @@ double BasicValues::GetModalSpecAmtSalary(int a_year) const
         z = std::min(z, yare_input_.SalarySpecifiedAmountCap);
         }
     z -= yare_input_.SalarySpecifiedAmountOffset;
-    return round_min_specamt()(std::max(0.0, z));
+    return currency(round_min_specamt()(std::max(0.0, z)));
 }
 
 /// In general, strategies linking specamt and premium commute. The
@@ -1522,13 +1540,13 @@ double BasicValues::GetModalSpecAmtSalary(int a_year) const
 /// calling this function elicits an error message. SOMEDAY !! It
 /// would be better to disable this strategy in the GUI.
 
-double BasicValues::GetModalSpecAmtMlyDed(double, mcenum_mode) const
+currency BasicValues::GetModalSpecAmtMlyDed(currency, mcenum_mode) const
 {
     alarum()
         << "No maximum specified amount is defined for this product."
         << LMI_FLUSH
         ;
-    return 0.0;
+    return currency(0.0);
 }
 
 /// 'Unusual' banding is one particular approach we needed to model.
@@ -1539,7 +1557,7 @@ double BasicValues::GetModalSpecAmtMlyDed(double, mcenum_mode) const
 
 std::vector<double> const& BasicValues::GetBandedCoiRates
     (mcenum_gen_basis rate_basis
-    ,double           a_specamt
+    ,currency         a_specamt
     ) const
 {
     if(UseUnusualCOIBanding && mce_gen_guar != rate_basis)

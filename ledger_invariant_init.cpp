@@ -101,7 +101,7 @@ void LedgerInvariant::Init(BasicValues const* b)
         }
     else if(b->database().query<bool>(DB_TermIsNotRider))
         {
-        TermSpecAmt            = b->DeathBfts_->supplamt();
+        TermSpecAmt            = doubleize(b->DeathBfts_->supplamt());
         if(!each_equal(TermSpecAmt, 0.0))
             {
             HasSupplSpecAmt    = true;
@@ -111,7 +111,7 @@ void LedgerInvariant::Init(BasicValues const* b)
         {
         TermSpecAmt            .assign(Length, 0.0);
         }
-    SpecAmt                    = b->DeathBfts_->specamt();
+    SpecAmt                    = doubleize(b->DeathBfts_->specamt());
 
     // Forborne vectors.
 
@@ -675,8 +675,8 @@ void LedgerInvariant::Init(BasicValues const* b)
 // premium-strategy calculations. Use E[er]GrossPmt for illustrations:
 // they're *output* values that result from transaction processing.
 
-    EePmt                      = b->Outlay_->ee_modal_premiums();
-    ErPmt                      = b->Outlay_->er_modal_premiums();
+    EePmt                      = doubleize(b->Outlay_->ee_modal_premiums());
+    ErPmt                      = doubleize(b->Outlay_->er_modal_premiums());
 
     // Special-case strings.
 

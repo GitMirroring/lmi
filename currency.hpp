@@ -29,10 +29,28 @@
 
 #include <cstdint>                      // int64_t
 #include <iostream>                     // ostream
+#include <vector>
 
+#define USE_CURRENCY_CLASS
+
+#if !defined USE_CURRENCY_CLASS
+using currency = double;
+
+#if defined __GNUC__
+#   pragma GCC diagnostic ignored "-Wuseless-cast"
+#endif // defined __GNUC__
+#endif // !defined USE_CURRENCY_CLASS
+
+#if defined USE_CURRENCY_CLASS
 class currency
 {
-    using data_type = std::int64_t;
+#if defined __GNUC__
+#   pragma GCC diagnostic ignored "-Wuseless-cast"
+#endif // defined __GNUC__
+    using data_type = double;
+//  using data_type = long double;
+//  using data_type = std::int64_t;
+
     friend std::ostream& operator<<(std::ostream&, currency const&);
     friend class currency_test;
 
@@ -68,6 +86,8 @@ class currency
     // Is this the ideal signature for this operator?
 //  currency operator-() const {return currency(-m_);}
 //  currency& operator-() {m_ = -m_; return *this;}
+// Dangerous--demonstrably makes calculations wrong, but hard to see why
+//  currency operator-() const {return currency(bourn_cast<double>(-m_));}
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
@@ -83,6 +103,8 @@ class currency
     // Far too permissive:
 //  currency& operator*=(double z) {m_ = static_cast<data_type>(100.0 * to_double() * z); return *this;}
     double operator*=(double z) {return to_double() * z;}
+// Dangerous--can somehow take the place of operator*(double)
+//  currency const& operator*=(int z) {m_ *= z; return *this;}
 
   private:
     // Want something just slightly more permissive:
@@ -107,12 +129,44 @@ class currency
 inline currency operator+(currency lhs, double rhs) {return lhs += currency(rhs);}
 inline currency operator-(currency lhs, double rhs) {return lhs -= currency(rhs);}
 //inline currency operator*(currency lhs, double rhs) {return lhs *= currency(rhs);}
-inline double operator*(currency lhs, double rhs) {return lhs *= currency(rhs);}
+////inline double operator*(currency lhs, double rhs) {return lhs *= currency(rhs);}
+inline double operator*(currency lhs, double rhs) {return lhs.operator double() * rhs;}
+//inline currency operator*(currency lhs, int rhs) {return lhs *= rhs;}
+//inline currency operator*(int lhs, currency rhs) {return rhs *= lhs;}
 
 inline std::ostream& operator<<(std::ostream& os, currency const& c)
 {
 //  return os << c.m_ << ' ' << c.to_double();
     return os << c.to_double();
+}
+
+#endif // defined USE_CURRENCY_CLASS
+
+// Sloppy.
+inline currency requantize(double z) {return currency(z);}
+
+inline std::vector<currency> currencyize(std::vector<double> const& z)
+{
+    std::vector<currency> r;
+    r.reserve(z.size());
+    for(auto const& i : z)
+        r.push_back(currency(i));
+    return r;
+}
+
+inline double doubleize(currency const& z)
+{
+    return currency(z);
+}
+
+inline std::vector<double> doubleize(std::vector<currency> const& z)
+{
+    std::vector<double> r;
+    r.reserve(z.size());
+    for(auto const& i : z)
+//      r.push_back(i.operator double()); // no need to convert explicitly
+        r.push_back(i);
+    return r;
 }
 
 #endif // currency_hpp

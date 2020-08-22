@@ -242,7 +242,7 @@ void AccountValue::SolveSetSpecAmt(double a_CandidateValue)
 {
 // TODO ?? Does this change the surrchg when specamt changes?
     DeathBfts_->set_specamt
-        (a_CandidateValue
+        (currency(a_CandidateValue)
         ,SolveBeginYear_
         ,SolveEndYear_
         );
@@ -251,35 +251,35 @@ void AccountValue::SolveSetSpecAmt(double a_CandidateValue)
 //============================================================================
 void AccountValue::SolveSetEePrem(double a_CandidateValue)
 {
-    Outlay_->set_ee_modal_premiums(a_CandidateValue, SolveBeginYear_, SolveEndYear_);
+    Outlay_->set_ee_modal_premiums(currency(a_CandidateValue), SolveBeginYear_, SolveEndYear_);
 }
 
 //============================================================================
 void AccountValue::SolveSetErPrem(double a_CandidateValue)
 {
-    Outlay_->set_er_modal_premiums(a_CandidateValue, SolveBeginYear_, SolveEndYear_);
+    Outlay_->set_er_modal_premiums(currency(a_CandidateValue), SolveBeginYear_, SolveEndYear_);
 }
 
 //============================================================================
 void AccountValue::SolveSetLoan(double a_CandidateValue)
 {
-    Outlay_->set_new_cash_loans(a_CandidateValue, SolveBeginYear_, SolveEndYear_);
+    Outlay_->set_new_cash_loans(currency(a_CandidateValue), SolveBeginYear_, SolveEndYear_);
 }
 
 //============================================================================
 void AccountValue::SolveSetWD(double a_CandidateValue)
 {
-    Outlay_->set_withdrawals(a_CandidateValue, SolveBeginYear_, SolveEndYear_);
+    Outlay_->set_withdrawals(currency(a_CandidateValue), SolveBeginYear_, SolveEndYear_);
 }
 
 //============================================================================
 double AccountValue::SolveGuarPremium()
 {
     // Store original er premiums for later restoration.
-    std::vector<double> stored = Outlay_->er_modal_premiums();
+    std::vector<currency> stored = Outlay_->er_modal_premiums();
     // Zero out er premiums and solve for ee premiums only.
     Outlay_->set_er_modal_premiums
-        (0.0
+        (currency(0.0)
         ,0
         ,static_cast<int>(InvariantValues().EndtAge - InvariantValues().Age)
         );
