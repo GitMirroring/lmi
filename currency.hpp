@@ -32,26 +32,16 @@
 #include <iostream>                     // ostream
 #include <vector>
 
-#define USE_CURRENCY_CLASS
-
-#if !defined USE_CURRENCY_CLASS
-using currency = double;
-
 #if defined __GNUC__
 #   pragma GCC diagnostic ignored "-Wuseless-cast"
 #endif // defined __GNUC__
-#endif // !defined USE_CURRENCY_CLASS
 
-#if defined USE_CURRENCY_CLASS
 class currency
 {
     friend std::ostream& operator<<(std::ostream&, currency const&);
     friend class currency_test;
 
   public:
-  #if defined __GNUC__
-  #   pragma GCC diagnostic ignored "-Wuseless-cast"
-  #endif // defined __GNUC__
 //  using data_type = double;
 //  using data_type = long double;
     using data_type = std::int64_t;
@@ -211,8 +201,6 @@ inline std::ostream& operator<<(std::ostream& os, currency const& c)
 //  return os << c.m_ << ' ' << c.to_double();
     return os << c.to_double();
 }
-
-#endif // defined USE_CURRENCY_CLASS
 
 #if 0
 // Sloppy.
