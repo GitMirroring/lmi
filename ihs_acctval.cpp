@@ -1334,8 +1334,8 @@ void AccountValue::FinalizeYear()
 
         for(int j = 0; j < 12; ++j)
             {
-//          LMI_ASSERT(materially_equal(GrossPmts[j], EeGrossPmts[j] + ErGrossPmts[j]));
-            LMI_ASSERT(GrossPmts[j] == EeGrossPmts[j] + ErGrossPmts[j]);
+            LMI_ASSERT(materially_equal(GrossPmts[j].d(), EeGrossPmts[j].d() + ErGrossPmts[j].d()));
+//          LMI_ASSERT(GrossPmts[j] == EeGrossPmts[j] + ErGrossPmts[j]);
             InvariantValues().GrossPmt  [Year]  += GrossPmts  [j].d();
             InvariantValues().EeGrossPmt[Year]  += EeGrossPmts[j].d();
             InvariantValues().ErGrossPmt[Year]  += ErGrossPmts[j].d();

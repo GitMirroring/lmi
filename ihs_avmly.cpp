@@ -635,8 +635,8 @@ void AccountValue::TxExch1035()
             );
         }
 
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 }
 
 //============================================================================
@@ -1212,7 +1212,7 @@ void AccountValue::TxAscertainDesiredPayment()
         return;
         }
 
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
+    if(false && GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
         warning()
             << GrossPmts[Month] << " GrossPmts[Month]\n"
             << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
@@ -1222,8 +1222,8 @@ void AccountValue::TxAscertainDesiredPayment()
             << Month << " Month\n"
             << LMI_FLUSH
             ;
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 
     currency eepmt {};
     if(ee_pay_this_month)
@@ -1255,7 +1255,7 @@ void AccountValue::TxAscertainDesiredPayment()
         GrossPmts  [Month] += erpmt;
         }
 
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
+    if(false && GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
         warning()
             << GrossPmts[Month] << " GrossPmts[Month]\n"
             << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
@@ -1265,8 +1265,8 @@ void AccountValue::TxAscertainDesiredPayment()
             << Month << " Month\n"
             << LMI_FLUSH
             ;
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
     LMI_ASSERT(GrossPmts[Month] < 1.0e100);
 
     if(0 == Year && 0 == Month)
@@ -1283,7 +1283,7 @@ void AccountValue::TxAscertainDesiredPayment()
         }
 
 //  if(!(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month])))
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
+    if(false && GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
         warning()
             << GrossPmts[Month] << " GrossPmts[Month]\n"
             << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
@@ -1293,8 +1293,8 @@ void AccountValue::TxAscertainDesiredPayment()
             << Month << " Month\n"
             << LMI_FLUSH
             ;
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 }
 
 /// Limit payment (e.g., to the non-MEC maximum).
@@ -1314,7 +1314,7 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
     // we shouldn't.
 // TODO ?? TAXATION !! Clean this up, and put GPT limit here, on prem net of WD.
 
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
+    if(false && GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
 //  if(!(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month])))
         warning()
             << GrossPmts[Month] << " GrossPmts[Month]\n"
@@ -1325,8 +1325,8 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
             << Month << " Month\n"
             << LMI_FLUSH
             ;
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 
     if(mce_reduce_prem == yare_input_.AvoidMecMethod && !Irc7702A_->IsMecAlready())
         {
@@ -1350,8 +1350,8 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
         GrossPmts[Month] = EeGrossPmts[Month] + ErGrossPmts[Month];
         }
 
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 
     if(Solving || mce_run_gen_curr_sep_full == RunBasis_)
         {
@@ -1365,8 +1365,8 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
         GrossPmts[Month] = EeGrossPmts[Month] + ErGrossPmts[Month];
         }
 
-//  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
-    LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
+    LMI_ASSERT(materially_equal(GrossPmts[Month].d(), EeGrossPmts[Month].d() + ErGrossPmts[Month].d()));
+//  LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 }
 
 //============================================================================
