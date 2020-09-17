@@ -40,6 +40,11 @@
 #   error No can do!
 #endif // !defined CURRENCY_UNIT_IS_CENTS && defined CURRENCY_HAS_INTEGER_DATATYPE
 
+// Similar restrictions apply to these macros, but they'd be tedious
+// to write. Use them only with floating-point dollars.
+//#define MAKE_IT_FASTER
+//#define MAKE_IT_EVEN_FASTER
+
 #if !defined CURRENCY_HAS_INTEGER_DATATYPE
 #   if defined __GNUC__
 #       pragma GCC diagnostic push
@@ -139,8 +144,13 @@ class currency
 //  data_type from_double(double d) const {return static_cast<data_type>(100.000000000001 * d);}
     // ...less bad:
 //  data_type from_double(double d) const {return bourn_cast<data_type>(round(cents_per_dollar * d));}
+#if !defined MAKE_IT_EVEN_FASTER
     data_type from_double(double d) const {return round(cents_per_dollar * d);}
     double to_double() const {return bourn_cast<double>(m_) / cents_per_dollar;}
+#else  // defined MAKE_IT_EVEN_FASTER
+    data_type from_double(double d) const {return d;}
+    double to_double() const {return m_;}
+#endif // defined MAKE_IT_EVEN_FASTER
 //  data_type from_double(double d) const {return static_cast<data_type>(cents_per_dollar * d);}
 //  double to_double() const {return static_cast<double>(m_) / cents_per_dollar;}
 #if 0 // will a fwd decl be wanted somewhere?
@@ -152,7 +162,12 @@ class currency
 #else // 1
     data_type round(double d) const
         {
+#if !defined MAKE_IT_FASTER
         return bourn_cast<data_type>(std::round(d));
+#else  // defined MAKE_IT_FASTER
+        static_assert(std::is_floating_point<data_type>::value);
+        return d;
+#endif // defined MAKE_IT_FASTER
         }
 #endif // 1
     data_type m_ = {0};
