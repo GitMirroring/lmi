@@ -42,7 +42,7 @@
 
 // Similar restrictions apply to these macros, but they'd be tedious
 // to write. Use them only with floating-point dollars.
-//#define MAKE_IT_FASTER
+#define MAKE_IT_FASTER
 //#define MAKE_IT_EVEN_FASTER
 
 #if !defined CURRENCY_HAS_INTEGER_DATATYPE
