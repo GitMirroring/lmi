@@ -32,9 +32,14 @@
 #include <iostream>                     // ostream
 #include <vector>
 
-#if defined __GNUC__
-#   pragma GCC diagnostic ignored "-Wuseless-cast"
-#endif // defined __GNUC__
+#define CURRENCY_HAS_INTEGER_DATATYPE
+
+#if !defined CURRENCY_HAS_INTEGER_DATATYPE
+#   if defined __GNUC__
+#       pragma GCC diagnostic push
+#       pragma GCC diagnostic ignored "-Wuseless-cast"
+#   endif // defined __GNUC__
+#endif // !CURRENCY_HAS_INTEGER_DATATYPE
 
 class currency
 {
@@ -42,9 +47,12 @@ class currency
     friend class currency_test;
 
   public:
-//  using data_type = double;
-//  using data_type = long double;
+#if defined CURRENCY_HAS_INTEGER_DATATYPE
     using data_type = std::int64_t;
+#else  // !defined CURRENCY_HAS_INTEGER_DATATYPE
+//  using data_type = long double;
+    using data_type = double;
+#endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
 
     static constexpr int cents_digits = 2;
     static constexpr int cents_per_dollar = 100; // 10 ^ cents_digits
@@ -232,5 +240,11 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
         r.push_back(i.d());
     return r;
 }
+
+#if !defined CURRENCY_HAS_INTEGER_DATATYPE
+#   if defined __GNUC__
+#       pragma GCC diagnostic pop
+#   endif // defined __GNUC__
+#endif // !CURRENCY_HAS_INTEGER_DATATYPE
 
 #endif // currency_hpp
