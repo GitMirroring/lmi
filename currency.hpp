@@ -32,7 +32,13 @@
 #include <iostream>                     // ostream
 #include <vector>
 
+#define CURRENCY_UNIT_IS_CENTS
+
 #define CURRENCY_HAS_INTEGER_DATATYPE
+
+#if !defined CURRENCY_UNIT_IS_CENTS && defined CURRENCY_HAS_INTEGER_DATATYPE
+#   error No can do!
+#endif // !defined CURRENCY_UNIT_IS_CENTS && defined CURRENCY_HAS_INTEGER_DATATYPE
 
 #if !defined CURRENCY_HAS_INTEGER_DATATYPE
 #   if defined __GNUC__
@@ -54,8 +60,13 @@ class currency
     using data_type = double;
 #endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
 
+#if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int cents_digits = 2;
     static constexpr int cents_per_dollar = 100; // 10 ^ cents_digits
+#else  // !defined CURRENCY_UNIT_IS_CENTS
+    static constexpr int cents_digits = 0;
+    static constexpr int cents_per_dollar = 1; // 10 ^ cents_digits
+#endif // !defined CURRENCY_UNIT_IS_CENTS
 
     currency() = default;
     currency(currency const&) = default;
