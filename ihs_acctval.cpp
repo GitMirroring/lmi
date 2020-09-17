@@ -345,7 +345,7 @@ currency AccountValue::RunOneCell(mcenum_run_basis a_Basis)
             IncrementEOM
                 (year
                 ,month
-                ,currency(SepAcctValueAfterDeduction)
+                ,SepAcctValueAfterDeduction
                 ,CumPmts
                 );
             }

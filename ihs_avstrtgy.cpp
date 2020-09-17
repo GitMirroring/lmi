@@ -63,14 +63,12 @@ currency AccountValue::CalculateSpecAmtFromStrategy
     ,mcenum_sa_strategy strategy
     ) const
 {
-    currency annualized_pmt = currency
-        // should there be currency::operator*=(int)?
-        (
+    currency annualized_pmt =
             Outlay_->ee_premium_modes ()[reference_year]
           * Outlay_->ee_modal_premiums()[reference_year]
         +   Outlay_->er_premium_modes ()[reference_year]
           * Outlay_->er_modal_premiums()[reference_year]
-        );
+        ;
     switch(strategy)
         {
         case mce_sa_input_scalar:
