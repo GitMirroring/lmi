@@ -25,6 +25,7 @@
 #include "config.hpp"
 
 #include "assert_lmi.hpp"
+#include "bourn_cast.hpp"
 #include "currency.hpp"
 #include "mc_enum_type_enums.hpp"       // enum rounding_style
 #include "stl_extensions.hpp"           // nonstd::power()
@@ -386,12 +387,14 @@ template<typename RealType>
 inline currency round_to<RealType>::c(RealType r) const
 {
     LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
-    // Precondition for casting to integer below:
-    LMI_ASSERT(decimals() <= currency::cents_digits);
+    if(std::numeric_limits<currency::data_type>::is_integer())
+        {
+        // Precondition for casting to integer below:
+        LMI_ASSERT(decimals() <= currency::cents_digits);
+        }
     RealType z = static_cast<RealType>
         (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_c_
         );
-    // include required headers
     return currency(bourn_cast<currency::data_type>(z), true);
 #if 0
     // don't do this in production:
