@@ -387,7 +387,7 @@ template<typename RealType>
 inline currency round_to<RealType>::c(RealType r) const
 {
     LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
-    if(std::numeric_limits<currency::data_type>::is_integer())
+    if(std::numeric_limits<currency::data_type>::is_integer)
         {
         // Precondition for casting to integer below:
         LMI_ASSERT(decimals() <= currency::cents_digits);
