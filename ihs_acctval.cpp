@@ -611,13 +611,12 @@ void AccountValue::SetInitialValues()
     DcvWpCharge                 = 0.0;
 
     HoneymoonActive             = false;
-    // -2147483647 is
-    //   -std::numeric_limits<int>::max())
-    // The apparent intention was to choose an implausibly large
-    // negative number that can be negated without the sort of
-    // surprising result seen with INT_MIN, which is -2147483648.
-    // Why that intention makes sense is another matter.
-    HoneymoonValue              = currency(-9223372036854775807);
+    // In 'master', this is
+    //   -std::numeric_limits<double>::max()
+    // which is the identity element for std::max(). Here, it's nearly
+    // the equivalent for currency::data_type; dividing it by 101 is a
+    // casual defense against commuting between dollars and cents.
+    HoneymoonValue = currency(-std::numeric_limits<currency::data_type>::max() / 101, true);
     if(mce_gen_curr == GenBasis_)
         {
         HoneymoonActive = yare_input_.HoneymoonEndorsement;
