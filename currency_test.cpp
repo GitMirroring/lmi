@@ -61,6 +61,9 @@ void currency_test::test_something()
     currency a2 = currency() - a1;
     BOOST_TEST(-6.50 == a2.d());
     BOOST_TEST( -650 == a2.m_);
+    a2 = -a1;
+    BOOST_TEST(-6.50 == a2.d());
+    BOOST_TEST( -650 == a2.m_);
 
     double d0 = 123.99999999999;
     currency c0(d0);

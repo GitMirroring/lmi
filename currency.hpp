@@ -88,10 +88,7 @@ class currency
     double d() const {return to_double();}
 
     // Is this the ideal signature for this operator?
-//  currency operator-() const {return currency(-m_);}
-//  currency& operator-() {m_ = -m_; return *this;}
-// Dangerous--demonstrably makes calculations wrong, but hard to see why
-//  currency operator-() const {return currency(bourn_cast<double>(-m_));}
+    currency operator-() const {return currency(-m_, true);}
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
