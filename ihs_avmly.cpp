@@ -203,14 +203,14 @@ void AccountValue::DoMonthDR()
         }
     double necessary_premium = std::min // round?
         (material_difference // round?
-            (doubleize(GrossPmts[Month])
-            ,doubleize(gross_1035)
+            (GrossPmts[Month].d()
+            ,gross_1035.d()
             )
         ,max_necessary_premium
         );
     double unnecessary_premium = material_difference // round?
-        (doubleize(GrossPmts[Month])
-        ,doubleize(gross_1035) + necessary_premium
+        (GrossPmts[Month].d()
+        ,gross_1035.d() + necessary_premium
         );
 //  NetMaxNecessaryPremium
 //  GrossMaxNecessaryPremium
@@ -1834,7 +1834,7 @@ void AccountValue::TxSetCoiCharge()
     // the account value by deducting a negative mortality charge.
     NAAR = material_difference
         (DBReflectingCorr * DBDiscountRate[Year]
-        ,std::max(0.0, doubleize(TotalAccountValue()))
+        ,std::max(0.0, TotalAccountValue().d())
         );
     NAAR = std::max(0.0, round_naar()(NAAR));
 

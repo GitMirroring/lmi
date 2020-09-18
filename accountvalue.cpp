@@ -823,7 +823,7 @@ void AccountValue::TxDoMlyDed()
 {
     AVUnloaned -=             CoiCharge + AdbCharge + WpCharge;
     MlyDed = YearsMonthlyPolicyFee + CoiCharge + AdbCharge + WpCharge;
-    mlydedtonextmodalpmtdate = currency(doubleize(MlyDed) * MonthsToNextModalPmtDate());
+    mlydedtonextmodalpmtdate = MlyDed * MonthsToNextModalPmtDate();
 }
 
 /// Credit interest on account value.

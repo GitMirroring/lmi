@@ -1115,8 +1115,8 @@ void AccountValue::SetProjectedCoiCharge()
     TxSetTermAmt();
     // presumably material_difference() isn't needed at all? um...yes, it is
     double this_years_terminal_naar = material_difference
-        (doubleize(DBReflectingCorr + TermDB)
-        ,doubleize(TotalAccountValue())
+        ((DBReflectingCorr + TermDB).d()
+        ,(TotalAccountValue()).d()
         );
     this_years_terminal_naar = std::max(0.0, this_years_terminal_naar);
     double next_years_coi_rate = GetBandedCoiRates(GenBasis_, ActualSpecAmt)[1 + Year];

@@ -236,26 +236,6 @@ inline std::ostream& operator<<(std::ostream& os, currency const& c)
     return os << c.to_double();
 }
 
-#if 0
-// Sloppy.
-inline currency requantize(double z) {return currency(z);}
-
-inline std::vector<currency> currencyize(std::vector<double> const& z)
-{
-    std::vector<currency> r;
-    r.reserve(z.size());
-    for(auto const& i : z)
-        r.push_back(currency(i));
-    return r;
-}
-#endif // 0
-
-inline double doubleize(currency const& z)
-{
-//  return currency(z); // This implementation would seem surprising.
-    return z.d();
-}
-
 inline std::vector<double> doubleize(std::vector<currency> const& z)
 {
     std::vector<double> r;
