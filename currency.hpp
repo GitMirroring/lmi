@@ -87,7 +87,6 @@ class currency
 //  currency& operator=(double d) {m_ = from_double(d);           return *this;}
 //  currency& operator=(int    i) {m_ = cents_per_dollar * bourn_cast<data_type>(i); return *this;}
 
-//  operator double() const {return to_double();}
     double d() const {return to_double();}
 
     // Is this the ideal signature for this operator?
@@ -213,7 +212,6 @@ inline double operator/(double lhs, currency rhs) {return lhs /  rhs.d();}
 
 inline std::ostream& operator<<(std::ostream& os, currency const& c)
 {
-//  return os << c.m_ << ' ' << c.to_double();
     return os << c.to_double();
 }
 
@@ -222,8 +220,6 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
     std::vector<double> r;
     r.reserve(z.size());
     for(auto const& i : z)
-//      r.push_back(i.operator double()); // no need to convert explicitly
-// but that relies on a public operator double(), which is better avoided
         r.push_back(i.d());
     return r;
 }
