@@ -108,7 +108,7 @@ std::cout << "int4: " << big_int4 << std::endl;
 //std::cout << 100.0 * too_big << std::endl;
 
     BOOST_TEST_THROW
-        (currency(bourn_cast<currency::data_type>(too_big))
+        (currency(bourn_cast<currency::data_type>(too_big), true)
         ,std::runtime_error
         ,"Cast would transgress upper limit."
         );
