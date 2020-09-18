@@ -1458,17 +1458,18 @@ void AccountValue::SetAnnualInvariants()
 
 /// Separate-account assets, after deductions, times survivorship.
 ///
-/// Returns a double: assets are ordinarily currency, but these are
-/// multiplied by a survivorship factor.
+/// Returns a currency value because assets are ordinarily thought of
+/// as currency, and because this function is used only where currency
+/// is wanted--even though it's multiplied by a survivorship factor.
 
-double AccountValue::GetSepAcctAssetsInforce() const
+currency AccountValue::GetSepAcctAssetsInforce() const
 {
     if(ItLapsed || BasicValues::GetLength() <= Year)
         {
-        return 0.0;
+        return currency();
         }
 
-    return SepAcctValueAfterDeduction * partial_mortality_lx()[Year];
+    return round_minutiae().c(SepAcctValueAfterDeduction * partial_mortality_lx()[Year]);
 }
 
 //============================================================================

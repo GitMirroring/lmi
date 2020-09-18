@@ -1066,8 +1066,8 @@ double AccountValue::GetCurtateNetCoiChargeInforce() const
     {return 0.0;}
 double AccountValue::GetProjectedCoiChargeInforce() const
     {return 0.0;}
-double AccountValue::GetSepAcctAssetsInforce() const
-    {return 0.0;}
+currency AccountValue::GetSepAcctAssetsInforce() const
+    {return currency();}
 currency AccountValue::IncrementBOM(int, int, double)
     {return currency();}
 void   AccountValue::IncrementEOM(int, int, currency, currency)

@@ -103,7 +103,7 @@ class LMI_SO AccountValue final
 
     double InforceLivesBoy         () const;
     double InforceLivesEoy         () const;
-    double GetSepAcctAssetsInforce () const;
+    currency GetSepAcctAssetsInforce () const;
 
     void process_payment          (currency);
     void IncrementAVProportionally(currency);
