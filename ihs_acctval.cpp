@@ -1317,7 +1317,7 @@ void AccountValue::FinalizeYear()
     VariantValues().NetPmt[Year] = std::accumulate
         (NetPmts.begin()
         ,NetPmts.end()
-        ,currency() - YearsTotalGptForceout.d() // unary operator-()
+        ,currency() - YearsTotalGptForceout // unary operator-()
         ).d();
 
     if(mce_run_gen_curr_sep_full == RunBasis_)

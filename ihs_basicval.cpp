@@ -1494,7 +1494,7 @@ currency BasicValues::GetModalSpecAmtTgt(currency annualized_pmt) const
         case oe_modal_table:
             return round_min_specamt().c
                 (
-                    (annualized_pmt - TgtPremMonthlyPolFee * 12.0)
+                    (annualized_pmt - TgtPremMonthlyPolFee * 12)
                 /   MortalityRates_->TargetPremiumRates()[0]
                 );
         }

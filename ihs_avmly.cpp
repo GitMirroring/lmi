@@ -1744,8 +1744,8 @@ void AccountValue::TxSetDeathBft()
         ,   (
                 YearsCorridorFactor
             *   (   Dcv
-                -   std::min(currency(), SurrChg())
-                +   GetRefundableSalesLoad()
+                -   std::min(currency(), SurrChg()).d()
+                +   GetRefundableSalesLoad().d()
 //                +   std::max(0.0, ExpRatReserve) // This would be added if it existed.
                 )
             )
@@ -1875,11 +1875,11 @@ void AccountValue::TxSetCoiCharge()
                 )
             );
         double retention_rate = round_coi_rate()(coi_rate * CoiRetentionRate);
-        retention_charge = round_coi_charge()(NAAR * retention_rate);
+        retention_charge = NAAR * retention_rate;
         }
 
     CoiCharge    = round_coi_charge().c(NAAR * ActualCoiRate);
-    NetCoiCharge = CoiCharge - retention_charge;
+    NetCoiCharge = CoiCharge - round_coi_charge().c(retention_charge);
     YearsTotalCoiCharge += CoiCharge;
 
     // DCV need not be rounded.
@@ -1963,11 +1963,11 @@ void AccountValue::TxSetRiderDed()
                     YearsWpRate
                     *   (
                             DcvCoiCharge
-                        +   MonthsPolicyFees
-                        +   SpecAmtLoad
-                        +   AdbCharge
-                        +   SpouseRiderCharge
-                        +   ChildRiderCharge
+                        +   MonthsPolicyFees.d()
+                        +   SpecAmtLoad.d()
+                        +   AdbCharge.d()
+                        +   SpouseRiderCharge.d()
+                        +   ChildRiderCharge.d()
                         +   DcvTermCharge
                         );
                 }
@@ -2379,19 +2379,20 @@ currency AccountValue::anticipated_deduction
 
 void AccountValue::SetMaxWD()
 {
-    MaxWD =
+    double max_wd =
           AVGenAcct * MaxWdGenAcctValMult
         + AVSepAcct * MaxWdSepAcctValMult
-        + (AVRegLn  + AVPrfLn)
-        - (RegLnBal + PrfLnBal)
-        - anticipated_deduction(MaxWDDed_)
-        - std::max(currency(), SurrChg())
+        + (AVRegLn  + AVPrfLn).d()
+        - (RegLnBal + PrfLnBal).d()
+        - anticipated_deduction(MaxWDDed_).d()
+        - std::max(0.0, SurrChg().d())
         ;
-    if(MaxWD < MinWD)
+    if(max_wd < MinWD.d())
         {
-        MaxWD = currency();
+        max_wd = 0.0;
         }
-    MaxWD = std::max(currency(), MaxWD);
+    max_wd = std::max(0.0, max_wd);
+    MaxWD = round_withdrawal().c(max_wd);
 }
 
 /// Take a withdrawal.
