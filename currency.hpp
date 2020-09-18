@@ -77,9 +77,11 @@ class currency
     currency(currency const&) = default;
     ~currency() = default;
 
-    explicit currency(double    d) : m_ {from_double(d)}           {}
-    explicit currency(int       i) : m_ {cents_per_dollar * bourn_cast<data_type>(i)} {}
-    explicit currency(data_type i, bool) : m_ {i} {}
+    // The extra, ignored argument ensures that this special-purpose
+    // ctor ambiguates no other.
+    explicit currency(data_type c, bool) : m_ {c} {}
+    explicit currency(double    d)       : m_ {from_double(d)} {}
+    explicit currency(int       i)       : m_ {from_int   (i)} {}
 
     currency& operator=(currency const&) = default;
 
@@ -114,6 +116,7 @@ class currency
     data_type m() const {return m_;} // restrict to friends?
 
   private:
+    data_type from_int(int i) const {return cents_per_dollar * bourn_cast<data_type>(i);}
     // Want something just slightly more permissive:
 //  data_type from_double(double d) const {return bourn_cast<data_type>(100.0 * d);}
     // Far too permissive:
