@@ -32,7 +32,7 @@
 #include <iostream>                     // ostream
 #include <vector>
 
-//#define CURRENCY_UNIT_IS_CENTS
+#define CURRENCY_UNIT_IS_CENTS
 
 //#define CURRENCY_HAS_INTEGER_DATATYPE
 
