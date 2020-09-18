@@ -223,7 +223,7 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
             - VariantValues().AcctVal    [SolveTargetDuration_ - 1]
             );
         }
-    if(worst_negative < 0.0)
+    if(worst_negative < currency())
         {
         value = std::min(value, worst_negative);
         }

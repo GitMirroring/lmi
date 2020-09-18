@@ -1267,7 +1267,8 @@ void AccountValue::TxAscertainDesiredPayment()
             ;
 //  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
     LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
-    LMI_ASSERT(GrossPmts[Month] < 1.0e100);
+    // bignum: the largest integer convertible to and from double.
+    LMI_ASSERT(GrossPmts[Month] < currency(1LL << 53, true));
 
     if(0 == Year && 0 == Month)
         {
@@ -1586,8 +1587,8 @@ void AccountValue::TxLoanRepay()
     ActualLoan = currency() - std::min(currency() - RequestedLoan, RegLnBal + PrfLnBal); // unary operator-()
 
     process_distribution(ActualLoan);
-    LMI_ASSERT(0.0 == progressively_reduce(AVRegLn , AVPrfLn , currency() - ActualLoan)); // unary operator-()
-    LMI_ASSERT(0.0 == progressively_reduce(RegLnBal, PrfLnBal, currency() - ActualLoan)); // unary operator-()
+    LMI_ASSERT(currency() == progressively_reduce(AVRegLn , AVPrfLn , currency() - ActualLoan)); // unary operator-()
+    LMI_ASSERT(currency() == progressively_reduce(RegLnBal, PrfLnBal, currency() - ActualLoan)); // unary operator-()
 
 // This seems wrong. If we're changing something that's invariant among
 // bases, why do we change it for each basis?

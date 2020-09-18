@@ -222,7 +222,8 @@ void AccountValue::SetGuarPrem()
         {
         GuarPremium = SolveGuarPremium();
         }
-    LMI_ASSERT(GuarPremium < 1.0e100);
+    // bignum: the largest integer convertible to and from double.
+    LMI_ASSERT(GuarPremium < currency(1LL << 53, true));
     ledger_->SetGuarPremium(GuarPremium.d());
 }
 

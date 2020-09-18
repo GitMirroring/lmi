@@ -160,23 +160,6 @@ inline bool operator> (currency const& lhs, currency const& rhs){return  operato
 inline bool operator<=(currency const& lhs, currency const& rhs){return !operator> (lhs,rhs);}
 inline bool operator>=(currency const& lhs, currency const& rhs){return !operator< (lhs,rhs);}
 
-// double--avoid these:
-
-inline bool operator==(currency const& lhs, double   const& rhs){return lhs.d() == rhs;}
-inline bool operator< (currency const& lhs, double   const& rhs){return lhs.d() <  rhs;}
-inline bool operator==(double   const& lhs, currency const& rhs){return lhs == rhs.d();}
-inline bool operator< (double   const& lhs, currency const& rhs){return lhs <  rhs.d();}
-
-inline bool operator!=(currency const& lhs, double   const& rhs){return !operator==(lhs,rhs);}
-inline bool operator> (currency const& lhs, double   const& rhs){return  operator< (rhs,lhs);}
-inline bool operator<=(currency const& lhs, double   const& rhs){return !operator> (lhs,rhs);}
-inline bool operator>=(currency const& lhs, double   const& rhs){return !operator< (lhs,rhs);}
-
-inline bool operator!=(double   const& lhs, currency const& rhs){return !operator==(lhs,rhs);}
-inline bool operator> (double   const& lhs, currency const& rhs){return  operator< (rhs,lhs);}
-inline bool operator<=(double   const& lhs, currency const& rhs){return !operator> (lhs,rhs);}
-inline bool operator>=(double   const& lhs, currency const& rhs){return !operator< (lhs,rhs);}
-
 inline currency operator+(currency lhs, currency rhs) {return lhs += rhs;}
 inline currency operator-(currency lhs, currency rhs) {return lhs -= rhs;}
 inline currency operator+(currency lhs, double rhs) {return lhs += currency(rhs);}
