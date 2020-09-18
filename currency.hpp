@@ -90,25 +90,6 @@ class currency
 //  operator double() const {return to_double();}
     double d() const {return to_double();}
 
-#if 0
-    // Is this better, with 'const&'?
-//  bool operator==(currency const& z) const {return z.m_ == m_;}
-
-    bool operator< (currency z) const {return m_ <  z.m_;}
-    bool operator<=(currency z) const {return m_ <= z.m_;}
-    bool operator==(currency z) const {return m_ == z.m_;}
-    bool operator!=(currency z) const {return m_ != z.m_;}
-    bool operator> (currency z) const {return m_ >  z.m_;}
-    bool operator>=(currency z) const {return m_ >= z.m_;}
-
-    bool operator< (double d) const {return to_double() <  d;}
-    bool operator<=(double d) const {return to_double() <= d;}
-    bool operator==(double d) const {return to_double() == d;}
-    bool operator!=(double d) const {return to_double() != d;}
-    bool operator> (double d) const {return to_double() >  d;}
-    bool operator>=(double d) const {return to_double() >= d;}
-#endif // 0
-
     // Is this the ideal signature for this operator?
 //  currency operator-() const {return currency(-m_);}
 //  currency& operator-() {m_ = -m_; return *this;}
