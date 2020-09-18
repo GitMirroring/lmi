@@ -97,9 +97,6 @@ class currency
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
     // There can be no operator*() that returns a result in dollars^2.
 
-    currency& operator+=(double z) {m_ += from_double(z); return *this;}
-    currency& operator-=(double z) {m_ -= from_double(z); return *this;}
-
     // Mixed-mode arithmetic is generally to be avoided, but it is
     // safe to multiply currency by an integer such as twelve:
     // $1 monthly really does equal $12 annually. No operator/(int)
