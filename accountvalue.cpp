@@ -234,13 +234,13 @@ currency AccountValue::RunOneCell(mcenum_run_basis TheBasis)
     LapseMonth       = 0;
     LapseYear        = 0;
 
-    TaxBasis         = currency();
+    TaxBasis         = {};
 
-    MaxLoan          = currency();
-    RegLnBal         = currency();
-    PrfLnBal         = currency();
-    AVRegLn          = currency();
-    AVPrfLn          = currency();
+    MaxLoan          = {};
+    RegLnBal         = {};
+    PrfLnBal         = {};
+    AVRegLn          = {};
+    AVPrfLn          = {};
 
     // 'InforceAVGenAcct' is unloaned only; this branch wasn't
     // designed to allow inforce loans.
@@ -331,8 +331,8 @@ void AccountValue::DoYear
 
     YearsCorridorFactor = BasicValues::GetCorridorFactor()[Year];
 
-    GrossPmts  .assign(12, currency());
-    NetPmts    .assign(12, currency());
+    GrossPmts  .assign(12, {});
+    NetPmts    .assign(12, {});
 
     // IHS !! Strategy here?
 
@@ -354,7 +354,7 @@ void AccountValue::DoYear
     VariantValues().EOYDeathBft[Year] = deathbft.d();
 
     // IHS !! Change one of these names, which differ only in the terminal 's'.
-    InvariantValues().GrossPmt[Year] += std::accumulate(GrossPmts.begin(), GrossPmts.end(), currency()).d();
+    InvariantValues().GrossPmt[Year] += std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0).d();
     InvariantValues().Outlay[Year] =
             InvariantValues().GrossPmt   [Year]
         -   InvariantValues().NetWD      [Year]
@@ -523,7 +523,7 @@ void AccountValue::TxOptionChange()
 
     // Nothing to do unless AV is positive.
     currency AV = AVUnloaned + AVRegLn + AVPrfLn;
-    if(AV <= currency())
+    if(AV <= C0)
         {
         return;
         }
@@ -727,7 +727,7 @@ void AccountValue::TxLoanRepay()
         }
 
     // Nothing to do if no loan repayment requested.
-    if(currency() <= RequestedLoan)
+    if(C0 <= RequestedLoan)
         {
         return;
         }
@@ -766,7 +766,7 @@ void AccountValue::TxSetDeathBft()
             // Option 2: specamt plus AV, or corridor times AV if greater.
             // Negative AV doesn't decrease death benefit.
             deathbft = std::max
-                (ActualSpecAmt + std::max(currency(), AV)
+                (ActualSpecAmt + std::max({}, AV)
                 ,corr
                 );
             break;
@@ -800,7 +800,7 @@ void AccountValue::TxSetCoiCharge()
 
 void AccountValue::TxSetRiderDed()
 {
-    WpCharge = currency();
+    WpCharge = {};
     if(haswp)
         {
         WpCharge = currency
@@ -810,7 +810,7 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    AdbCharge = currency();
+    AdbCharge = {};
     if(hasadb)
         {
         AdbCharge = currency(YearsAdbRate * std::min(500000.0, ActualSpecAmt.d()));
@@ -832,14 +832,14 @@ void AccountValue::TxCreditInt()
 {
     // Accrue interest on unloaned and loaned account value separately,
     //   but do not charge interest on negative account value.
-    if(currency() < AVUnloaned)
+    if(C0 < AVUnloaned)
         {
         // IHS !! Each interest increment is rounded separately in lmi.
         currency z = round_interest_credit().c(AVUnloaned * YearsGenAcctIntRate);
         AVUnloaned += z;
         }
     // Loaned account value cannot be negative.
-    LMI_ASSERT(currency() <= AVRegLn + AVPrfLn);
+    LMI_ASSERT(C0 <= AVRegLn + AVPrfLn);
 }
 
 /// Accrue loan interest, and calculate interest credit on loaned AV.
@@ -847,7 +847,7 @@ void AccountValue::TxCreditInt()
 void AccountValue::TxLoanInt()
 {
     // Nothing to do if there's no loan outstanding.
-    if(currency() == RegLnBal && currency() == PrfLnBal)
+    if(C0 == RegLnBal && C0 == PrfLnBal)
         {
         return;
         }
@@ -881,7 +881,7 @@ void AccountValue::TxTakeWD()
         }
 
     // Nothing to do if no withdrawal requested.
-    if(currency() == wd)
+    if(C0 == wd)
         {
         return;
         }
@@ -891,7 +891,7 @@ void AccountValue::TxTakeWD()
     // Impose minimum amount (if nonzero) on withdrawals.
     if(wd < MinWD)
         {
-        wd = currency();
+        wd = {};
         }
 
     // Impose maximum amount.
@@ -970,7 +970,7 @@ void AccountValue::TxTakeLoan()
         }
 
     // Nothing to do if no loan requested.
-    if(RequestedLoan <= currency())
+    if(RequestedLoan <= C0)
         {
         return;
         }
@@ -1024,7 +1024,7 @@ void AccountValue::TxTestLapse()
     // Otherwise if AV is negative or if overloaned, then lapse the policy.
     else if
         (
-            (AVUnloaned + AVRegLn + AVPrfLn < currency())
+            (AVUnloaned + AVRegLn + AVPrfLn < C0)
         ||  (MaxLoan < RegLnBal + PrfLnBal)
         )
         {
@@ -1067,9 +1067,9 @@ double AccountValue::GetCurtateNetCoiChargeInforce() const
 double AccountValue::GetProjectedCoiChargeInforce() const
     {return 0.0;}
 currency AccountValue::GetSepAcctAssetsInforce() const
-    {return currency();}
+    {return {};}
 currency AccountValue::IncrementBOM(int, int, double)
-    {return currency();}
+    {return {};}
 void   AccountValue::IncrementEOM(int, int, currency, currency)
     {return;}
 void   AccountValue::IncrementEOY(int)

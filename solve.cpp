@@ -94,7 +94,7 @@ currency SolveTest()
         }
 
     currency z = currency(ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]);
-    if(Negative < currency())
+    if(Negative < C0)
         z = std::min(z, Negative);
     // IHS !! If SolveTgtYr within no-lapse period...see lmi.
 

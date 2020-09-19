@@ -240,7 +240,7 @@ void BasicValues::Init()
     // by GPTServerInit(); the value assigned here is overridden by a
     // downstream call to Irc7702::Initialize7702(). TAXATION !! So
     // eliminate the member when it becomes unnecessary.
-    InitialTargetPremium = currency();
+    InitialTargetPremium = {};
 
     SetMaxSurvivalDur();
     set_partial_mortality();
@@ -637,7 +637,7 @@ void BasicValues::SetPermanentInvariants()
     database().query_into(DB_TgtPremFixedAtIssue  , TgtPremFixedAtIssue);
     TgtPremMonthlyPolFee = currency(database().query<int>(DB_TgtPremMonthlyPolFee));
     // Assertion: see comments on GetModalPremTgtFromTable().
-    LMI_ASSERT(currency() == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
+    LMI_ASSERT(C0 == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
     database().query_into(DB_CurrCoiTable0Limit   , CurrCoiTable0Limit);
     database().query_into(DB_CurrCoiTable1Limit   , CurrCoiTable1Limit);
 // NO!
