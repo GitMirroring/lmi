@@ -208,7 +208,7 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
         );
     currency worst_negative = std::min
         (most_negative_csv
-        ,currency() - greatest_ullage // really want a unary-negation operator
+        ,-greatest_ullage
         );
 
     // SolveTargetDuration_ is in origin one. That's natural for loop
