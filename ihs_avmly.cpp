@@ -1338,7 +1338,7 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
             gross_1035 = External1035Amount + Internal1035Amount;
             }
         currency gross_pmt_without_1035 = GrossPmts[Month] - gross_1035;
-        gross_pmt_without_1035 = currency(std::min(gross_pmt_without_1035.d(), a_maxpmt));
+        gross_pmt_without_1035 = round_gross_premium().c(std::min(gross_pmt_without_1035.d(), a_maxpmt));
         // TODO ?? For now at least, reduce employee premium first.
         progressively_limit
             (EeGrossPmts[Month]
@@ -1555,7 +1555,7 @@ currency AccountValue::GetPremLoad
 //============================================================================
 currency AccountValue::GetRefundableSalesLoad() const
 {
-    return currency(CumulativeSalesLoad * YearsSalesLoadRefundRate);
+    return round_net_premium().c(CumulativeSalesLoad * YearsSalesLoadRefundRate);
 #if 0
     // CURRENCY !! Assertions such as these are desirable, but adding
     // them now would cause regression artifacts.
@@ -2347,19 +2347,19 @@ currency AccountValue::anticipated_deduction
         {
         case mce_twelve_times_last:
             {
-            return currency(12.0 * MlyDed);
+            return 12 * MlyDed;
             }
         case mce_eighteen_times_last:
             {
-            return currency(18.0 * MlyDed);
+            return 18 * MlyDed;
             }
         case mce_to_next_anniversary:
             {
-            return currency(MlyDed * (13.0 - Month));
+            return MlyDed * (13 - Month);
             }
         case mce_to_next_modal_pmt_date:
             {
-            return currency(MlyDed * (1.0 + MonthsToNextModalPmtDate()));
+            return MlyDed * (1 + MonthsToNextModalPmtDate());
             }
         }
     throw "Unreachable--silences a compiler diagnostic.";
@@ -2582,8 +2582,8 @@ void AccountValue::TxTakeWD()
         LMI_ASSERT(AVRegLn == RegLnBal);
         LMI_ASSERT(AVPrfLn == PrfLnBal);
         LMI_ASSERT(av == AVGenAcct + AVSepAcct);
-        double free_wd = FreeWDProportion[Year] * av;
-        non_free_wd = currency(std::max(0.0, GrossWD.d() - free_wd));
+        currency free_wd = round_withdrawal().c(FreeWDProportion[Year] * av);
+        non_free_wd = std::max({}, GrossWD - free_wd);
         }
     double partial_surrchg = non_free_wd * surrchg_proportion;
     GrossWD += round_withdrawal().c(partial_surrchg);

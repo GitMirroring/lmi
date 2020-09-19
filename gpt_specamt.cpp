@@ -92,12 +92,12 @@ class FindSpecAmt
         ,Premium         {a_Premium}
         ,NetPmtFactorTgt {a_NetPmtFactorTgt}
         ,NetPmtFactorExc {a_NetPmtFactorExc}
-        ,SpecAmt         {currency {}}
+        ,SpecAmt         {}
         {
         }
     double operator()(double a_Trial)
         {
-        SpecAmt = currency(a_Trial);
+        SpecAmt = Values_.round_min_specamt().c(a_Trial);
         return
                 Irc7702_.CalculatePremium
                     (EIOBasis_
@@ -112,9 +112,9 @@ class FindSpecAmt
             -   Premium
             ;
         }
-    double Get()
+    currency Get()
         {
-        return SpecAmt.d();
+        return SpecAmt;
         }
 };
 
@@ -166,5 +166,5 @@ currency gpt_specamt::CalculateSpecAmt
         ,true
         );
 
-    return currency(fsa.Get());
+    return fsa.Get();
 }

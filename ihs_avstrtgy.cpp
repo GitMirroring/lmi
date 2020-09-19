@@ -145,9 +145,9 @@ void AccountValue::PerformSpecAmtStrategy()
             strategy = mce_sa_input_scalar;
             }
         currency z = CalculateSpecAmtFromStrategy(j, 0, explicit_value, strategy);
-        // Shouldn't rounding be done upstream? Was it?
-        DeathBfts_->set_specamt(currency(std::max(m, z)), j, 1 + j); // round(currency)?
-//      DeathBfts_->set_specamt(currency(round_specamt()(std::max(m, z))), j, 1 + j); // round(currency)?
+        // This should have been rounded upstream. It would be nice to
+        // devise a good way to assert that it was.
+        DeathBfts_->set_specamt(std::max(m, z), j, 1 + j);
         if
             (  j == InforceYear
             && yare_input_.EffectiveDate != yare_input_.InforceAsOfDate
@@ -178,9 +178,9 @@ void AccountValue::PerformSupplAmtStrategy()
         currency explicit_value = DeathBfts_->supplamt()[j];
         mcenum_sa_strategy strategy = yare_input_.SupplementalAmountStrategy[j];
         currency z = CalculateSpecAmtFromStrategy(j, 0, explicit_value, strategy);
-        // Shouldn't rounding be done upstream? Was it?
-//      DeathBfts_->set_supplamt(currency(round_specamt()(std::max(m, z))), j, 1 + j); // round(currency)?
-        DeathBfts_->set_supplamt(currency(std::max(m, z)), j, 1 + j); // round(currency)?
+        // This should have been rounded upstream. It would be nice to
+        // devise a good way to assert that it was.
+        DeathBfts_->set_supplamt(std::max(m, z), j, 1 + j);
         }
 }
 
