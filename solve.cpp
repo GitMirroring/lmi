@@ -93,7 +93,7 @@ currency SolveTest()
             );
         }
 
-    currency z = currency(ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]);
+    currency z {ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]};
     if(Negative < C0)
         z = std::min(z, Negative);
     // IHS !! If SolveTgtYr within no-lapse period...see lmi.
@@ -351,7 +351,7 @@ currency AccountValue::Solve()
     // generate or analyze account values. This global variable is a
     // kludge, but so is 'That'; a function object is wanted instead.
     only_set_values = !Solving;
-    currency actual_solution = currency(Solution.first);
+    currency actual_solution {Solution.first};
 
     SolveFn(actual_solution.d());
     return actual_solution;

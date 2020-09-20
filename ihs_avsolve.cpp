@@ -214,7 +214,7 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
     // SolveTargetDuration_ is in origin one. That's natural for loop
     // counters and iterators--it's one past the end--but indexing
     // must decrement it.
-    currency value = currency(VariantValues().CSVNet[SolveTargetDuration_ - 1]);
+    currency value {VariantValues().CSVNet[SolveTargetDuration_ - 1]};
     if(mce_solve_for_target_naar == SolveTarget_)
         {
         value = currency
