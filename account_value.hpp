@@ -60,7 +60,7 @@ class LMI_SO AccountValue final
     AccountValue(AccountValue&&) = default;
     ~AccountValue() override = default;
 
-    currency RunAV();
+    void RunAV();
 
     void SetDebugFilename    (std::string const&);
 

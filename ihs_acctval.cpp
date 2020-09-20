@@ -180,7 +180,7 @@ std::shared_ptr<Ledger const> AccountValue::ledger_from_av() const
 }
 
 //============================================================================
-currency AccountValue::RunAV()
+void AccountValue::RunAV()
 {
 /*
 First run current, for solves and strategies. This determines
@@ -205,11 +205,9 @@ Then run other bases.
         DebugPrintInit();
         }
 
-    currency z = RunAllApplicableBases();
+    RunAllApplicableBases();
 
     FinalizeLifeAllBases();
-
-    return z;
 }
 
 //============================================================================
