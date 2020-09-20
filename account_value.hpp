@@ -133,7 +133,7 @@ class LMI_SO AccountValue final
 
     currency RunOneCell            (mcenum_run_basis);
     currency RunOneBasis           (mcenum_run_basis);
-    currency RunAllApplicableBases ();
+    void   RunAllApplicableBases   ();
     void   InitializeLife          (mcenum_run_basis);
     void   FinalizeLife            (mcenum_run_basis);
     void   FinalizeLifeAllBases    ();
