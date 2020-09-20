@@ -132,7 +132,7 @@ class LMI_SO AccountValue final
     LedgerVariant  & VariantValues  ();
 
     currency RunOneCell            (mcenum_run_basis);
-    currency RunOneBasis           (mcenum_run_basis);
+    void   RunOneBasis             (mcenum_run_basis);
     void   RunAllApplicableBases   ();
     void   InitializeLife          (mcenum_run_basis);
     void   FinalizeLife            (mcenum_run_basis);
