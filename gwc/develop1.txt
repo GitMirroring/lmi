@@ -100,7 +100,7 @@ git commit sandbox_test.cpp
 git switch master
 git push origin odd/foo
 
-  # to transplant already-pushed commits to a new branch
+  # to transplant unpushed commits to a new branch
 git branch odd/foo
 git reset --keep origin/master
   # ...and don't ever rebase that new branch
