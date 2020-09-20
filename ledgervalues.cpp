@@ -34,16 +34,13 @@ IllusVal::IllusVal(std::string const& filename)
 {
 }
 
-double IllusVal::run(Input const& input)
+void IllusVal::run(Input const& input)
 {
     fenv_guard fg;
     AccountValue av(input);
     av.SetDebugFilename(filename_);
-
-    currency z = av.RunAV();
+    av.RunAV();
     ledger_ = av.ledger_from_av();
-
-    return z.d(); // or just change return type to currency?
 }
 
 std::shared_ptr<Ledger const> IllusVal::ledger() const
