@@ -1269,7 +1269,7 @@ void AccountValue::TxAscertainDesiredPayment()
 //  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
     LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
     // bignum: the largest integer convertible to and from double.
-    LMI_ASSERT(GrossPmts[Month] < currency(1LL << 53, true));
+    LMI_ASSERT(GrossPmts[Month] < currency(1LL << 53, raw_cents{}));
 
     if(0 == Year && 0 == Month)
         {
@@ -2065,7 +2065,7 @@ void AccountValue::TxTestHoneymoonForExpiration()
         // which is the identity element for std::max(). Here, it's nearly
         // the equivalent for currency::data_type; dividing it by 101 is a
         // casual defense against commuting between dollars and cents.
-        HoneymoonValue  = currency(-std::numeric_limits<currency::data_type>::max() / 101, true);
+        HoneymoonValue  = currency(-std::numeric_limits<currency::data_type>::max() / 101, raw_cents{});
         }
 }
 

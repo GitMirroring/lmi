@@ -395,7 +395,7 @@ inline currency round_to<RealType>::c(RealType r) const
     RealType z = static_cast<RealType>
         (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_c_
         );
-    return currency(bourn_cast<currency::data_type>(z), true);
+    return currency(bourn_cast<currency::data_type>(z), raw_cents{});
 #if 0
     // don't do this in production:
     if(z != std::trunc(z))
@@ -404,7 +404,7 @@ inline currency round_to<RealType>::c(RealType r) const
             << trunc(z) << "\n"
             << LMI_FLUSH
             ;
-    currency k(bourn_cast<currency::data_type>(z), true);
+    currency k(bourn_cast<currency::data_type>(z), raw_cents);
     if(k.m() != bourn_cast<currency::data_type>(std::trunc(k.m())))
         warning()
             << k.m() << " does not equal\n"

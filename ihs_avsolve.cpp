@@ -242,7 +242,7 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
 
     if(mce_solve_for_non_mec == SolveTarget_)
         {
-        static const currency C1(100, true); // One hundred cents.
+        static const currency C1(100, raw_cents{}); // One hundred cents.
         return InvariantValues().IsMec ? -C1 : C1;
         }
 

@@ -52,6 +52,8 @@
 #   endif // defined __GNUC__
 #endif // !CURRENCY_HAS_INTEGER_DATATYPE
 
+class raw_cents {}; // Tag class.
+
 class currency
 {
     friend std::ostream& operator<<(std::ostream&, currency const&);
@@ -79,16 +81,16 @@ class currency
 
     // The extra, ignored argument ensures that this special-purpose
     // ctor ambiguates no other.
-    explicit currency(data_type c, bool) : m_ {c} {}
-    explicit currency(double    d)       : m_ {from_double(d)} {}
-    explicit currency(int       i)       : m_ {from_int   (i)} {}
+    explicit currency(data_type c, raw_cents) : m_ {c} {}
+    explicit currency(double    d)            : m_ {from_double(d)} {}
+    explicit currency(int       i)            : m_ {from_int   (i)} {}
 
     currency& operator=(currency const&) = default;
 
     double d() const {return to_double();}
 
     // Is this the ideal signature for this operator?
-    currency operator-() const {return currency(-m_, true);}
+    currency operator-() const {return currency(-m_, raw_cents{});}
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}

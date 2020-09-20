@@ -223,7 +223,7 @@ void AccountValue::SetGuarPrem()
         GuarPremium = SolveGuarPremium();
         }
     // bignum: the largest integer convertible to and from double.
-    LMI_ASSERT(GuarPremium < currency(1LL << 53, true));
+    LMI_ASSERT(GuarPremium < currency(1LL << 53, raw_cents{}));
     ledger_->SetGuarPremium(GuarPremium.d());
 }
 
@@ -617,7 +617,7 @@ void AccountValue::SetInitialValues()
     // which is the identity element for std::max(). Here, it's nearly
     // the equivalent for currency::data_type; dividing it by 101 is a
     // casual defense against commuting between dollars and cents.
-    HoneymoonValue = currency(-std::numeric_limits<currency::data_type>::max() / 101, true);
+    HoneymoonValue = currency(-std::numeric_limits<currency::data_type>::max() / 101, raw_cents{});
     if(mce_gen_curr == GenBasis_)
         {
         HoneymoonActive = yare_input_.HoneymoonEndorsement;
