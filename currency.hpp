@@ -109,10 +109,11 @@ class currency
     // highly unlikely to overflow on multiplication by an int.
     currency const& operator*=(int z) {m_ *= z; return *this;}
 
-    data_type m() const {return m_;} // restrict to friends?
+    data_type cents() const {return m_;}
 
   private:
-    data_type from_int(int i) const {return cents_per_dollar * bourn_cast<data_type>(i);}
+    data_type from_int(int i) const
+        {return cents_per_dollar * bourn_cast<data_type>(i);}
     // Want something just slightly more permissive:
 //  data_type from_double(double d) const {return bourn_cast<data_type>(100.0 * d);}
     // Far too permissive:
@@ -148,12 +149,18 @@ class currency
     data_type m_ = {0};
 };
 
-inline bool operator==(currency const& lhs, currency const& rhs){return lhs.m() == rhs.m();}
-inline bool operator< (currency const& lhs, currency const& rhs){return lhs.m() <  rhs.m();}
-inline bool operator!=(currency const& lhs, currency const& rhs){return !operator==(lhs,rhs);}
-inline bool operator> (currency const& lhs, currency const& rhs){return  operator< (rhs,lhs);}
-inline bool operator<=(currency const& lhs, currency const& rhs){return !operator> (lhs,rhs);}
-inline bool operator>=(currency const& lhs, currency const& rhs){return !operator< (lhs,rhs);}
+inline bool operator==(currency const& lhs, currency const& rhs)
+    {return lhs.cents() == rhs.cents();}
+inline bool operator< (currency const& lhs, currency const& rhs)
+    {return lhs.cents() <  rhs.cents();}
+inline bool operator!=(currency const& lhs, currency const& rhs)
+    {return !operator==(lhs,rhs);}
+inline bool operator> (currency const& lhs, currency const& rhs)
+    {return  operator< (rhs,lhs);}
+inline bool operator<=(currency const& lhs, currency const& rhs)
+    {return !operator> (lhs,rhs);}
+inline bool operator>=(currency const& lhs, currency const& rhs)
+    {return !operator< (lhs,rhs);}
 
 inline currency operator+(currency lhs, currency rhs) {return lhs += rhs;}
 inline currency operator-(currency lhs, currency rhs) {return lhs -= rhs;}
