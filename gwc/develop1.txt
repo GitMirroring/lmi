@@ -50,6 +50,10 @@ git mv lmi.rc lmi_msw_res.rc
 
 git commit --edit --file=.git/COMMIT_EDITMSG -- [files]
 
+  # Regex for conflict markers
+
+^[<=>]\{7\}\( \|$\)
+
   # Make a patch against repository from local tree
 
 git diff file0.cpp file1.cpp >some_new_file
@@ -168,6 +172,11 @@ git pull --rebase
 
 git add --chmod=+x some-file-name
 git add --chmod=-x some-file-name
+
+  # Show branch topology (last 200 commits, e.g.)
+
+git log -200 --graph --oneline --all --full-history
+git log -200 --graph --oneline --all --simplify-by-decoration
 
   # Second screen: only for updating local shadow copy of repository
   #
