@@ -386,7 +386,9 @@ inline std::vector<RealType> round_to<RealType>::operator()(std::vector<RealType
 template<typename RealType>
 inline currency round_to<RealType>::c(RealType r) const
 {
-    LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
+    // ROUNDING move this restriction to rounding_rules
+    // enabling it here imposes a three-percent overhead
+//  LMI_ASSERT(decimals() <= 2);
     if(std::numeric_limits<currency::data_type>::is_integer)
         {
         // Precondition for casting to integer below:
