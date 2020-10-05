@@ -131,7 +131,7 @@ std::cout << "int4: " << big_int4 << std::endl;
     b2 += b0;
     b2 += b1;
     currency b3 = b0 + b1;
-    BOOST_TEST_EQUAL(b2.m(), b3.m());
+    BOOST_TEST_EQUAL(b2.cents(), b3.cents());
     BOOST_TEST_EQUAL(b2, b3);
 }
 
