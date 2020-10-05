@@ -402,7 +402,10 @@ inline currency round_to<RealType>::c(RealType r) const
     RealType z = static_cast<RealType>
         (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_c_
         );
-    return currency(bourn_cast<currency::data_type>(z), raw_cents{});
+// Writing 'bourn_cast' here instead of 'static_cast' slows lmi's
+// CLI '--self_test' down by five percent.
+//  return currency(bourn_cast<currency::data_type>(z), raw_cents{});
+    return currency(static_cast<currency::data_type>(z), raw_cents{});
 #if 0
     // don't do this in production:
     if(z != std::trunc(z))
