@@ -62,10 +62,10 @@ class currency
 
 #if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int cents_digits = 2;
-    static constexpr int cents_per_dollar = 100; // 10 ^ cents_digits
+    static constexpr double cents_per_dollar = 100.0; // 10 ^ cents_digits
 #else  // !defined CURRENCY_UNIT_IS_CENTS
     static constexpr int cents_digits = 0;
-    static constexpr int cents_per_dollar = 1; // 10 ^ cents_digits
+    static constexpr double cents_per_dollar =   1.0; // 10 ^ cents_digits
 #endif // !defined CURRENCY_UNIT_IS_CENTS
 
   public:
