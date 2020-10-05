@@ -389,11 +389,16 @@ inline currency round_to<RealType>::c(RealType r) const
     // ROUNDING move this restriction to rounding_rules
     // enabling it here imposes a three-percent overhead
 //  LMI_ASSERT(decimals() <= 2);
-    if(std::numeric_limits<currency::data_type>::is_integer)
+#if defined CURRENCY_HAS_INTEGER_DATATYPE
+// This conditional didn't have zero overhead with 'double';
+// perhaps 'if constexpr' would have worked, but the preprocessor
+// certainly does:
+//  if(std::numeric_limits<currency::data_type>::is_integer)
         {
         // Precondition for casting to integer below:
         LMI_ASSERT(decimals() <= currency::cents_digits);
         }
+#endif // defined CURRENCY_HAS_INTEGER_DATATYPE
     RealType z = static_cast<RealType>
         (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_c_
         );
@@ -429,7 +434,7 @@ inline std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) cons
 template<typename RealType>
 inline currency round_to<RealType>::c(currency z) const
 {
-    LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
+//  LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
     // instead, this ought to verify proper rounding
     return z;
 }
