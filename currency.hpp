@@ -58,14 +58,7 @@ class currency
 {
     friend std::ostream& operator<<(std::ostream&, currency const&);
     friend class currency_test;
-
-  public:
-#if defined CURRENCY_HAS_INTEGER_DATATYPE
-    using data_type = std::int64_t;
-#else  // !defined CURRENCY_HAS_INTEGER_DATATYPE
-//  using data_type = long double;
-    using data_type = double;
-#endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
+    template<typename T> friend class round_to;
 
 #if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int cents_digits = 2;
@@ -74,6 +67,14 @@ class currency
     static constexpr int cents_digits = 0;
     static constexpr int cents_per_dollar = 1; // 10 ^ cents_digits
 #endif // !defined CURRENCY_UNIT_IS_CENTS
+
+  public:
+#if defined CURRENCY_HAS_INTEGER_DATATYPE
+    using data_type = std::int64_t;
+#else  // !defined CURRENCY_HAS_INTEGER_DATATYPE
+//  using data_type = long double;
+    using data_type = double;
+#endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
 
     currency() = default;
     currency(currency const&) = default;
