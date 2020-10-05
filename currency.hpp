@@ -83,7 +83,9 @@ class currency
     // ctor ambiguates no other.
     explicit currency(data_type c, raw_cents) : m_ {c} {}
     explicit currency(double    d)            : m_ {from_double(d)} {}
+#if 0 // Apparently unused.
     explicit currency(int       i)            : m_ {from_int   (i)} {}
+#endif // 0
 
     currency& operator=(currency const&) = default;
 
@@ -112,8 +114,10 @@ class currency
     data_type cents() const {return m_;}
 
   private:
+#if 0 // Apparently unused.
     data_type from_int(int i) const
         {return cents_per_dollar * bourn_cast<data_type>(i);}
+#endif // 0
     // Want something just slightly more permissive:
 //  data_type from_double(double d) const {return bourn_cast<data_type>(100.0 * d);}
     // Far too permissive:
