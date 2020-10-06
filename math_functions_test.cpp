@@ -556,50 +556,66 @@ void sample_results()
 // less inaccurate than an alternative using std::expm1() and std::log1p().
 void mete0()
 {
+  for(int i = 0; i < 100000; ++i)
+    {
     double volatile x;
     stifle_warning_for_unused_value(x);
     x = i_upper_12_over_12_from_i_naive<double>()(0.04);
     x = i_from_i_upper_12_over_12_naive<double>()(0.04);
     x = d_upper_12_from_i_naive        <double>()(0.04);
     x = net_i_from_gross_naive<double,365>()(0.04, 0.007, 0.003);
+    }
 }
 
 // This implementation uses production functors.
 void mete1()
 {
+  for(int i = 0; i < 100000; ++i)
+    {
     double volatile x;
     stifle_warning_for_unused_value(x);
     x = i_upper_12_over_12_from_i<double>()(0.04);
     x = i_from_i_upper_12_over_12<double>()(0.04);
     x = d_upper_12_from_i        <double>()(0.04);
     x = net_i_from_gross<double,365>()(0.04, 0.007, 0.003);
+    }
 }
 
 void mete2()
 {
+  for(int i = 0; i < 100000; ++i)
+    {
     double volatile x;
     stifle_warning_for_unused_value(x);
     x = i_upper_n_over_n_from_i_T<double,365>()(0.01);
+    }
 }
 
 void mete3()
 {
+  for(int i = 0; i < 100000; ++i)
+    {
     double volatile x;
     stifle_warning_for_unused_value(x);
     x = static_cast<double>(i_upper_n_over_n_from_i_T<long double,365>()(0.01));
+    }
 }
 
 void mete4()
 {
+  for(int i = 0; i < 100000; ++i)
+    {
     double volatile x;
     stifle_warning_for_unused_value(x);
     x = i_upper_n_over_n_from_i_glibc<double,365>()(0.01);
+    }
 }
 
 void mete5()
 {
-    double volatile x;
-    stifle_warning_for_unused_value(x);
+  for(int i = 0; i < 100000; ++i)
+    {
+    }
 }
 
 void assay_speed()
