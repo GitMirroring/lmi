@@ -544,22 +544,14 @@ void AccountValue::SetInitialValues()
 
     if(!database().query<bool>(DB_AllowGenAcct) && 0.0 != GenAcctPaymentAllocation)
         {
-        alarum()
-            << "No general account is allowed for this product, but "
-            << GenAcctPaymentAllocation
-            << " is allocated to the general account."
-            << LMI_FLUSH
-            ;
+        SepAcctPaymentAllocation = 1.0;
+        GenAcctPaymentAllocation = 0.0;
         }
 
     if(!database().query<bool>(DB_AllowSepAcct) && 0.0 != SepAcctPaymentAllocation)
         {
-        alarum()
-            << "No separate account is allowed for this product, but "
-            << SepAcctPaymentAllocation
-            << " is allocated to the separate account."
-            << LMI_FLUSH
-            ;
+        SepAcctPaymentAllocation = 0.0;
+        GenAcctPaymentAllocation = 1.0;
         }
 
     MaxLoan                     = 0.0;
