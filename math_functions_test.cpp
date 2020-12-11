@@ -47,7 +47,7 @@ namespace
 template<typename T>
 struct i_upper_12_over_12_from_i_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i) const
         {
         long double z = -1.0L + std::pow((1.0L + i), 1.0L / 12.0L);
@@ -58,7 +58,7 @@ struct i_upper_12_over_12_from_i_naive
 template<typename T>
 struct i_from_i_upper_12_over_12_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i) const
         {
         long double z = -1.0L + std::pow((1.0L + i), 12.0L);
@@ -69,7 +69,7 @@ struct i_from_i_upper_12_over_12_naive
 template<typename T>
 struct d_upper_12_from_i_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i) const
         {
         long double z = 12.0L * (1.0L - std::pow(1.0L + i, -1.0L / 12.0L));
@@ -80,7 +80,7 @@ struct d_upper_12_from_i_naive
 template<typename T, int n>
 struct net_i_from_gross_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i, T const& spread, T const& fee) const
         {
         static long double const reciprocal_n = 1.0L / n;
@@ -99,7 +99,7 @@ struct net_i_from_gross_naive
 template<typename T>
 struct coi_rate_from_q_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& q, T const& max_coi) const
         {
         if(0.0 == q)
@@ -124,7 +124,7 @@ struct coi_rate_from_q_naive
 template<typename T, int n>
 struct i_upper_n_over_n_from_i_naive
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i) const
         {
         return T(-1) + std::pow((T(1) + i), T(1) / n);
@@ -137,7 +137,7 @@ struct i_upper_n_over_n_from_i_naive
 template<typename T, int n>
 struct i_upper_n_over_n_from_i_T
 {
-    static_assert(std::is_floating_point<T>::value);
+    static_assert(std::is_floating_point_v<T>);
     T operator()(T const& i) const
         {
         static T const reciprocal_n = T(1) / n;
@@ -162,28 +162,30 @@ void sample_results()
     std::cout.setf(std::ios_base::fixed, std::ios_base::floatfield);
     std::cout.precision(25);
     std::cout
-        << "\n  daily rate corresponding to 1% annual interest"
-        << ", by various methods\n"
-        << "    method in production\n      "
-        << i_upper_n_over_n_from_i      <long double,365>()(0.01) << '\n'
+        << "\nDaily rate corresponding to 1% annual interest"
+        << ", by various methods:\n"
+        << "        000000000111111111122\n"
+        << "        123456789012345678901\n"
+        << "  " << i_upper_n_over_n_from_i      <long double,365>()(0.01)
+        << "  method in production\n"
         ;
 #if defined LMI_X87
     fenv_precision(fe_ldblprec);
     std::cout
-        << "    long double precision, std::expm1 and std::log1p\n      "
-        << i_upper_n_over_n_from_i_T    <long double,365>()(0.01) << '\n'
-        << "    long double precision, std::pow\n      "
-        << i_upper_n_over_n_from_i_naive<long double,365>()(0.01) << '\n'
+        << "  " << i_upper_n_over_n_from_i_T    <long double,365>()(0.01)
+        << "  long double precision, std::expm1 and std::log1p\n"
+        << "  " << i_upper_n_over_n_from_i_naive<long double,365>()(0.01)
+        << "  long double precision, std::pow\n"
         ;
 
     fenv_initialize();
     fenv_precision(fe_dblprec);
 #endif // defined LMI_X87
     std::cout
-        << "    double precision, std::expm1 and std::log1p\n      "
-        << i_upper_n_over_n_from_i_T    <double,365>()(0.01) << '\n'
-        << "    double precision, std::pow\n      "
-        << i_upper_n_over_n_from_i_naive<double,365>()(0.01) << '\n'
+        << "  " << i_upper_n_over_n_from_i_T    <double,365>()(0.01)
+        << "  double precision, std::expm1 and std::log1p\n"
+        << "  " << i_upper_n_over_n_from_i_naive<double,365>()(0.01)
+        << "  double precision, std::pow\n"
         ;
 
     fenv_initialize();
@@ -198,10 +200,13 @@ void mete0()
 {
     double volatile x;
     stifle_warning_for_unused_value(x);
-    x = i_upper_12_over_12_from_i_naive<double>()(0.04);
-    x = i_from_i_upper_12_over_12_naive<double>()(0.04);
-    x = d_upper_12_from_i_naive        <double>()(0.04);
-    x = net_i_from_gross_naive<double,365>()(0.04, 0.007, 0.003);
+    for(int j = 0; j < 100000; ++j)
+        {
+        x = i_upper_12_over_12_from_i_naive<double>()(0.04);
+        x = i_from_i_upper_12_over_12_naive<double>()(0.04);
+        x = d_upper_12_from_i_naive        <double>()(0.04);
+        x = net_i_from_gross_naive<double,365>()(0.04, 0.007, 0.003);
+        }
 }
 
 // This implementation uses production functors.
@@ -209,16 +214,42 @@ void mete1()
 {
     double volatile x;
     stifle_warning_for_unused_value(x);
-    x = i_upper_12_over_12_from_i<double>()(0.04);
-    x = i_from_i_upper_12_over_12<double>()(0.04);
-    x = d_upper_12_from_i        <double>()(0.04);
-    x = net_i_from_gross<double,365>()(0.04, 0.007, 0.003);
+    for(int j = 0; j < 100000; ++j)
+        {
+        x = i_upper_12_over_12_from_i<double>()(0.04);
+        x = i_from_i_upper_12_over_12<double>()(0.04);
+        x = d_upper_12_from_i        <double>()(0.04);
+        x = net_i_from_gross<double,365>()(0.04, 0.007, 0.003);
+        }
+}
+
+void mete2()
+{
+    double volatile x;
+    stifle_warning_for_unused_value(x);
+    for(int j = 0; j < 100000; ++j)
+        {
+        x = i_upper_n_over_n_from_i_T<double,365>()(0.01);
+        }
+}
+
+void mete3()
+{
+    long double volatile x;
+    stifle_warning_for_unused_value(x);
+    for(int j = 0; j < 100000; ++j)
+        {
+        x = i_upper_n_over_n_from_i_T<long double,365>()(0.01);
+        }
 }
 
 void assay_speed()
 {
-    std::cout << "  Speed test: std::pow  \n    " << TimeAnAliquot(mete0) << '\n';
-    std::cout << "  Speed test: std::expm1\n    " << TimeAnAliquot(mete1) << '\n';
+    std::cout << "Speed tests:\n";
+    std::cout << "  std::pow         " << TimeAnAliquot(mete0) << '\n';
+    std::cout << "  std::expm1       " << TimeAnAliquot(mete1) << '\n';
+    std::cout << "  double      i365 " << TimeAnAliquot(mete2) << '\n';
+    std::cout << "  long double i365 " << TimeAnAliquot(mete3) << '\n';
 }
 
 int test_main(int, char*[])

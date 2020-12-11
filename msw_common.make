@@ -36,15 +36,11 @@ SHREXT := .dll
 # and rarely needs to be updated.
 
 platform_defines := \
-  -DLIBXML_USE_DLL \
+  -DXMLWRAPP_USE_DLL \
+  -DXSLTWRAPP_USE_DLL \
   -DSTRICT \
 
 platform_gui_ldflags := -mwindows
-
-platform_gnome_xml_libraries := \
-  -lexslt \
-  -lxslt \
-  -lxml2 \
 
 # In addition to other reasons for treating these libraries as mere
 # collections of source files, there's a specific problem with boost.
@@ -57,8 +53,6 @@ platform_gnome_xml_libraries := \
 platform_boost_libraries :=
 
 platform_cgicc_libraries :=
-
-platform_xmlwrapp_libraries :=
 
 ################################################################################
 

@@ -22,6 +22,7 @@
 # snail: Chicares, 186 Belle Woods Drive, Glastonbury CT 06033, USA
 
 . ./lmi_setup_inc.sh
+# shellcheck disable=SC1091
 . /tmp/schroot_env
 
 set -evx
@@ -92,6 +93,7 @@ apt-get --assume-yes install \
   jing \
   libarchive-tools \
   libc6-dbg \
+  libgtk-3-dev \
   libtool \
   libxml2-utils \
   libxslt1-dev \

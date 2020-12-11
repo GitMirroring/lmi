@@ -302,7 +302,6 @@ void LedgerInvariant::Alloc(int len)
     Strings         ["FlexiblePremiumFootnote"    ] = &FlexiblePremiumFootnote    ;
     Strings         ["GuaranteedValuesFootnote"   ] = &GuaranteedValuesFootnote   ;
     Strings         ["CreditingRateFootnote"      ] = &CreditingRateFootnote      ;
-    Strings         ["DefnGuarGenAcctRate"        ] = &DefnGuarGenAcctRate        ;
     Strings         ["GrossRateFootnote"          ] = &GrossRateFootnote          ;
     Strings         ["NetRateFootnote"            ] = &NetRateFootnote            ;
     Strings         ["MecFootnote"                ] = &MecFootnote                ;
@@ -357,6 +356,7 @@ void LedgerInvariant::Alloc(int len)
     Strings         ["Fn1035Charge"               ] = &Fn1035Charge               ;
     Strings         ["FnMecExtraWarning"          ] = &FnMecExtraWarning          ;
     Strings         ["FnNotTaxAdvice"             ] = &FnNotTaxAdvice             ;
+    Strings         ["FnNotTaxAdvice2"            ] = &FnNotTaxAdvice2            ;
     Strings         ["FnImf"                      ] = &FnImf                      ;
     Strings         ["FnCensus"                   ] = &FnCensus                   ;
     Strings         ["FnDacTax"                   ] = &FnDacTax                   ;
@@ -371,6 +371,7 @@ void LedgerInvariant::Alloc(int len)
     Strings         ["FnOmnibusDisclaimer"        ] = &FnOmnibusDisclaimer        ;
     Strings         ["FnInitialDbo"               ] = &FnInitialDbo               ;
 
+    Strings         ["DefnGuarGenAcctRate"        ] = &DefnGuarGenAcctRate        ;
     Strings         ["DefnAV"                     ] = &DefnAV                     ;
     Strings         ["DefnCSV"                    ] = &DefnCSV                    ;
     Strings         ["DefnMec"                    ] = &DefnMec                    ;

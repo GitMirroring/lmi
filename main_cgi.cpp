@@ -35,6 +35,7 @@
 
 #include "alert.hpp"
 #include "configurable_settings.hpp"
+#include "global_settings.hpp"
 #include "illustrator.hpp"
 #include "input.hpp"
 #include "lmi.hpp"                      // is_antediluvian_fork()
@@ -89,6 +90,8 @@ int try_main(int argc, char* argv[])
   try {
     initialize_filesystem();
 
+    global_settings::instance().set_data_directory("/opt/lmi/data");
+
     gLogFile.rdbuf()->open
         (configurable_settings::instance().cgi_bin_log_filename().c_str()
         ,ios_out_trunc_binary()
@@ -96,7 +99,16 @@ int try_main(int argc, char* argv[])
 
     if(argc == 2 && argv[1] == std::string("--capture"))
         {
-        std::system("set > settings");
+#       if defined LMI_POSIX
+        int exit_code = std::system("env > settings");
+#       else
+        int exit_code = std::system("set > settings");
+#       endif // defined LMI_POSIX
+        if(EXIT_SUCCESS != exit_code)
+            {
+            std::cerr << "Failed to execute 'set' command;";
+            return EXIT_FAILURE;
+            }
         std::ofstream os("stdin.txt", ios_out_trunc_binary());
         os << std::cin.rdbuf();
         std::cout

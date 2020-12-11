@@ -191,7 +191,7 @@ class LMI_SO LedgerInvariant final
 
     // Essential strings describing the policy and company.
     std::string PolicyForm;
-    // Ledger needs no member like product_data::PolicyFormAlternative;
+    // Ledger needs no member like product_data::PolicyFormAlternative; // LINGO !! expunge
     std::string PolicyMktgName;
     std::string PolicyLegalName;
     std::string CsoEra;
@@ -313,7 +313,6 @@ class LMI_SO LedgerInvariant final
     std::string FlexiblePremiumFootnote;
     std::string GuaranteedValuesFootnote;
     std::string CreditingRateFootnote;
-    std::string DefnGuarGenAcctRate;
     std::string GrossRateFootnote;
     std::string NetRateFootnote;
     std::string MecFootnote;
@@ -367,6 +366,7 @@ class LMI_SO LedgerInvariant final
     std::string Fn1035Charge;
     std::string FnMecExtraWarning;
     std::string FnNotTaxAdvice;
+    std::string FnNotTaxAdvice2;
     std::string FnImf;
     std::string FnCensus;
     std::string FnDacTax;
@@ -380,6 +380,7 @@ class LMI_SO LedgerInvariant final
     std::string FnGuaranteedPremium;
     std::string FnOmnibusDisclaimer;
     std::string FnInitialDbo;
+    std::string DefnGuarGenAcctRate;
     std::string DefnAV;
     std::string DefnCSV;
     std::string DefnMec;

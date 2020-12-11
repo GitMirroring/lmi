@@ -294,11 +294,19 @@ void test_unique_filepath_with_ludicrous_filenames()
     fs::path path2 = unique_filepath(fs::path(""), "");
     BOOST_TEST_EQUAL(path2.string(), "");
 
+#if defined LMI_MSW
+    // fs::change_extension()'s argument is ".[extension]", so ".."
+    // represents a '.' extension-delimiter followed by an extension
+    // consisting of a single '.'. When fs::change_extension() is
+    // called by unique_filepath() here, adding that extension to ".."
+    // yields "...", which is forbidden by msw, but allowed (although
+    // of course discouraged) by posix.
     BOOST_TEST_THROW
         (unique_filepath(fs::path(".."), "..")
         ,fs::filesystem_error
         ,""
         );
+#endif // defined LMI_MSW
 }
 
 void test_path_inserter()
@@ -344,11 +352,27 @@ void test_path_validation()
     validate_filepath("./path_utility_test_file", context);
 
     // Not well formed.
+#if 0
+    // Neither posix nor msw allows NUL in paths. However, the boost
+    // filesystem library doesn't throw an explicit exception here;
+    // instead, it aborts with:
+    //   "Assertion `src.size() == std::strlen( src.c_str() )' failed."
+    // Perhaps std::filesystem will trap this and throw an exception.
+    std::string nulls = {'\0', '\0'};
+    BOOST_TEST_THROW
+        (validate_filepath(nulls, context)
+        ,std::runtime_error
+        ,lmi_test::what_regex("invalid name \"<|>\" in path")
+        );
+#endif // 0
+
+#if defined LMI_MSW
     BOOST_TEST_THROW
         (validate_filepath("<|>", context)
         ,std::runtime_error
         ,lmi_test::what_regex("invalid name \"<|>\" in path")
         );
+#endif // defined LMI_MSW
 
     // Not empty.
     BOOST_TEST_THROW
@@ -383,6 +407,40 @@ void test_path_validation()
     fs::remove("path_utility_test_dir");
 }
 
+/// Demonstrate a boost::filesystem oddity.
+///
+/// A print directory is specified in 'configurable_settings.xml', and
+/// managed by 'preferences_model.cpp'. Using an msw build of lmi to
+/// change its value endues it with a 'root-name'. Subsequently using
+/// a posix build of lmi does not remove the 'root-name'; instead, it
+/// does something bizarre, viz.:
+///   fs::system_complete(/opt/lmi/data) returns:
+///   /opt/lmi/data
+/// as expected, but
+///   fs::system_complete(Z:/opt/lmi/data) bizarrely returns:
+///   /opt/lmi/gcc_x86_64-pc-linux-gnu/build/ship/Z:/opt/lmi/data
+/// or something like that, depending on the build directory.
+
+void test_oddities()
+{
+    std::string const z0 = "/opt/lmi/data";
+    std::string const z1 = "Z:/opt/lmi/data";
+    std::string const z2 = remove_alien_msw_root(z1).string();
+#if defined LMI_POSIX
+    BOOST_TEST_EQUAL  (z0, fs::system_complete(z0).string());
+    BOOST_TEST_UNEQUAL(z0, fs::system_complete(z1).string());
+    BOOST_TEST_EQUAL  (z0, z2);
+    BOOST_TEST_EQUAL  (z0, fs::system_complete(z2).string());
+#elif defined LMI_MSW
+    BOOST_TEST_EQUAL  (z1, fs::system_complete(z0).string());
+    BOOST_TEST_EQUAL  (z1, fs::system_complete(z1).string());
+    BOOST_TEST_EQUAL  (z1, z2);
+    BOOST_TEST_EQUAL  (z1, fs::system_complete(z2).string());
+#else  // Unknown platform.
+    throw "Unrecognized platform."
+#endif // Unknown platform.
+}
+
 int test_main(int, char*[])
 {
     initialize_filesystem();
@@ -394,6 +452,7 @@ int test_main(int, char*[])
     test_unique_filepath_with_ludicrous_filenames();
     test_path_inserter();
     test_path_validation();
+    test_oddities();
 
     return EXIT_SUCCESS;
 }

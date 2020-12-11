@@ -110,12 +110,28 @@ git push origin odd/foo
 
   # to transplant unpushed commits to a new branch--see:
   #   https://lists.nongnu.org/archive/html/lmi/2020-09/msg00034.html
+  # this git-branch command creates a new branch with the given name,
+  # which points to HEAD; but it does not switch to that branch...
 git branch odd/foo
+  # ...and therefore this git-reset command affects the current
+  # branch (e.g., 'master'), but does not affect the new branch:
 git reset --keep origin/master
   # specify upstream on the first push (ignore if it's never pushed)
 git push --set-upstream origin odd/foo
   # ...and, if that branch is (later) to be rebased on 'master', be
   # sure to use either '--no-fork-point' or an explicit branch name.
+  #
+  # Alternatively, instead of the above commands, use the following:
+  # ...create and switch to a new branch (for unpushed commits)...
+git switch --create odd/foo
+  # ...add any further commits...
+git commit whatever.cpp
+  # ...specify upstream on first push, as above...
+git push --set-upstream origin odd/foo
+  # ...then awaken from the dream...
+git switch master
+  # ...and forget it, if desired, as above...
+git reset --keep origin/master
 
   # (to copy to a subdir before deletion, so it's in permanent history)
   # (this works only if all modified files are unique to the branch)
@@ -152,6 +168,10 @@ git checkout HEAD^ census_view.cpp
 
 git checkout .
 
+  # Switch locally to a particular SHA1
+
+git switch --detach [sha1sum]
+
   # Obliterate unpushed commits
 
 git reset --hard origin/master
@@ -177,6 +197,10 @@ git add --chmod=-x some-file-name
 
 git log -200 --graph --oneline --all --full-history
 git log -200 --graph --oneline --all --simplify-by-decoration
+
+  # Show git's file permissions
+
+git ls-files --stage -- gwc/*.sh |less
 
   # Second screen: only for updating local shadow copy of repository
   #
@@ -294,6 +318,23 @@ popd
   # Miscellany (no particular screen)
 
 cd /opt/lmi/src/lmi
+
+  # Useful vim commands that are not readily remembered
+
+  # Find long lines
+
+/\%>80v.\+
+
+  # Change column 41 to a comma, for non-matching lines in a range
+  # ('|41' seems incompatible with '|' separator, so use 'cursor')
+
+:'<,'>g!/xyzzy/call cursor (0,41) | norm r,
+
+  # In a range, copy each matching line, appending "_term" to the copy
+
+:'<,'>g/^    ,/ copy . | s/^    ,[^ ]*/&_term
+
+  # All other...
 
   # Identify source files not encoded compatibly with UTF-8
 

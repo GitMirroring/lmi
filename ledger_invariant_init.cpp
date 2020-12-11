@@ -33,6 +33,7 @@
 #include "death_benefits.hpp"
 #include "fund_data.hpp"
 #include "interest_rates.hpp"
+#include "lingo.hpp"
 #include "lmi.hpp"                      // is_antediluvian_fork()
 #include "loads.hpp"
 #include "mc_enum_types_aux.hpp"        // mc_str()
@@ -78,6 +79,9 @@ void LedgerInvariant::Init(BasicValues const* b)
     InforceLives = b->partial_mortality_lx();
 
     irr_precision_ = b->round_irr().decimals();
+
+    ProductName                = b->yare_input_.ProductName;
+    StateOfJurisdiction        = mc_str(b->GetStateOfJurisdiction());
 
     // BOY vectors.
 
@@ -313,7 +317,7 @@ void LedgerInvariant::Init(BasicValues const* b)
     if(!is_antediluvian_fork())
         {
         product_data const& p = b->product();
-        // Accommodate one alternative policy-form name.
+        // Accommodate one alternative policy-form name. // LINGO !! expunge this block:
         // DATABASE !! It would be much better, of course, to let all
         // strings in class product_data vary across the same axes as
         // database_entity objects.
@@ -325,7 +329,55 @@ void LedgerInvariant::Init(BasicValues const* b)
 
         // Strings.
 
-        PolicyForm = p.datum(alt_form ? "PolicyFormAlternative" : "PolicyForm");
+        PolicyForm = p.datum(alt_form ? "PolicyFormAlternative" : "PolicyForm"); // LINGO !! expunge old implementation here
+
+        auto policy_form = b->database().query<int>(DB_PolicyForm);
+        bool const policy_form_is_okay =
+               b->lingo_->lookup(policy_form) == PolicyForm
+            || "{PolicyFormAlternative}" == PolicyForm
+            ;
+        if(!policy_form_is_okay)
+            alarum()
+                << b->lingo_->lookup(policy_form) << " b->lingo_->lookup(policy_form)\n"
+                << PolicyForm << " PolicyForm\n"
+                << LMI_FLUSH
+                ;
+        PolicyForm = b->lingo_->lookup(policy_form);
+
+        // LINGO !! Temporary expedient: validate all lingo.
+        if(begins_with(ProductName, "sample"))
+            for(auto const& i : p.member_names())
+                {
+                if(ends_with(i, "Filename") || i == "InsCoDomicile")
+                    continue;
+                auto const k = static_cast<e_database_key>(db_key_from_name(i));
+                auto const lingo_index = b->database().query<e_database_key>(k);
+                std::string const newer = b->lingo_->lookup(lingo_index);
+                std::string const older = p.datum(i);
+                if(newer != older)
+                    {
+                    // Allow an "alternative" policy form for now.
+                    if("PolicyForm" == i)
+                        warning()
+                            << "Expected difference:\n"
+                            << i << " entity\n"
+                            << newer << " newer\n"
+                            << older << " older\n"
+                            << StateOfJurisdiction << " StateOfJurisdiction\n"
+                            << LMI_FLUSH
+                            ;
+                    else
+                        alarum()
+                            << "ERROR:\n"
+                            << i << " entity\n"
+                            << newer << " newer\n"
+                            << older << " older\n"
+                            << StateOfJurisdiction << " StateOfJurisdiction\n"
+                            << LMI_FLUSH
+                            ;
+                    }
+                }
+
         PolicyMktgName             = p.datum("PolicyMktgName"                 );
         PolicyLegalName            = p.datum("PolicyLegalName"                );
         CsoEra     = mc_str(b->database().query<mcenum_cso_era>(DB_CsoEra));
@@ -446,7 +498,6 @@ void LedgerInvariant::Init(BasicValues const* b)
         FlexiblePremiumFootnote    = p.datum("FlexiblePremiumFootnote"        );
         GuaranteedValuesFootnote   = p.datum("GuaranteedValuesFootnote"       );
         CreditingRateFootnote      = p.datum("CreditingRateFootnote"          );
-        DefnGuarGenAcctRate        = p.datum("DefnGuarGenAcctRate"            );
         GrossRateFootnote          = p.datum("GrossRateFootnote"              );
         NetRateFootnote            = p.datum("NetRateFootnote"                );
         MecFootnote                = p.datum("MecFootnote"                    );
@@ -500,6 +551,7 @@ void LedgerInvariant::Init(BasicValues const* b)
         Fn1035Charge               = p.datum("Fn1035Charge"                   );
         FnMecExtraWarning          = p.datum("FnMecExtraWarning"              );
         FnNotTaxAdvice             = p.datum("FnNotTaxAdvice"                 );
+        FnNotTaxAdvice2            = p.datum("FnNotTaxAdvice2"                );
         FnImf                      = p.datum("FnImf"                          );
         FnCensus                   = p.datum("FnCensus"                       );
         FnDacTax                   = p.datum("FnDacTax"                       );
@@ -513,6 +565,7 @@ void LedgerInvariant::Init(BasicValues const* b)
         FnGuaranteedPremium        = p.datum("FnGuaranteedPremium"            );
         FnOmnibusDisclaimer        = p.datum("FnOmnibusDisclaimer"            );
         FnInitialDbo               = p.datum("FnInitialDbo"                   );
+        DefnGuarGenAcctRate        = p.datum("DefnGuarGenAcctRate"            );
         DefnAV                     = p.datum("DefnAV"                         );
         DefnCSV                    = p.datum("DefnCSV"                        );
         DefnMec                    = p.datum("DefnMec"                        );
@@ -522,7 +575,6 @@ void LedgerInvariant::Init(BasicValues const* b)
 
     // Strings from class Input.
 
-    ProductName                = b->yare_input_.ProductName;
     ProducerName               = b->yare_input_.AgentName;
 
     std::string const agent_city     = b->yare_input_.AgentCity;
@@ -584,7 +636,6 @@ void LedgerInvariant::Init(BasicValues const* b)
     DefnLifeIns                = mc_str(b->yare_input_.DefinitionOfLifeInsurance);
     DefnMaterialChange         = mc_str(b->yare_input_.DefinitionOfMaterialChange);
     PartMortTableName          = "1983 GAM"; // TODO ?? Hardcoded.
-    StateOfJurisdiction        = mc_str(b->GetStateOfJurisdiction());
     PremiumTaxState            = mc_str(b->GetPremiumTaxState());
     CountryIso3166Abbrev       = mc_str(b->yare_input_.Country);
     Comments                   = b->yare_input_.Comments;

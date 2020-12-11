@@ -153,6 +153,7 @@ else ifeq (4.9.2,$(gnu_cpp_version))
 else ifeq (6.3.0,$(gnu_cpp_version))
 else ifeq (7.2.0,$(gnu_cpp_version))
 else ifeq (7.3.0,$(gnu_cpp_version))
+else ifeq (8,$(gnu_cpp_version))
 else ifeq (8.1.0,$(gnu_cpp_version))
 else ifeq (8.2.0,$(gnu_cpp_version))
 else ifeq (8.3.0,$(gnu_cpp_version))
@@ -171,16 +172,32 @@ else ifeq (4.9.2,$(gnu_cxx_version))
 else ifeq (6.3.0,$(gnu_cxx_version))
 else ifeq (7.2.0,$(gnu_cxx_version))
 else ifeq (7.3.0,$(gnu_cxx_version))
+else ifeq (8,$(gnu_cxx_version))
 else ifeq (8.1.0,$(gnu_cxx_version))
 else ifeq (8.2.0,$(gnu_cxx_version))
 else ifeq (8.3.0,$(gnu_cxx_version))
 else ifeq (9,$(gnu_cxx_version))
 else ifeq (9.3.0,$(gnu_cxx_version))
-else ifeq (10,$(gnu_cpp_version))
+else ifeq (10,$(gnu_cxx_version))
 else ifeq (10.0,$(gnu_cxx_version))
 else
   $(warning Untested $(GNU_CXX) version '$(gnu_cxx_version)')
 endif
+
+################################################################################
+
+# xml library settings.
+
+# Flags for all other xml libraries are provided by *-config scripts,
+# but '-lexslt' is a special case--see:
+#   https://mail.gnome.org/archives/xslt/2001-October/msg00133.html
+#   https://lists.nongnu.org/archive/html/lmi/2020-10/msg00066.html
+
+xml_libraries := \
+  $(shell xmlwrapp-config --libs) \
+  -lexslt \
+  $(shell xslt-config --libs) \
+  $(shell xml2-config --libs) \
 
 ################################################################################
 
@@ -303,7 +320,6 @@ lmi_include_directories := \
   $(srcdir) \
   $(srcdir)/tools/pete-2.1.1 \
   $(overriding_include_directories) \
-  /opt/lmi/third_party/src \
 
 sys_include_directories := \
   $(compiler_include_directory) \
@@ -418,16 +434,18 @@ else ifneq (,$(filter $(gcc_version), 7.2.0 7.3.0))
   gcc_version_specific_warnings := \
 
   cxx_standard := -fno-ms-extensions -frounding-math -std=c++17
-else ifneq (,$(filter $(gcc_version), 8.1.0 8.2.0 8.3.0 9.3.0 10.0))
+else ifneq (,$(filter $(gcc_version), 8 8.1.0 8.2.0 8.3.0 9 9.3.0 10 10.0))
   gcc_version_specific_warnings := \
 
   ifeq (x86_64-w64-mingw32,$(findstring x86_64-w64-mingw32,$(LMI_TRIPLET)))
 # See:
 #   https://lists.nongnu.org/archive/html/lmi/2019-03/msg00026.html
+#   https://lists.nongnu.org/archive/html/lmi/2020-12/msg00000.html
+#   https://lists.nongnu.org/archive/html/lmi/2020-12/msg00002.html
     tutelary_flag := -fomit-frame-pointer
   endif
 
-  ifneq (,$(filter $(gcc_version), 10.0))
+  ifneq (,$(filter $(gcc_version), 10 10.0))
     gcc_cxx_warnings += -Wredundant-tags -Wvolatile
   endif
 
@@ -574,6 +592,7 @@ $(boost_regex_objects): gcc_common_extra_warnings += \
   -Wno-shadow \
   -Wno-switch-enum \
   -Wno-unused-macros \
+  -Wno-unused-result \
   -Wno-useless-cast \
   -Wno-zero-as-null-pointer-constant \
 
@@ -740,8 +759,7 @@ $(product_file_sources): tutelary_flag += $(product_file_flags)
 
 REQUIRED_LIBS := \
   $(platform_boost_libraries) \
-  $(platform_xmlwrapp_libraries) \
-  $(platform_gnome_xml_libraries) \
+  $(xml_libraries) \
 
 wx_ldflags = \
   $(wx_library_paths) $(wx_libraries) \
@@ -810,7 +828,9 @@ ifeq (3.4.5,$(gcc_version))
 endif
 
 ifneq (,$(USE_SO_ATTRIBUTES))
-  LDFLAGS += -Wl,--disable-auto-import -static-libstdc++
+  ifeq (mingw32,$(findstring mingw32,$(LMI_TRIPLET)))
+    LDFLAGS += -Wl,--disable-auto-import -static-libstdc++
+  endif
   actually_used_lmi_so_attributes = -DLMI_USE_SO_ATTRIBUTES $(lmi_so_attributes)
 endif
 
@@ -1078,6 +1098,7 @@ shared_data_files = \
   sample.dat \
   sample*.database \
   sample*.funds \
+  sample*.lingo \
   sample.ndx \
   sample*.policy \
   sample*.rounding \
@@ -1188,7 +1209,7 @@ extra_fardel_checksummed_files = \
 
 fardel_checksummed_files = \
   $(extra_fardel_checksummed_files) \
-  *.dat *.database *.funds *.ndx *.policy *.rounding *.strata *.xst \
+  *.dat *.database *.funds *.lingo *.ndx *.policy *.rounding *.strata *.xst \
   expiry \
   lmi_md5sum$(EXEEXT) \
 
@@ -1329,6 +1350,11 @@ cli_selftest:
 	@$(PERFORM) ./antediluvian_cli$(EXEEXT) $(self_test_options)
 	@$(PERFORM) ./lmi_cli_shared$(EXEEXT) $(self_test_options) > /dev/null
 	@$(PERFORM) ./lmi_cli_shared$(EXEEXT) $(self_test_options)
+
+.PHONY: cli_timing
+cli_timing: lmi_cli_shared$(EXEEXT)
+	@$(PERFORM) ./lmi_cli_shared$(EXEEXT) $(self_test_options) \
+	  >$(srcdir)/Speed_$(LMI_COMPILER)_$(LMI_TRIPLET)
 
 cli_test-sample.ill: special_emission :=
 cli_test-sample.cns: special_emission := emit_composite_only
@@ -1570,6 +1596,16 @@ clean_edg:
 	@-$(RM) --force $(edg_prelinker_files)
 
 ################################################################################
+
+# Report gcc version.
+#
+# Intended for use in shell scripts thus:
+#   gcc_version=$(make show_gcc_version)
+# so no newline is printed.
+
+.PHONY: show_gcc_version
+show_gcc_version:
+	@printf "$(gcc_version)"
 
 # Display selected variables.
 

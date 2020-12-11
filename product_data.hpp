@@ -142,6 +142,7 @@ class LMI_SO product_data
     // Names of files that contain other product data.
     glossed_string DatabaseFilename;
     glossed_string FundFilename;
+    glossed_string LingoFilename;
     glossed_string RoundingFilename;
     glossed_string TierFilename;
 
@@ -168,8 +169,8 @@ class LMI_SO product_data
     glossed_string GuarSpecAmtLoadFilename;
 
     // Essential strings describing the policy and company.
-    glossed_string PolicyForm;
-    glossed_string PolicyFormAlternative;
+    glossed_string PolicyForm; // LINGO !! expunge
+    glossed_string PolicyFormAlternative; // LINGO !! expunge
     glossed_string PolicyMktgName;
     glossed_string PolicyLegalName;
     glossed_string InsCoShortName;
@@ -211,8 +212,6 @@ class LMI_SO product_data
     glossed_string UwClassStandard;
     glossed_string UwClassRated;
     glossed_string UwClassUltra;
-
-    // TODO ?? Most of the following are missing from the GUI.
 
     // Ledger column definitions.
     glossed_string AccountValueFootnote;
@@ -295,7 +294,6 @@ class LMI_SO product_data
     glossed_string FlexiblePremiumFootnote;
     glossed_string GuaranteedValuesFootnote;
     glossed_string CreditingRateFootnote;
-    glossed_string DefnGuarGenAcctRate;
     glossed_string GrossRateFootnote;
     glossed_string NetRateFootnote;
     glossed_string MecFootnote;
@@ -349,6 +347,7 @@ class LMI_SO product_data
     glossed_string Fn1035Charge;
     glossed_string FnMecExtraWarning;
     glossed_string FnNotTaxAdvice;
+    glossed_string FnNotTaxAdvice2;
     glossed_string FnImf;
     glossed_string FnCensus;
     glossed_string FnDacTax;
@@ -362,6 +361,7 @@ class LMI_SO product_data
     glossed_string FnGuaranteedPremium;
     glossed_string FnOmnibusDisclaimer;
     glossed_string FnInitialDbo;
+    glossed_string DefnGuarGenAcctRate;
     glossed_string DefnAV;
     glossed_string DefnCSV;
     glossed_string DefnMec;
@@ -369,7 +369,7 @@ class LMI_SO product_data
     glossed_string DefnSpecAmt;
 };
 
-void LMI_SO load(product_data      &, fs::path const&);
-void LMI_SO save(product_data const&, fs::path const&);
+LMI_SO void load(product_data      &, fs::path const&);
+LMI_SO void save(product_data const&, fs::path const&);
 
 #endif // product_data_hpp
