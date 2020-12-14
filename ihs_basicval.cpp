@@ -242,7 +242,7 @@ void BasicValues::Init()
     // by GPTServerInit(); the value assigned here is overridden by a
     // downstream call to Irc7702::Initialize7702(). TAXATION !! So
     // eliminate the member when it becomes unnecessary.
-    InitialTargetPremium = {};
+    InitialTargetPremium = C0;
 
     SetMaxSurvivalDur();
     set_partial_mortality();
@@ -1606,7 +1606,7 @@ currency BasicValues::GetModalSpecAmtMlyDed(currency, mcenum_mode) const
         << "No maximum specified amount is defined for this product."
         << LMI_FLUSH
         ;
-    return currency {};
+    return C0;
 }
 
 /// 'Unusual' banding is one particular approach we needed to model.

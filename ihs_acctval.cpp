@@ -109,18 +109,18 @@ AccountValue::AccountValue(Input const& input)
     // Explicitly initialize antediluvian members. It's generally
     // better to do this in the initializer-list, but here they can
     // all be kept together.
-    LapseMonth               = {};         // Antediluvian.
-    LapseYear                = {};         // Antediluvian.
-    AVUnloaned               = {};         // Antediluvian.
-    pmt                      = {};         // Antediluvian.
+    LapseMonth               = 0;          // Antediluvian.
+    LapseYear                = 0;          // Antediluvian.
+    AVUnloaned               = C0;         // Antediluvian.
+    pmt                      = C0;         // Antediluvian.
     pmt_mode                 = mce_annual; // Antediluvian.
-    ModeIndex                = {};         // Antediluvian.
-    wd                       = {};         // Antediluvian.
-    mlyguarv                 = {};         // Antediluvian.
-    deathbft                 = {};         // Antediluvian.
+    ModeIndex                = 0;          // Antediluvian.
+    wd                       = C0;         // Antediluvian.
+    mlyguarv                 = 0.0;        // Antediluvian.
+    deathbft                 = C0;         // Antediluvian.
     haswp                    = false;      // Antediluvian.
     hasadb                   = false;      // Antediluvian.
-    mlydedtonextmodalpmtdate = {}   ;      // Antediluvian.
+    mlydedtonextmodalpmtdate = C0   ;      // Antediluvian.
 
     set_list_bill_year_and_month();
 
@@ -215,7 +215,7 @@ Then run other bases.
 // this rather expensive function.
 void AccountValue::SetGuarPrem()
 {
-    GuarPremium = {};
+    GuarPremium = C0;
     if(BasicValues::IsSubjectToIllustrationReg())
         {
         GuarPremium = SolveGuarPremium();
@@ -389,7 +389,7 @@ void AccountValue::InitializeLife(mcenum_run_basis a_Basis)
     // TODO ?? TAXATION !! Shouldn't we increase initial SA if contract in corridor at issue?
     OldDB = OldSA;
 
-    SurrChg_.assign(BasicValues::GetLength(), {});
+    SurrChg_.assign(BasicValues::GetLength(), C0);
 
     // TAXATION !! Input::InforceAnnualTargetPremium should be used here.
     double annual_target_premium = GetModalTgtPrem
@@ -521,7 +521,7 @@ void AccountValue::SetInitialValues()
     Month                 = InforceMonth;
     CoordinateCounters();
 
-    DB7702A               = {};  // TODO ?? TAXATION !! This seems silly.
+    DB7702A               = C0;  // TODO ?? TAXATION !! This seems silly.
 
     AVRegLn               = round_minutiae().c(InforceAVRegLn);
     AVPrfLn               = round_minutiae().c(InforceAVPrfLn);
@@ -562,28 +562,28 @@ void AccountValue::SetInitialValues()
             ;
         }
 
-    MaxLoan                     = {};
+    MaxLoan                     = C0;
 
-    GenAcctIntCred              = {};
-    SepAcctIntCred              = {};
-    RegLnIntCred                = {};
-    PrfLnIntCred                = {};
+    GenAcctIntCred              = C0;
+    SepAcctIntCred              = C0;
+    RegLnIntCred                = C0;
+    PrfLnIntCred                = C0;
 
-    MaxWD                       = {};
-    GrossWD                     = {};
-    NetWD                       = {};
+    MaxWD                       = C0;
+    GrossWD                     = C0;
+    NetWD                       = C0;
 
     CumPmts                     = InforceCumPmts;
     TaxBasis                    = InforceTaxBasis;
-    YearlyTaxBasis.assign(BasicValues::GetLength(), {});
-    MlyNoLapsePrem              = {};
+    YearlyTaxBasis.assign(BasicValues::GetLength(), C0);
+    MlyNoLapsePrem              = C0;
     CumNoLapsePrem              = InforceCumNoLapsePrem;
 
     // Initialize all elements of this vector to 'false'. Then, when
     // the no-lapse criteria fail to be met, future values are right.
     YearlyNoLapseActive.assign(BasicValues::GetLength(), false);
-    loan_ullage_       .assign(BasicValues::GetLength(), {});
-    withdrawal_ullage_ .assign(BasicValues::GetLength(), {});
+    loan_ullage_       .assign(BasicValues::GetLength(), C0);
+    withdrawal_ullage_ .assign(BasicValues::GetLength(), C0);
     NoLapseActive               = true;
     if(NoLapseDboLvlOnly && mce_option1 != DeathBfts_->dbopt()[0])
         {
@@ -599,7 +599,7 @@ void AccountValue::SetInitialValues()
 
     database().query_into(DB_TermCanLapse       , TermCanLapse);
     TermRiderActive             = true;
-    TermDB                      = {};
+    TermDB                      = C0;
 
     ItLapsed                    = false;
 
@@ -633,10 +633,10 @@ void AccountValue::SetInitialValues()
             }
         }
 
-    CoiCharge                   = {};
-    RiderCharges                = {};
-    NetCoiCharge                = {};
-    MlyDed                      = {};
+    CoiCharge                   = C0;
+    RiderCharges                = C0;
+    NetCoiCharge                = C0;
+    MlyDed                      = C0;
     CumulativeSalesLoad         = round_minutiae().c(yare_input_.InforceCumulativeSalesLoad);
 
     database().query_into(DB_ExpRatCoiRetention, CoiRetentionRate);
@@ -692,7 +692,7 @@ currency AccountValue::IncrementBOM
         {
         // Return value is total assets. After the policy has lapsed or
         // matured, there are no assets.
-        return {};
+        return C0;
         }
 
     // Paranoid check.
@@ -764,8 +764,8 @@ void AccountValue::IncrementEOM
 
     // Save arguments, constraining their values to be nonnegative,
     // for calculating banded and tiered quantities.
-    AssetsPostBom  = std::max({}, assets_post_bom  );
-    CumPmtsPostBom = std::max({}, cum_pmts_post_bom);
+    AssetsPostBom  = std::max(C0, assets_post_bom  );
+    CumPmtsPostBom = std::max(C0, cum_pmts_post_bom);
 
     DoMonthCR();
 }
@@ -812,29 +812,29 @@ void AccountValue::InitializeYear()
         Irc7702A_->UpdateBOY7702A(Year);
         }
 
-    MonthsPolicyFees            = {};
-    SpecAmtLoad                 = {};
+    MonthsPolicyFees            = C0;
+    SpecAmtLoad                 = C0;
 
-    AssetsPostBom               = {};
-    CumPmtsPostBom              = {};
-    SepAcctLoad                 = {};
+    AssetsPostBom               = C0;
+    CumPmtsPostBom              = C0;
+    SepAcctLoad                 = C0;
 
-    YearsTotalCoiCharge         = {};
-    YearsTotalRiderCharges      = {};
+    YearsTotalCoiCharge         = C0;
+    YearsTotalRiderCharges      = C0;
     YearsAVRelOnDeath           = 0.0;
     YearsLoanRepaidOnDeath      = 0.0;
     YearsGrossClaims            = 0.0;
     YearsDeathProceeds          = 0.0;
     YearsNetClaims              = 0.0;
-    YearsTotalNetIntCredited    = {};
-    YearsTotalGrossIntCredited  = {};
-    YearsTotalLoanIntAccrued    = {};
+    YearsTotalNetIntCredited    = C0;
+    YearsTotalGrossIntCredited  = C0;
+    YearsTotalLoanIntAccrued    = C0;
     YearsTotalNetCoiCharge      = 0.0;
-    YearsTotalPolicyFee         = {};
+    YearsTotalPolicyFee         = C0;
     YearsTotalDacTaxLoad        = 0.0;
-    YearsTotalSpecAmtLoad       = {};
-    YearsTotalSepAcctLoad       = {};
-    YearsTotalGptForceout       = {};
+    YearsTotalSpecAmtLoad       = C0;
+    YearsTotalSepAcctLoad       = C0;
+    YearsTotalGptForceout       = C0;
 
     NextYearsProjectedCoiCharge = 0.0;
 
@@ -845,12 +845,12 @@ void AccountValue::InitializeYear()
     // variable in each function might have sufficed, except that this
     // quantity is used in the optional monthly detail report. Its
     // value depends on the maximum loan, so it cannot be known here.
-    ActualLoan                  = {};
+    ActualLoan                  = C0;
 
-    GrossPmts   .assign(12, {});
-    EeGrossPmts .assign(12, {});
-    ErGrossPmts .assign(12, {});
-    NetPmts     .assign(12, {});
+    GrossPmts   .assign(12, C0);
+    EeGrossPmts .assign(12, C0);
+    ErGrossPmts .assign(12, C0);
+    NetPmts     .assign(12, C0);
 
     InitializeSpecAmt();
 }
@@ -1025,7 +1025,7 @@ currency AccountValue::CSVBoost() const
         + yare_input_.CashValueEnhancementRate[Year]
         ;
     LMI_ASSERT(0.0 <= z);
-    return round_minutiae().c(z * std::max({}, TotalAccountValue()));
+    return round_minutiae().c(z * std::max(C0, TotalAccountValue()));
 }
 
 //============================================================================
@@ -1182,7 +1182,7 @@ void AccountValue::FinalizeYear()
 
     if(!Solving)
         {
-        csv_net = std::max(csv_net, {});
+        csv_net = std::max(csv_net, C0);
         }
 
     if(Solving)
@@ -1465,7 +1465,7 @@ currency AccountValue::GetSepAcctAssetsInforce() const
 {
     if(ItLapsed || BasicValues::GetLength() <= Year)
         {
-        return {};
+        return C0;
         }
 
     return round_minutiae().c(SepAcctValueAfterDeduction * partial_mortality_lx()[Year]);

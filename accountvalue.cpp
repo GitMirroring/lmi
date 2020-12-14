@@ -228,13 +228,13 @@ void AccountValue::RunOneCell(mcenum_run_basis TheBasis)
     LapseMonth       = 0;
     LapseYear        = 0;
 
-    TaxBasis         = {};
+    TaxBasis         = C0;
 
-    MaxLoan          = {};
-    RegLnBal         = {};
-    PrfLnBal         = {};
-    AVRegLn          = {};
-    AVPrfLn          = {};
+    MaxLoan          = C0;
+    RegLnBal         = C0;
+    PrfLnBal         = C0;
+    AVRegLn          = C0;
+    AVPrfLn          = C0;
 
     // 'InforceAVGenAcct' is unloaned only; this branch wasn't
     // designed to allow inforce loans.
@@ -323,8 +323,8 @@ void AccountValue::DoYear
 
     YearsCorridorFactor = BasicValues::GetCorridorFactor()[Year];
 
-    GrossPmts  .assign(12, {});
-    NetPmts    .assign(12, {});
+    GrossPmts  .assign(12, C0);
+    NetPmts    .assign(12, C0);
 
     // IHS !! Strategy here?
 
@@ -433,7 +433,7 @@ inline int AccountValue::MonthsToNextModalPmtDate() const
 // Set specamt according to selected strategy, in every year.
 void AccountValue::PerformSpecAmtStrategy()
 {
-    currency SA {};
+    currency SA = C0;
     switch(yare_input_.SpecifiedAmountStrategy[0])
         {
         case mce_sa_input_scalar:
@@ -758,7 +758,7 @@ void AccountValue::TxSetDeathBft()
             // Option 2: specamt plus AV, or corridor times AV if greater.
             // Negative AV doesn't decrease death benefit.
             deathbft = std::max
-                (ActualSpecAmt + std::max({}, AV)
+                (ActualSpecAmt + std::max(C0, AV)
                 ,corr
                 );
             break;
@@ -792,7 +792,7 @@ void AccountValue::TxSetCoiCharge()
 
 void AccountValue::TxSetRiderDed()
 {
-    WpCharge = {};
+    WpCharge = C0;
     if(haswp)
         {
         WpCharge = currency
@@ -802,7 +802,7 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    AdbCharge = {};
+    AdbCharge = C0;
     if(hasadb)
         {
         AdbCharge = currency(YearsAdbRate * std::min(500000.0, ActualSpecAmt.d()));
@@ -883,7 +883,7 @@ void AccountValue::TxTakeWD()
     // Impose minimum amount (if nonzero) on withdrawals.
     if(wd < MinWD)
         {
-        wd = {};
+        wd = C0;
         }
 
     // Impose maximum amount.
@@ -1059,9 +1059,9 @@ double AccountValue::GetCurtateNetCoiChargeInforce() const
 double AccountValue::GetProjectedCoiChargeInforce() const
     {return 0.0;}
 currency AccountValue::GetSepAcctAssetsInforce() const
-    {return {};}
+    {return C0;}
 currency AccountValue::IncrementBOM(int, int, double)
-    {return {};}
+    {return C0;}
 void   AccountValue::IncrementEOM(int, int, currency, currency)
     {return;}
 void   AccountValue::IncrementEOY(int)
