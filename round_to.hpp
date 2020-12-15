@@ -439,6 +439,10 @@ inline currency round_to<RealType>::c(currency z) const
 {
     LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
     // instead, this ought to verify proper rounding
+    if(decimals() < 2)
+        {
+        z = c(z.d());
+        }
     return z;
 }
 
