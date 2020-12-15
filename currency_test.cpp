@@ -91,6 +91,7 @@ std::cout << "int3: " << big_int3 << std::endl;
     currency::data_type big_int4 = round(100.0 * big_num);
 std::cout << "int4: " << big_int4 << std::endl;
 
+#if defined CURRENCY_HAS_INTEGER_DATATYPE
     BOOST_TEST_THROW
         (currency a3(big_num / 1000.0)
         ,std::runtime_error
@@ -124,6 +125,7 @@ std::cout << "int4: " << big_int4 << std::endl;
 //      ,"Cast would transgress upper limit."
         ,"Cannot cast infinite to integral."
         );
+#endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
 
     currency b0(464.180000000000006821);
     currency b1(263.01999999999998181);
