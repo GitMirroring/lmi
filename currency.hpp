@@ -27,7 +27,8 @@
 #include "bourn_cast.hpp"
 ////#include "round_to.hpp"
 
-#include <cmath>                        // round
+#include <cfenv>                        // fesetround()
+#include <cmath>                        // nearbyint()
 #include <cstdint>                      // int64_t
 #include <iostream>                     // ostream
 #include <vector>
@@ -161,7 +162,8 @@ class currency
     data_type round(double d) const
         {
 #if !defined MAKE_IT_FASTER
-        return bourn_cast<data_type>(std::round(d));
+        std::fesetround(FE_TONEAREST);
+        return bourn_cast<data_type>(std::nearbyint(d));
 #else  // defined MAKE_IT_FASTER
         static_assert(std::is_floating_point<data_type>::value);
         return d;
