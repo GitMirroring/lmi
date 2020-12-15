@@ -437,7 +437,7 @@ inline std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) cons
 template<typename RealType>
 inline currency round_to<RealType>::c(currency z) const
 {
-//  LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
+    LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
     // instead, this ought to verify proper rounding
     return z;
 }

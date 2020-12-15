@@ -1,7 +1,7 @@
 Test speed:
-  naic, no solve      : 6.381e-02 s mean;      61566 us least of  16 runs
-  naic, specamt solve : 1.125e-01 s mean;     108587 us least of  10 runs
-  naic, ee prem solve : 1.027e-01 s mean;     100152 us least of  10 runs
-  finra, no solve     : 2.356e-02 s mean;      23123 us least of  43 runs
-  finra, specamt solve: 6.661e-02 s mean;      66019 us least of  16 runs
-  finra, ee prem solve: 6.188e-02 s mean;      61275 us least of  17 runs
+  naic, no solve      : 6.199e-02 s mean;      61318 us least of  17 runs
+  naic, specamt solve : 1.093e-01 s mean;     108222 us least of  10 runs
+  naic, ee prem solve : 1.001e-01 s mean;      99517 us least of  10 runs
+  finra, no solve     : 2.358e-02 s mean;      23235 us least of  43 runs
+  finra, specamt solve: 6.669e-02 s mean;      65938 us least of  15 runs
+  finra, ee prem solve: 6.192e-02 s mean;      61419 us least of  17 runs
