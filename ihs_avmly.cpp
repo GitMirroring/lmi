@@ -1285,16 +1285,6 @@ void AccountValue::TxAscertainDesiredPayment()
         }
 
 //  if(!(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month])))
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
-        warning()
-            << GrossPmts[Month] << " GrossPmts[Month]\n"
-            << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
-            << EeGrossPmts[Month] << " EeGrossPmts[Month]\n"
-            << ErGrossPmts[Month] << " ErGrossPmts[Month]\n"
-            << Year << " Year\n"
-            << Month << " Month\n"
-            << LMI_FLUSH
-            ;
 //  LMI_ASSERT(materially_equal(GrossPmts[Month], EeGrossPmts[Month] + ErGrossPmts[Month]));
     LMI_ASSERT(GrossPmts[Month] == EeGrossPmts[Month] + ErGrossPmts[Month]);
 }
