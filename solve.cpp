@@ -30,6 +30,7 @@
 #include "ledger_variant.hpp"
 #include "mc_enum_types_aux.hpp"        // set_run_basis_from_cloven_bases()
 #include "outlay.hpp"
+#include "round_to.hpp"
 #include "zero.hpp"
 
 #include <algorithm>                    // max(), min()
@@ -57,6 +58,8 @@ namespace
     int                 ThatSolveEndYear;
     mcenum_gen_basis    ThatSolveBasis;
     bool                only_set_values;
+
+    round_to<double> const round_to_cents(2, r_to_nearest);
 } // Unnamed namespace.
 
 //============================================================================
@@ -87,14 +90,17 @@ currency SolveTest()
         {
         Negative = std::min
             (Negative
-            ,currency(ConstThat->VariantValues().CSVNet[j])
+            // CURRENCY !! Cents in ledger will make rounding unnecessary.
+            ,round_to_cents.c(ConstThat->VariantValues().CSVNet[j])
 // Ideally, it'd be this:
 //          ,std::min(ConstThat->VariantValues().CSVNet[j], ConstThat->loan_ullage_[j])
 // but the antediluvian branch doesn't calculate ullage at all.
             );
         }
 
-    currency z {ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]};
+// CURRENCY !! Cents in ledger will make rounding unnecessary.
+//  currency z {ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]};
+    currency z = round_to_cents.c(ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]);
     if(Negative < C0)
         z = std::min(z, Negative);
     // IHS !! If SolveTgtYr within no-lapse period...see lmi.
@@ -134,7 +140,7 @@ currency SolveTest()
             break;
         case mce_solve_for_target_csv:
             {
-            y = currency(ThatSolveTargetValue);
+            y = round_to_cents.c(ThatSolveTargetValue);
             }
             break;
         case mce_solve_for_target_naar: // Fall through.
@@ -155,7 +161,7 @@ inline static double SolveSpecAmt(double CandidateValue)
 //inline static double SolveSpecAmt(currency CandidateValue)
 {
 // IHS !! Change surrchg when SA changes?
-    That->SolveSetSpecAmt(currency(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
+    That->SolveSetSpecAmt(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : SolveTest().d();
 }
 
@@ -163,7 +169,7 @@ inline static double SolveSpecAmt(double CandidateValue)
 inline static double SolvePrem(double CandidateValue)
 //inline static double SolvePrem(currency CandidateValue)
 {
-    That->SolveSetPmts(currency(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
+    That->SolveSetPmts(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : SolveTest().d();
 }
 
@@ -171,7 +177,7 @@ inline static double SolvePrem(double CandidateValue)
 inline static double SolveLoan(double CandidateValue)
 //inline static double SolveLoan(currency CandidateValue)
 {
-    That->SolveSetLoans(currency(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
+    That->SolveSetLoans(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : SolveTest().d();
 }
 
@@ -179,7 +185,7 @@ inline static double SolveLoan(double CandidateValue)
 inline static double SolveWD(double CandidateValue)
 //inline static double SolveWD(currency CandidateValue)
 {
-    That->SolveSetWDs(currency(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
+    That->SolveSetWDs(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : SolveTest().d();
 }
 
@@ -352,8 +358,8 @@ currency AccountValue::Solve()
     // generate or analyze account values. This global variable is a
     // kludge, but so is 'That'; a function object is wanted instead.
     only_set_values = !Solving;
-    currency actual_solution {Solution.first};
+    currency const solution_cents = round_to_cents.c(Solution.first);
 
-    SolveFn(actual_solution.d());
-    return actual_solution;
+    SolveFn(solution_cents.d());
+    return solution_cents;
 }

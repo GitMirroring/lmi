@@ -24,6 +24,7 @@
 
 #include "config.hpp"
 
+#include "assert_lmi.hpp"
 #include "bourn_cast.hpp"
 ////#include "round_to.hpp"
 
@@ -144,7 +145,12 @@ class currency
     // suitable for the context should be used, e.g.:
     //   double d = loan_value()
     //   currency c = round_loan_.c(d);
-    data_type from_double(double d) const {return       cents_per_dollar * d ;}
+//  data_type from_double(double d) const {return       cents_per_dollar * d ;}
+    data_type from_double(double d) const
+        {
+        LMI_ASSERT(cents_per_dollar * d == round(cents_per_dollar * d));
+        return cents_per_dollar * d;
+        }
     // Here, bourn_cast costs something, but does nothing:
 //  double to_double() const {return bourn_cast<double>(m_) / cents_per_dollar;}
     double to_double() const {return static_cast<double>(m_) / cents_per_dollar;}
