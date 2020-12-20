@@ -60,6 +60,7 @@ class currency
     friend std::ostream& operator<<(std::ostream&, currency const&);
     friend class currency_test;
     template<typename T> friend class round_to;
+    friend class round_to_test;
 
 #if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int cents_digits = 2;
