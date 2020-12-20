@@ -29,6 +29,7 @@
 #include "timer.hpp"
 
 #include <boost/filesystem/exception.hpp>
+#include <boost/filesystem/path.hpp>
 
 #include <fstream>
 
@@ -36,10 +37,10 @@ class X
     :public cache_file_reads<X>
 {
   public:
-    X() = default;
-    X(std::string const& filename)
+//  X() = default;
+    X(fs::path const& filename)
         {
-        std::ifstream ifs(filename, ios_in_binary());
+        std::ifstream ifs(filename.string(), ios_in_binary());
         istream_to_string(ifs, s_);
         }
 
@@ -72,7 +73,9 @@ class cache_file_reads_test
 void cache_file_reads_test::test_preconditions()
 {
     // X() and X(filename) are required.
-    X x0;
+    // ...well, no, not actually:
+//  X x0;
+    X x0("sample.ill");
     X x1("sample.ill");
 
     // The cache is accessible with or without an object.

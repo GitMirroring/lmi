@@ -26,6 +26,7 @@
 
 #include "alert.hpp"
 #include "assert_lmi.hpp"
+#include "ce_product_name.hpp"
 #include "contains.hpp"
 #include "data_directory.hpp"           // AddDataDir()
 #include "map_lookup.hpp"
@@ -118,10 +119,15 @@ std::string const& glossed_string::gloss() const
 }
 
 /// Default ctor, used only by derived classes and friends.
-
 product_data::product_data()
 {
     ascribe_members();
+}
+
+product_data::product_data(fs::path const& filename)
+{
+    ascribe_members();
+    load(filename.string());
 }
 
 /// Construct from product name.
@@ -138,16 +144,17 @@ product_data::product_data()
 /// extensions are added to product names to create file names.
 
 product_data::product_data(std::string const& product_name)
+    :product_data(fs::path(actual_filename(product_name)))
 {
-    ascribe_members();
+}
 
-    fs::path path(product_name);
-    LMI_ASSERT(product_name == fs::basename(path));
-    path = fs::change_extension(path, ".policy");
-    load(AddDataDir(path.string()));
+product_data::product_data(ce_product_name const& product_name)
+    :product_data(fs::path(actual_filename(product_name.str())))
+{
 }
 
 product_data::product_data(product_data const& z)
+// Is this initializer-list necessary?
     :xml_serializable  <product_data> {}
     ,MemberSymbolTable <product_data> {}
 {
@@ -168,6 +175,25 @@ product_data::~product_data() = default;
 std::string const& product_data::datum(std::string const& name) const
 {
     return member_cast<glossed_string>(operator[](name))->datum();
+}
+
+std::string product_data::actual_filename(std::string const& product_name)
+{
+    fs::path path(product_name);
+if(false) warning()
+    << product_name << " product_name\n"
+    << path.string() << " path.string()\n"
+    << fs::basename(path) << " fs::basename(path)\n"
+    << LMI_FLUSH
+    ;
+    LMI_ASSERT(product_name == fs::basename(path));
+    path = fs::change_extension(path, ".policy");
+if(false) warning()
+    << product_name << " product_name\n"
+    << path.string() << " path.string()\n"
+    << LMI_FLUSH
+    ;
+    return AddDataDir(path.string());
 }
 
 /// Reference to named member.

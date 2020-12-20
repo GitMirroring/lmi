@@ -25,10 +25,15 @@
 #include "config.hpp"
 
 #include "any_member.hpp"
+#include "cache_file_reads.hpp"
 #include "so_attributes.hpp"
 #include "xml_serializable.hpp"
 
+#include <boost/filesystem/path.hpp>
+
 #include <string>
+
+class LMI_SO_FWD_DECL ce_product_name;
 
 /// A single product datum: a string with an optional gloss.
 ///
@@ -79,6 +84,7 @@ template<> struct deserialized<product_data>
 class LMI_SO product_data
     :public xml_serializable  <product_data>
     ,public MemberSymbolTable <product_data>
+    ,public cache_file_reads  <product_data>
 {
     friend class BasicValues; // For antediluvian fork only.
     friend class PolicyDocument;
@@ -87,10 +93,14 @@ class LMI_SO product_data
     typedef deserialized<product_data>::value_type value_type;
 
   public:
+    explicit product_data(fs::path const& filename);
     explicit product_data(std::string const& product_name);
+    explicit product_data(ce_product_name const& product_name);
     ~product_data() override;
 
     std::string const& datum(std::string const& name) const;
+
+    static std::string actual_filename(std::string const& product_name);
 
     // Legacy functions to support creating product files programmatically.
     static void write_policy_files();

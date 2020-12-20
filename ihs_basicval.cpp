@@ -65,7 +65,10 @@
 //============================================================================
 BasicValues::BasicValues(Input const& input)
     :yare_input_         (input)
-    ,product_            (yare_input_.ProductName)
+//  ,product_            (yare_input_.ProductName)
+// Safe to dereference?
+//  ,product_            (*product_data::read_via_cache(yare_input_.ProductName))
+    ,product_            (*product_data::read_via_cache(product_data::actual_filename(yare_input_.ProductName)))
     ,database_           (yare_input_)
     ,DefnLifeIns_        {mce_cvat}
     ,DefnMaterialChange_ {mce_unnecessary_premium}
@@ -96,7 +99,9 @@ BasicValues::BasicValues
     // TODO ?? Need loan rate type here?
     )
     :yare_input_         (Input{})
-    ,product_            (a_ProductName)
+//  ,product_            (a_ProductName)
+// Safe to dereference?
+    ,product_            (*product_data::read_via_cache(product_data::actual_filename(a_ProductName)))
     ,database_
         (a_ProductName
         ,a_Gender

@@ -1027,6 +1027,7 @@ test_path_utility_LDADD = \
 test_premium_tax_SOURCES = \
   $(common_test_objects) \
   calendar_date.cpp \
+  ce_product_name.cpp \
   data_directory.cpp \
   database.cpp \
   datum_base.cpp \
@@ -1069,6 +1070,7 @@ test_print_matrix_LDADD = \
 test_product_file_SOURCES = \
   $(common_test_objects) \
   calendar_date.cpp \
+  ce_product_name.cpp \
   data_directory.cpp \
   database.cpp \
   datum_base.cpp \

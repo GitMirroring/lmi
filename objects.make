@@ -881,6 +881,7 @@ premium_tax_test$(EXEEXT): \
   $(boost_filesystem_objects) \
   $(common_test_objects) \
   calendar_date.o \
+  ce_product_name.o \
   data_directory.o \
   database.o \
   datum_base.o \
@@ -918,6 +919,7 @@ product_file_test$(EXEEXT): \
   $(boost_filesystem_objects) \
   $(common_test_objects) \
   calendar_date.o \
+  ce_product_name.o \
   data_directory.o \
   database.o \
   datum_base.o \
