@@ -148,7 +148,7 @@ class currency
 //  data_type from_double(double d) const {return       cents_per_dollar * d ;}
     data_type from_double(double d) const
         {
-        LMI_ASSERT(cents_per_dollar * d == round(cents_per_dollar * d));
+//      LMI_ASSERT(cents_per_dollar * d == round(cents_per_dollar * d));
         return cents_per_dollar * d;
         }
     // Here, bourn_cast costs something, but does nothing:
