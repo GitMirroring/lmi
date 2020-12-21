@@ -68,7 +68,9 @@ BasicValues::BasicValues(Input const& input)
 //  ,product_            (yare_input_.ProductName)
 // Safe to dereference?
 //  ,product_            (*product_data::read_via_cache(yare_input_.ProductName))
-    ,product_            (*product_data::read_via_cache(product_data::actual_filename(yare_input_.ProductName)))
+//  ,product_            (*product_data::read_via_cache(product_data::actual_filename(yare_input_.ProductName)))
+    // Throw if null?
+    ,product_            (product_data::read_via_cache(product_data::actual_filename(yare_input_.ProductName)))
     ,database_           (yare_input_)
     ,DefnLifeIns_        {mce_cvat}
     ,DefnMaterialChange_ {mce_unnecessary_premium}
@@ -101,7 +103,9 @@ BasicValues::BasicValues
     :yare_input_         (Input{})
 //  ,product_            (a_ProductName)
 // Safe to dereference?
-    ,product_            (*product_data::read_via_cache(product_data::actual_filename(a_ProductName)))
+//  ,product_            (*product_data::read_via_cache(product_data::actual_filename(a_ProductName)))
+    // Throw if null?
+    ,product_            (product_data::read_via_cache(product_data::actual_filename(a_ProductName)))
     ,database_
         (a_ProductName
         ,a_Gender

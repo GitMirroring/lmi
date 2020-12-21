@@ -33,7 +33,7 @@
 
 #include <string>
 
-class LMI_SO_FWD_DECL ce_product_name;
+////class LMI_SO_FWD_DECL ce_product_name;
 
 /// A single product datum: a string with an optional gloss.
 ///
@@ -95,7 +95,7 @@ class LMI_SO product_data
   public:
     explicit product_data(fs::path const& filename);
     explicit product_data(std::string const& product_name);
-    explicit product_data(ce_product_name const& product_name);
+////    explicit product_data(ce_product_name const& product_name);
     ~product_data() override;
 
     std::string const& datum(std::string const& name) const;

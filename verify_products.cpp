@@ -55,7 +55,7 @@ class product_verifier
     std::string      const product_name_;
     std::string      const gender_str_  ;
     std::string      const smoking_str_ ;
-    product_data     const p_           ;
+    product_data     const& p_           ; // or just std::shared_ptr?
     mcenum_gender    const gender_      ;
     mcenum_smoking   const smoking_     ;
     product_database const db0_         ;
@@ -77,7 +77,8 @@ product_verifier::product_verifier
     :product_name_ {product_name}
     ,gender_str_   {gender_str}
     ,smoking_str_  {smoking_str}
-    ,p_            (product_name)
+//  ,p_            (product_name)
+    ,p_            (*product_data::read_via_cache(product_data::actual_filename(product_name)))
     ,gender_       {mce_gender (gender_str ).value()}
     ,smoking_      {mce_smoking(smoking_str).value()}
     ,db0_

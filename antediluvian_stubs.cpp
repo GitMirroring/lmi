@@ -134,9 +134,17 @@ product_data::product_data(std::string const&)
 
 product_data::~product_data() = default;
 
+product_data::product_data(fs::path const&)
+{}
+
 product_data::product_data(product_data const&)
     :MemberSymbolTable <product_data> {}
 {}
+
+std::string product_data::actual_filename(std::string const&)
+{
+    return empty_string;
+}
 
 int product_data::class_version() const
 {

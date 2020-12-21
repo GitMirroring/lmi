@@ -26,7 +26,7 @@
 
 #include "alert.hpp"
 #include "assert_lmi.hpp"
-#include "ce_product_name.hpp"
+////#include "ce_product_name.hpp"
 #include "contains.hpp"
 #include "data_directory.hpp"           // AddDataDir()
 #include "map_lookup.hpp"
@@ -148,10 +148,14 @@ product_data::product_data(std::string const& product_name)
 {
 }
 
+#if 0
+// Either add 'ce_product_name.o' to unit-test targets in makefiles,
+// or abandon this idea.
 product_data::product_data(ce_product_name const& product_name)
     :product_data(fs::path(actual_filename(product_name.str())))
 {
 }
+#endif // 0
 
 product_data::product_data(product_data const& z)
 // Is this initializer-list necessary?
