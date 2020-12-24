@@ -80,7 +80,7 @@ BasicValues::BasicValues(Input const& input)
     ,StateOfJurisdiction_{mce_s_CT}
     ,StateOfDomicile_    {mce_s_CT}
     ,PremiumTaxState_    {mce_s_CT}
-    ,InitialTargetPremium{C0}
+    ,InitialTargetPremium{0.0}
 {
     Init();
 }
@@ -611,7 +611,7 @@ void BasicValues::Init7702()
 /// These loads should instead reflect the lowest premium-tax rate.
             ,Loads_->target_premium_load_excluding_premium_tax()
             ,Loads_->excess_premium_load_excluding_premium_tax()
-            ,InitialTargetPremium.d()
+            ,InitialTargetPremium
             ,round_min_premium()
             ,round_max_premium()
             ,round_min_specamt()
