@@ -86,8 +86,8 @@ void LoadsTest::Reinitialize()
     loads_.refundable_sales_load_proportion_    = std::vector<double>  (length, 0.50000);
     loads_.dac_tax_load_                        = std::vector<double>  (length, 0.00500);
 
-    loads_.monthly_policy_fee_   [mce_gen_guar] = std::vector<currency>(length, currency(8.00000));
-    loads_.annual_policy_fee_    [mce_gen_guar] = std::vector<currency>(length, currency(2.00000));
+    loads_.monthly_policy_fee_   [mce_gen_guar] = std::vector<currency>(length, currency(800, raw_cents{}));
+    loads_.annual_policy_fee_    [mce_gen_guar] = std::vector<currency>(length, currency(200, raw_cents{}));
     loads_.specified_amount_load_[mce_gen_guar] = std::vector<double>  (length, 0.00003);
     loads_.separate_account_load_[mce_gen_guar] = std::vector<double>  (length, 0.00130);
     loads_.target_premium_load_  [mce_gen_guar] = std::vector<double>  (length, 0.04000);
@@ -95,8 +95,8 @@ void LoadsTest::Reinitialize()
     loads_.target_sales_load_    [mce_gen_guar] = std::vector<double>  (length, 0.30000);
     loads_.excess_sales_load_    [mce_gen_guar] = std::vector<double>  (length, 0.15000);
 
-    loads_.monthly_policy_fee_   [mce_gen_curr] = std::vector<currency>(length, currency(5.25000));
-    loads_.annual_policy_fee_    [mce_gen_curr] = std::vector<currency>(length, currency(1.00000));
+    loads_.monthly_policy_fee_   [mce_gen_curr] = std::vector<currency>(length, currency(525, raw_cents{}));
+    loads_.annual_policy_fee_    [mce_gen_curr] = std::vector<currency>(length, currency(100, raw_cents{}));
     loads_.specified_amount_load_[mce_gen_curr] = std::vector<double>  (length, 0.00002);
     loads_.separate_account_load_[mce_gen_curr] = std::vector<double>  (length, 0.00110);
     loads_.target_premium_load_  [mce_gen_curr] = std::vector<double>  (length, 0.02000);

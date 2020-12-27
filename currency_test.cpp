@@ -57,7 +57,9 @@ void currency_test::test_something()
 // Figure out what to do about this:
 //  currency a1(3.14);
 
-    currency a1(3.25);
+// It seems best to provide no converting ctor:
+//  currency a1(3.25);
+    currency a1(325, raw_cents{});
     BOOST_TEST(3.25 == a1.d());
     BOOST_TEST( 325 == a1.m_);
     a1 += a1;

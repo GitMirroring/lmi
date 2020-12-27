@@ -84,12 +84,25 @@ class currency
     ~currency() = default;
 
     // The extra, ignored argument ensures that this special-purpose
-    // ctor ambiguates no other.
+    // ctor ambiguates no other. (But that doesn't matter now that
+    // there is no other non-default ctor.)
     explicit currency(data_type c, raw_cents) : m_ {c} {}
-    explicit currency(double    d)            : m_ {from_double(d)} {}
+// Converting ctors are preferably avoided:
 #if 0 // Apparently unused.
     explicit currency(int       i)            : m_ {from_int   (i)} {}
 #endif // 0
+// The underlying value 'm_' is intended to have an exact integral
+// value. A naive conversion from (e.g.) 3.14 would violate that
+// eminently desirable postcondition; a more complicated one would
+// either require cumbersome extra arguments to specify rounding, or
+// use some built-in rounding rule that would be inappropriate in
+// some circumstance. It seems better to avoid a converting ctor.
+//
+// Conversion from (e.g.) 3.5 would yield exactly 350 cents,
+// satisfying the integral postcondition, but would require a runtime
+// test that in practice would succeed so seldom that the idea is not
+// worth pursuing.
+//  explicit currency(double    d)            : m_ {from_double(d)} {}
 
     currency& operator=(currency const&) = default;
 
