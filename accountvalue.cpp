@@ -128,7 +128,8 @@ AccountValue::AccountValue(Input const& input)
 
 currency AccountValue::base_specamt(int year) const
 {
-    return currency(InvariantValues().SpecAmt[year]);
+    // CURRENCY !! Cents in ledger will make rounding unnecessary.
+    return round_specamt().c(InvariantValues().SpecAmt[year]);
 }
 
 //============================================================================
@@ -222,7 +223,7 @@ void AccountValue::RunOneCell(mcenum_run_basis TheBasis)
 
     InforceYear      = yare_input_.InforceYear;
     InforceMonth     = yare_input_.InforceMonth;
-    InforceAVGenAcct = currency(yare_input_.InforceGeneralAccountValue);
+    InforceAVGenAcct = round_minutiae().c(yare_input_.InforceGeneralAccountValue);
 
     ItLapsed         = false;
     LapseMonth       = 0;
@@ -282,7 +283,7 @@ void AccountValue::DoYear
 
     pmt                   = stored_pmts[Year];
     YearsPremLoadTgt      = Loads_->target_premium_load(GenBasis_)[Year];
-    YearsMonthlyPolicyFee = currency(Loads_->monthly_policy_fee(GenBasis_)[Year]);
+    YearsMonthlyPolicyFee = Loads_->monthly_policy_fee (GenBasis_)[Year];
     ActualSpecAmt         = base_specamt(Year);
 
     // These variables are set for each pass independently.
@@ -795,7 +796,7 @@ void AccountValue::TxSetRiderDed()
     WpCharge = C0;
     if(haswp)
         {
-        WpCharge = currency
+        WpCharge = round_rider_charges().c
             (
                 YearsWpRate
             *   (CoiCharge + YearsMonthlyPolicyFee + AdbCharge)
@@ -805,7 +806,7 @@ void AccountValue::TxSetRiderDed()
     AdbCharge = C0;
     if(hasadb)
         {
-        AdbCharge = currency(YearsAdbRate * std::min(500000.0, ActualSpecAmt.d()));
+        AdbCharge = round_rider_charges().c(YearsAdbRate * std::min(500000.0, ActualSpecAmt.d()));
         }
 }
 
@@ -944,7 +945,7 @@ void AccountValue::TxTakeWD()
         }
 
     // Deduct withdrawal fee.
-    wd -= std::min(WDFee, currency(wd * WDFeeRate));
+    wd -= std::min(WDFee, round_withdrawal().c(wd * WDFeeRate));
     // IHS !! This treats input WD as gross; it probably should be net. But compare lmi.
 
     InvariantValues().NetWD[Year] = wd.d();

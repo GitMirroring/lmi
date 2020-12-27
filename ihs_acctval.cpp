@@ -143,14 +143,16 @@ AccountValue::AccountValue(Input const& input)
 
 currency AccountValue::base_specamt(int year) const
 {
-    return currency(InvariantValues().SpecAmt[year]);
+    // CURRENCY !! Cents in ledger will make rounding unnecessary.
+    return round_specamt().c(InvariantValues().SpecAmt[year]);
 }
 
 /// Specified amount of term rider.
 
 currency AccountValue::term_specamt(int year) const
 {
-    return currency(InvariantValues().TermSpecAmt[year]);
+    // CURRENCY !! Cents in ledger will make rounding unnecessary.
+    return round_specamt().c(InvariantValues().TermSpecAmt[year]);
 }
 
 /// Specified amount for 7702 (not 7702A).
@@ -1372,9 +1374,8 @@ void AccountValue::SetAnnualInvariants()
 {
     YearsCorridorFactor     = GetCorridorFactor()[Year];
     YearsDBOpt              = DeathBfts_->dbopt()[Year];
-    // policy fee should be rounded in loads class
-    YearsMonthlyPolicyFee   = currency(Loads_->monthly_policy_fee(GenBasis_)[Year]);
-    YearsAnnualPolicyFee    = currency(Loads_->annual_policy_fee (GenBasis_)[Year]);
+    YearsMonthlyPolicyFee   = Loads_->monthly_policy_fee(GenBasis_)[Year];
+    YearsAnnualPolicyFee    = Loads_->annual_policy_fee (GenBasis_)[Year];
 
     YearsGenAcctIntRate     = InterestRates_->GenAcctNetRate
         (GenBasis_

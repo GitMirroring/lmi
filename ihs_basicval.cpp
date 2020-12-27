@@ -564,10 +564,10 @@ currency BasicValues::GetAnnualTgtPrem(int a_year, currency a_specamt) const
 void BasicValues::SetPermanentInvariants()
 {
     // maybe implement query_into<currency>
-    MinIssSpecAmt      = currency(database().query<int>(DB_MinIssSpecAmt     ));
-    MinIssBaseSpecAmt  = currency(database().query<int>(DB_MinIssBaseSpecAmt ));
-    MinRenlSpecAmt     = currency(database().query<int>(DB_MinRenlSpecAmt    ));
-    MinRenlBaseSpecAmt = currency(database().query<int>(DB_MinRenlBaseSpecAmt));
+    MinIssSpecAmt      = round_specamt().c(database().query<int>(DB_MinIssSpecAmt     ));
+    MinIssBaseSpecAmt  = round_specamt().c(database().query<int>(DB_MinIssBaseSpecAmt ));
+    MinRenlSpecAmt     = round_specamt().c(database().query<int>(DB_MinRenlSpecAmt    ));
+    MinRenlBaseSpecAmt = round_specamt().c(database().query<int>(DB_MinRenlBaseSpecAmt));
     database().query_into(DB_NoLapseDboLvlOnly    , NoLapseDboLvlOnly);
     database().query_into(DB_NoLapseUnratedOnly   , NoLapseUnratedOnly);
     database().query_into(DB_DboChgCanIncrSpecAmt , OptChgCanIncrSA);
@@ -585,7 +585,7 @@ void BasicValues::SetPermanentInvariants()
     database().query_into(DB_MinPremType          , MinPremType);
     database().query_into(DB_TgtPremType          , TgtPremType);
     database().query_into(DB_TgtPremFixedAtIssue  , TgtPremFixedAtIssue);
-    TgtPremMonthlyPolFee = currency(database().query<int>(DB_TgtPremMonthlyPolFee));
+    TgtPremMonthlyPolFee = round_gross_premium().c(database().query<int>(DB_TgtPremMonthlyPolFee));
     // Assertion: see comments on GetModalPremTgtFromTable().
     LMI_ASSERT(C0 == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
     database().query_into(DB_CurrCoiTable0Limit   , CurrCoiTable0Limit);
@@ -611,8 +611,8 @@ void BasicValues::SetPermanentInvariants()
 //  AdbLimit         = database().query<int>(DB_AdbLimit        );
 //  WpLimit          = database().query<int>(DB_WpLimit         );
 //  SpecAmtLoadLimit = database().query<int>(DB_SpecAmtLoadLimit);
-    MinWD            = currency(database().query<int>(DB_MinWd           ));
-    WDFee            = currency(database().query<int>(DB_WdFee           ));
+    MinWD            = round_withdrawal().c(database().query<int>(DB_MinWd));
+    WDFee            = round_withdrawal().c(database().query<int>(DB_WdFee));
     database().query_into(DB_WdFeeRate            , WDFeeRate);
     database().query_into(DB_AllowChangeToDbo2    , AllowChangeToDBO2);
     database().query_into(DB_AllowSpecAmtIncr     , AllowSAIncr);
@@ -720,7 +720,7 @@ void BasicValues::SetPermanentInvariants()
     database().query_into(DB_Effective7702DboRop, Effective7702DboRop);
     TermIsDbFor7702     = oe_7702_term_is_db == database().query<oenum_7702_term>(DB_TermIsQABOrDb7702 );
     TermIsDbFor7702A    = oe_7702_term_is_db == database().query<oenum_7702_term>(DB_TermIsQABOrDb7702A);
-    MaxNAAR             = currency(yare_input_.MaximumNaar);
+    MaxNAAR             = round_naar().c(yare_input_.MaximumNaar);
 
     database().query_into(DB_MinPremIntSpread, MinPremIntSpread_);
 }

@@ -68,7 +68,11 @@ class product_database;
 /// However, if the monthly policy fee is $3.25 (current) and $5.00
 /// (guaranteed), the midpoint mustn't be $4.125, because subtracting
 /// that from the account value would make it a non-integral number
-/// of cents.
+/// of cents. An argument could be made for using a gross-premium
+/// rounding rule instead, reasoning that a policy fee ought to be
+/// independently payable, but the minutiae rule is likely to specify
+/// finer (or no different) rounding, which seems better for the
+/// midpoint case.
 ///
 /// VectorExtraCompLoad_: Input extra load per dollar of premium.
 ///
