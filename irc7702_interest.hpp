@@ -26,18 +26,7 @@
 
 #include "so_attributes.hpp"
 
-/// Statutory interest rate for 7702 and 7702A (except GSP).
-
-LMI_SO inline double iglp()
-{
-    return 0.04;
-}
-
-/// Statutory interest rate for 7702 (GSP only).
-
-LMI_SO inline double igsp()
-{
-    return 0.02 + iglp();
-}
+LMI_SO double iglp();
+LMI_SO double igsp();
 
 #endif // irc7702_interest_hpp
