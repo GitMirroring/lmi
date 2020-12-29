@@ -37,7 +37,7 @@ LMI_SO inline double iglp()
 
 LMI_SO inline double igsp()
 {
-    return 0.06;
+    return 0.02 + iglp();
 }
 
 #endif // irc7702_interest_hpp
