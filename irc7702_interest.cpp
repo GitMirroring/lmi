@@ -1,4 +1,4 @@
-// 7702 (and 7702A) interest rate.
+// 7702 (and 7702A) interest rates.
 //
 // Copyright (C) 2020, 2021 Gregory W. Chicares.
 //
