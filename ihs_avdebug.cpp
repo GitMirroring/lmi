@@ -259,7 +259,8 @@ inline void AccountValue::SetMonthlyDetail(int enumerator, double d)
 //============================================================================
 inline void AccountValue::SetMonthlyDetail(int enumerator, currency c)
 {
-    DebugRecord[enumerator] = value_cast<std::string>(c);
+    // CURRENCY !! Probably value_cast<>(currency) should be specialized.
+    DebugRecord[enumerator] = value_cast<std::string>(c.d());
 }
 
 //============================================================================
