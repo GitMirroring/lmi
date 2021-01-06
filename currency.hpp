@@ -86,6 +86,9 @@ class currency
     // The extra, ignored argument ensures that this special-purpose
     // ctor ambiguates no other. (But that doesn't matter now that
     // there is no other non-default ctor.)
+    //
+    // CURRENCY !! Probably the first argument should be asserted to
+    // have an exact integral value.
     explicit currency(data_type c, raw_cents) : m_ {c} {}
 // Converting ctors are preferably avoided:
 #if 0 // Apparently unused.
