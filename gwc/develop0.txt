@@ -49,36 +49,8 @@ popd
   # 'Europe/London' (with daylight saving) when it's specified in
   # msw-xp as 'GMT' without daylight saving. Comment that setting out
   # if you want to have such problems.
-  #
-  # Adjust $coefficiency to suit the machine, and $TZ as you like.
 
-/bin/cat >~/.zshrc <<\EOF
-PATH="/opt/lmi/local/bin:/opt/lmi/local/lib:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-
-export coefficiency='--jobs=6'
-
-export TZ=UCT
-export LC_COLLATE=C.UTF-8
-
-bindkey "\e[3~" delete-char      # Del
-bindkey '\e[H' beginning-of-line # Home
-bindkey '\e[F' end-of-line       # End
-bindkey "^[[1;5D" backward-word  # Ctrl-left
-bindkey "^[[1;5C" forward-word   # Ctrl-right
-bindkey '\e[1;3D' backward-word  # Alt-left
-bindkey '\e[1;3C' forward-word   # Alt-right
-
-prompt=%d[%?]$
-
-HISTSIZE=1000
-SAVEHIST=1000
-HISTFILE=~/.history
-setopt HIST_IGNORE_DUPS
-
-autoload -U compinit
-compinit -u
-
-EOF
+[copy 'gwc/.zshrc' from lmi's src directory to ~]
 
   # Create a zsh-mintty shortcut--e.g., in:
   #   C:\Documents and Settings\All Users\Start Menu
