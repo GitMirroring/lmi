@@ -559,12 +559,12 @@ void AccountValue::SetInitialValues()
 
     DB7702A               = C0;  // TODO ?? TAXATION !! This seems silly.
 
-    AVRegLn               = round_minutiae().c(InforceAVRegLn);
-    AVPrfLn               = round_minutiae().c(InforceAVPrfLn);
-    RegLnBal              = round_minutiae().c(InforceRegLnBal);
-    PrfLnBal              = round_minutiae().c(InforcePrfLnBal);
-    AVGenAcct             = round_minutiae().c(InforceAVGenAcct);
-    AVSepAcct             = round_minutiae().c(InforceAVSepAcct);
+    AVRegLn               = InforceAVRegLn;
+    AVPrfLn               = InforceAVPrfLn;
+    RegLnBal              = InforceRegLnBal;
+    PrfLnBal              = InforcePrfLnBal;
+    AVGenAcct             = InforceAVGenAcct;
+    AVSepAcct             = InforceAVSepAcct;
 
     // WX PORT !! When fund selection is finally ported from ihs,
     // this workaround should not be needed; until then, it sidesteps

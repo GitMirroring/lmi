@@ -776,7 +776,6 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
                     - ActualSpecAmt
                     ;
                 }
-            TermSpecAmt = round_specamt().c(TermSpecAmt); // already rounded?
             }
         }
     else
@@ -786,7 +785,7 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
 
     // If specamt would be reduced below the minimum (e.g., by a large
     // withdrawal), then force it to the minimum.
-    ActualSpecAmt = round_specamt().c // already rounded?
+    ActualSpecAmt =
         (std::max
             (ActualSpecAmt
             ,minimum_specified_amount(0 == Year && 0 == Month, TermRiderActive)
@@ -828,7 +827,6 @@ void AccountValue::ChangeSupplAmtBy(currency delta)
         (TermSpecAmt
         ,C0 // No minimum other than zero is defined.
         );
-    TermSpecAmt = round_specamt().c(TermSpecAmt); // already rounded?
     // At least for now, there is no effect on surrender charges.
 
     // Carry the new supplemental amount forward into all future years.
@@ -1713,7 +1711,6 @@ void AccountValue::TxSetDeathBft()
         (DBIgnoringCorr
         ,round_death_benefit().c(YearsCorridorFactor * std::max(C0, cash_value_for_corridor))
         );
-    DBReflectingCorr = round_death_benefit().c(DBReflectingCorr); // already rounded?
     LMI_ASSERT(C0 <= DBReflectingCorr);
     // This overrides the value assigned above. There's more than one
     // way to interpret 7702A "death benefit"; this is just one.
@@ -1761,7 +1758,6 @@ void AccountValue::TxSetTermAmt()
         }
 
     TermDB = std::max(C0, TermSpecAmt + DBIgnoringCorr - DBReflectingCorr);
-    TermDB = round_death_benefit().c(TermDB); // already rounded?
 }
 
 /// Terminate the term rider, optionally converting it to base.
@@ -2409,7 +2405,7 @@ void AccountValue::TxTakeWD()
 
     if(Solving || mce_run_gen_curr_sep_full == RunBasis_)
         {
-        NetWD = round_withdrawal().c(std::min(RequestedWD, MaxWD));
+        NetWD = std::min(RequestedWD, MaxWD);
         OverridingWD[Year] = NetWD;
         }
     else
