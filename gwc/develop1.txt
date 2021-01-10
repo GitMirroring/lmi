@@ -168,11 +168,13 @@ git checkout HEAD^ census_view.cpp
 
 git checkout .
 
-  # Switch locally to a particular SHA1
+  # Switch locally to a particular SHA1 (and 'make clean' now!)
 
 git switch --detach [sha1sum]
 
-  # ...and undo that switch (after stashing any changes)
+  # ...and undo that switch (after stashing any changes), but this
+  # shorthand works only if restoring to a branch--not to a detached
+  # sha1sum
 
 git switch -
 
@@ -200,7 +202,10 @@ git add --chmod=-x some-file-name
   # Show branch topology (last 200 commits, e.g.)
 
 git log -200 --graph --oneline --all --full-history
-git log -200 --graph --oneline --all --simplify-by-decoration
+
+  # Show only commits directly on an ancestry chain
+
+git log --ancestry-path cf62b4482^..96d02bc3
 
   # Show git's file permissions
 
