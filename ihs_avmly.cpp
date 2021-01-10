@@ -151,14 +151,18 @@ void AccountValue::DoMonthDR()
 //          + std::max(0.0, ExpRatReserve) // This would be added if it existed.
         );
 // TODO ?? TAXATION !! Use CashValueFor7702() instead?
-    double max_necessary_premium = Irc7702A_->MaxNecessaryPremium // round
+    // Not already rounded by class Irc7702A.
+    double max_necessary_premium = Irc7702A_->MaxNecessaryPremium
         (Dcv
         ,AnnualTargetPrem.d()
         ,YearsTotLoadTgtLowestPremtax
         ,YearsTotLoadExcLowestPremtax
         ,kludge_account_value.d()
         );
-    double max_non_mec_premium = Irc7702A_->MaxNonMecPremium // round
+// TAXATION !! Should round here, but need to investigate regressions.
+//  max_necessary_premium = round_max_premium()(max_necessary_premium);
+    // Already rounded by class Irc7702A.
+    double max_non_mec_premium = Irc7702A_->MaxNonMecPremium
         (Dcv
         ,AnnualTargetPrem.d()
         ,YearsTotLoadTgtLowestPremtax
@@ -1148,6 +1152,7 @@ void AccountValue::TxTestGPT()
             );
         }
 
+    // Already rounded by class Irc7702.
     GptForceout = round_minutiae().c(Irc7702_->Forceout());
     // TODO ?? TAXATION !! On other bases, nothing is forced out, and payments aren't limited.
     process_distribution(GptForceout);
