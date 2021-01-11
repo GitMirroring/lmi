@@ -24,8 +24,6 @@
 
 #include "config.hpp"
 
-#include "assert_lmi.hpp"
-#include "bourn_cast.hpp"
 #include "currency.hpp"
 #include "mc_enum_type_enums.hpp"       // enum rounding_style
 #include "stl_extensions.hpp"           // nonstd::power()
@@ -272,10 +270,6 @@ class round_to
     currency c(RealType r) const;
     std::vector<currency> c(std::vector<RealType> r) const;
 
-    currency c(currency z) const;
-// is this wanted?
-//  std::vector<currency> c(std::vector<RealType> r) const;
-
     int decimals() const;
     rounding_style style() const;
 
@@ -286,9 +280,10 @@ class round_to
     int decimals_                    {0};
     rounding_style style_            {r_indeterminate};
     max_prec_real scale_fwd_         {1.0};
-    max_prec_real scale_fwd_c_       {1.0};
     max_prec_real scale_back_        {1.0};
-    max_prec_real scale_back_c_      {1.0};
+    int decimals_cents_              {0};
+    max_prec_real scale_fwd_cents_   {1.0};
+    max_prec_real scale_back_cents_  {1.0};
     rounding_fn_t rounding_function_ {detail::erroneous_rounding_function};
 };
 
@@ -320,10 +315,11 @@ template<typename RealType>
 round_to<RealType>::round_to(int decimals, rounding_style a_style)
     :decimals_          {decimals}
     ,style_             {a_style}
-    ,scale_fwd_         {detail::perform_pow(max_prec_real(10.0), decimals)}
-    ,scale_fwd_c_       {detail::perform_pow(max_prec_real(10.0), decimals - currency::cents_digits)}
+    ,scale_fwd_         {detail::perform_pow(max_prec_real(10.0), decimals_)}
     ,scale_back_        {max_prec_real(1.0) / scale_fwd_}
-    ,scale_back_c_      {max_prec_real(1.0) / scale_fwd_c_}
+    ,decimals_cents_    {decimals - currency::cents_digits}
+    ,scale_fwd_cents_   {detail::perform_pow(max_prec_real(10.0), decimals_cents_)}
+    ,scale_back_cents_  {max_prec_real(1.0) / scale_fwd_cents_}
     ,rounding_function_ {select_rounding_function(a_style)}
 {
 /*
@@ -384,65 +380,21 @@ inline std::vector<RealType> round_to<RealType>::operator()(std::vector<RealType
 }
 
 template<typename RealType>
-inline currency round_to<RealType>::c(RealType r) const
+currency round_to<RealType>::c(RealType r) const
 {
-    // ROUNDING move this restriction to rounding_rules
-    // enabling it here imposes a three-percent overhead
-//  LMI_ASSERT(decimals() <= 2);
-#if defined CURRENCY_HAS_INTEGER_DATATYPE
-// This conditional didn't have zero overhead with 'double';
-// perhaps 'if constexpr' would have worked, but the preprocessor
-// certainly does:
-//  if(std::numeric_limits<currency::data_type>::is_integer)
-        {
-        // Precondition for casting to integer below:
-        LMI_ASSERT(decimals() <= currency::cents_digits);
-        }
-#endif // defined CURRENCY_HAS_INTEGER_DATATYPE
-    RealType z = static_cast<RealType>
-        (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_c_
+    RealType const z = static_cast<RealType>
+        (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_cents_
         );
-// Writing 'bourn_cast' here instead of 'static_cast' slows lmi's
-// CLI '--self_test' down by five percent.
-//  return currency(bourn_cast<currency::data_type>(z), raw_cents{});
-    return currency(static_cast<currency::data_type>(z), raw_cents{});
-#if 0
-    // don't do this in production:
-    if(z != std::trunc(z))
-        warning()
-            << z << " does not equal\n"
-            << trunc(z) << "\n"
-            << LMI_FLUSH
-            ;
-    currency k(bourn_cast<currency::data_type>(z), raw_cents);
-    if(k.m() != bourn_cast<currency::data_type>(std::trunc(k.m())))
-        warning()
-            << k.m() << " does not equal\n"
-            << trunc(bourn_cast<double>(k.m())) << "\n"
-            << LMI_FLUSH
-            ;
-    return k;
-#endif // 0
+    // !! static_cast: possible range error
+    return currency(static_cast<currency::data_type>(z), raw_cents {});
 }
 
 template<typename RealType>
-inline std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
+std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
 {
     std::vector<currency> z;
     z.reserve(r.size());
-    for(auto const& i : r) {z.push_back(c(i));}
-    return z;
-}
-
-template<typename RealType>
-inline currency round_to<RealType>::c(currency z) const
-{
-    LMI_ASSERT(decimals() <= 2); // ROUNDING similarly restrict rounding_rules
-    // instead, this ought to verify proper rounding
-    if(decimals() < 2)
-        {
-        z = c(z.d());
-        }
+    for(auto const& i : r) {z.push_back(c()(i));}
     return z;
 }
 

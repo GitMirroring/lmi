@@ -49,33 +49,54 @@ void currency_test::test()
 
 void currency_test::test_something()
 {
+    // default ctor
     currency const a0;
     std::cout << a0 << std::endl;
     BOOST_TEST(0.00 == a0.d());
     BOOST_TEST(   0 == a0.m_);
+    // operator==()
+    BOOST_TEST(  C0 == a0);
 
 // Figure out what to do about this:
 //  currency a1(3.14);
-
 // It seems best to provide no converting ctor:
 //  currency a1(3.25);
+
+    // explicit ctor
     currency a1(325, raw_cents{});
-    BOOST_TEST(3.25 == a1.d());
-    BOOST_TEST( 325 == a1.m_);
+    BOOST_TEST_EQUAL(3.25, a1.d());
+    BOOST_TEST_EQUAL( 325, a1.m_);
+
+    // operator+=()
     a1 += a1;
-    BOOST_TEST(6.50 == a1.d());
-    BOOST_TEST( 650 == a1.m_);
+    BOOST_TEST_EQUAL(6.50, a1.d());
+    BOOST_TEST_EQUAL( 650, a1.m_);
 
-    currency a2 = currency() - a1;
-    BOOST_TEST(-6.50 == a2.d());
-    BOOST_TEST( -650 == a2.m_);
+    // unary operator-()
+    -a1;
+    BOOST_TEST_EQUAL(6.50, a1.d());
+    BOOST_TEST_EQUAL( 650, a1.m_);
+    BOOST_TEST_EQUAL(-6.50, (-a1).d());
+    BOOST_TEST_EQUAL( -650, (-a1).m_);
+
+    // binary operator+()
+    currency a2 = currency() + a1 + a1;
+    BOOST_TEST_EQUAL(13.00, a2.d());
+    BOOST_TEST_EQUAL( 1300, a2.m_);
+
+    // binary operator-()
+    a2 = currency() - a1;
+    BOOST_TEST_EQUAL(-6.50, a2.d());
+    BOOST_TEST_EQUAL( -650, a2.m_);
     a2 = C0 - a1;
-    BOOST_TEST(-6.50 == a2.d());
-    BOOST_TEST( -650 == a2.m_);
+    BOOST_TEST_EQUAL(-6.50, a2.d());
+    BOOST_TEST_EQUAL( -650, a2.m_);
+    // unary operator-() [bis]
     a2 = -a1;
-    BOOST_TEST(-6.50 == a2.d());
-    BOOST_TEST( -650 == a2.m_);
+    BOOST_TEST_EQUAL(-6.50, a2.d());
+    BOOST_TEST_EQUAL( -650, a2.m_);
 
+    // round_to<>.c()
     double d0 = 123.99999999999;
     currency c0 = round_to_cents.c(d0);
 std::cout << c0 << " converted from 123.999..." << std::endl;
@@ -86,6 +107,7 @@ std::cout << c1 << " converted from 1.0 + epsilon..." << std::endl;
     currency c2 = round_to_cents.c(d2);
 std::cout << c2 << " converted from 1.0 - epsilon..." << std::endl;
 
+    // overflow?
     double big_num = 1.0e100;
 #pragma GCC diagnostic ignored "-Wfloat-conversion"
     currency::data_type big_int0 = big_num;
@@ -135,6 +157,7 @@ std::cout << "int4: " << big_int4 << std::endl;
         );
 #endif // !defined CURRENCY_HAS_INTEGER_DATATYPE
 
+    // quodlibet
     currency b0 = round_to_cents.c(464.180000000000006821);
     currency b1 = round_to_cents.c(263.01999999999998181);
     currency b2 = round_to_cents.c(0.0);
