@@ -46,9 +46,6 @@ class LMI_SO currency
     explicit currency(data_type z, raw_cents) :m_ {z} {}
 
     currency& operator+=(currency const& z) {m_ += z.m_; return *this;}
-// !! no--mutates (negates) *this
-//  currency const& operator-() {m_ = -m_; return *this;}
-    currency const operator-() const {return currency(-cents(), raw_cents {});}
 
     data_type cents() const {return m_;}
     // !! possible underflow?
@@ -58,24 +55,29 @@ class LMI_SO currency
     data_type m_;
 };
 
-bool operator==(currency const& lhs, currency const& rhs)
+inline currency operator-(currency const& z)
+{
+    return currency(-z.cents(), raw_cents {});
+}
+
+inline bool operator==(currency const& lhs, currency const& rhs)
 {
     return lhs.cents() == rhs.cents();
 }
 
-currency const operator+(currency const& lhs, currency const& rhs)
+inline currency operator+(currency const& lhs, currency const& rhs)
 {
     return currency {lhs} += rhs;
 }
 
-currency const operator-(currency const& lhs, currency const& rhs)
+inline currency operator-(currency const& lhs, currency const& rhs)
 {
     return currency {lhs} += -currency {rhs};
 }
 
 static inline currency const C0 {{}, raw_cents {}};
 
-std::ostream& operator<<(std::ostream& os, currency const& z)
+inline std::ostream& operator<<(std::ostream& os, currency const& z)
 {
     os << z.d(); return os;
 }
