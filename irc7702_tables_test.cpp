@@ -451,6 +451,65 @@ static double const ss_ol_7pp[100] =
 };
 
 /// Test CVAT corridor and seven-pay premium.
+#include <iomanip>                      // fixed, setprecision()
+
+void foo()
+{
+    constexpr int maturity_age = 95;
+    std::vector<double> const naar_discount
+        (maturity_age
+        ,i_upper_12_over_12_from_i<double>()(0.02)
+        );
+    irc7702_tables f
+        (mce_2017cso
+        ,oe_orthodox
+        ,oe_age_nearest_birthday_ties_older
+        ,mce_female
+        ,mce_unismoke
+        ,naar_discount
+        ,1.0 / 12.0
+        ,0
+        ,maturity_age
+        );
+    irc7702_tables m
+        (mce_2017cso
+        ,oe_orthodox
+        ,oe_age_nearest_birthday_ties_older
+        ,mce_male
+        ,mce_unismoke
+        ,naar_discount
+        ,1.0 / 12.0
+        ,0
+        ,maturity_age
+        );
+    irc7702_tables u
+        (mce_2017cso
+        ,oe_orthodox
+        ,oe_age_nearest_birthday_ties_older
+        ,mce_unisex
+        ,mce_unismoke
+        ,naar_discount
+        ,1.0 / 12.0
+        ,0
+        ,maturity_age
+        );
+
+    std::cout << "age, cvat corr [FMU], 7pp [FMU]\n";
+    for(int j = 0; j < lmi::ssize(ss_ul_corr); ++j)
+        {
+        std::cout
+            << j
+            << std::setprecision(7) << std::fixed
+            << '\t' << f.ul_corr()[j]
+            << '\t' << m.ul_corr()[j]
+            << '\t' << u.ul_corr()[j]
+            << '\t' << f.ul_7pp ()[j]
+            << '\t' << m.ul_7pp ()[j]
+            << '\t' << u.ul_7pp ()[j]
+            << '\n';
+        }
+    std::cout << std::endl;
+}
 
 void Test_Corridor_and_7PP()
 {
@@ -596,6 +655,7 @@ void Test_Corridor_and_7PP()
 int test_main(int, char*[])
 {
     Test_Corridor_and_7PP();
+    foo();
 
     return EXIT_SUCCESS;
 }

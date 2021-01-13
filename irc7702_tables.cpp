@@ -27,7 +27,8 @@
 #include "commutation_functions.hpp"
 #include "cso_table.hpp"
 #include "et_vector.hpp"
-#include "irc7702_interest.hpp"         // iglp()
+//#include "irc7702_interest.hpp"         // iglp()
+static double iglp() {return 0.02;}
 #include "math_functions.hpp"
 #include "ssize_lmi.hpp"
 
