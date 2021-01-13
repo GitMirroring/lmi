@@ -394,7 +394,7 @@ std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
 {
     std::vector<currency> z;
     z.reserve(r.size());
-    for(auto const& i : r) {z.push_back(c()(i));}
+    for(auto const& i : r) {z.push_back(c(i));}
     return z;
 }
 
