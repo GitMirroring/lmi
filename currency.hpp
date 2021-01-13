@@ -47,6 +47,8 @@ class LMI_SO currency
 
     currency& operator+=(currency const& z) {m_ += z.m_; return *this;}
 
+//  bool operator<(currency const& z) const {return m_ < z.m_;}
+
     data_type cents() const {return m_;}
     // !! possible underflow?
     double d() const {return m_ / cents_per_dollar;}
@@ -74,6 +76,8 @@ inline currency operator-(currency const& lhs, currency const& rhs)
 {
     return currency {lhs} += -currency {rhs};
 }
+
+//inline bool operator<(currency const& z) const {return m_ < z.m_;}
 
 static inline currency const C0 {{}, raw_cents {}};
 
