@@ -27,6 +27,7 @@
 #include "so_attributes.hpp"
 
 #include <ostream>
+#include <vector>
 
 class raw_cents {};
 
@@ -35,26 +36,33 @@ class LMI_SO currency
     friend class currency_test;
     friend class round_to_test;
     template<typename T> friend class round_to;
-    using data_type=double;
 #if 1
-    static constexpr int cents_digits     = 2;
-    static constexpr int cents_per_dollar = 100;
+    static constexpr int    cents_digits     = 2;
+    static constexpr double cents_per_dollar = 100.0;
 #endif // 1
 
   public:
-    currency() : m_ {0} {}
-    explicit currency(data_type z, raw_cents) :m_ {z} {}
+    using data_type = double;
+
+//  currency() : m_ {0} {} // prevents "constexpr currency zero {};"
+    currency() = default;
+//  currency(currency const&) = default;
+//  ~currency() = default;
+    explicit currency(data_type z, raw_cents) : m_ {z} {}
+
+//  currency& operator=(currency const&) = default;
 
     currency& operator+=(currency const& z) {m_ += z.m_; return *this;}
+    currency& operator-=(currency const& z) {m_ -= z.m_; return *this;}
 
-//  bool operator<(currency const& z) const {return m_ < z.m_;}
+    currency& operator*=(int z)             {m_ *= z; return *this;}
 
     data_type cents() const {return m_;}
     // !! possible underflow?
     double d() const {return m_ / cents_per_dollar;}
 
   private:
-    data_type m_;
+    data_type m_ = {0};
 };
 
 inline currency operator-(currency const& z)
@@ -63,9 +71,17 @@ inline currency operator-(currency const& z)
 }
 
 inline bool operator==(currency const& lhs, currency const& rhs)
-{
-    return lhs.cents() == rhs.cents();
-}
+    {return lhs.cents() == rhs.cents();}
+inline bool operator< (currency const& lhs, currency const& rhs)
+    {return lhs.cents() <  rhs.cents();}
+inline bool operator!=(currency const& lhs, currency const& rhs)
+    {return !operator==(lhs, rhs);}
+inline bool operator> (currency const& lhs, currency const& rhs)
+    {return  operator< (rhs, lhs);}
+inline bool operator<=(currency const& lhs, currency const& rhs)
+    {return !operator> (lhs, rhs);}
+inline bool operator>=(currency const& lhs, currency const& rhs)
+    {return !operator< (lhs, rhs);}
 
 inline currency operator+(currency const& lhs, currency const& rhs)
 {
@@ -77,12 +93,53 @@ inline currency operator-(currency const& lhs, currency const& rhs)
     return currency {lhs} += -currency {rhs};
 }
 
-//inline bool operator<(currency const& z) const {return m_ < z.m_;}
+inline currency operator*(currency const& lhs, int rhs)
+{
+    return currency {lhs} *= rhs;
+}
+
+inline currency operator*(int lhs, currency const& rhs)
+{
+    return currency {rhs} *= lhs;
+}
+
+inline double operator*(currency const& lhs, double rhs)
+{
+    return lhs.d() * rhs;
+}
+
+inline double operator*(double lhs, currency const& rhs)
+{
+    return lhs * rhs.d();
+}
+
+inline double operator/(currency const& lhs, double rhs)
+{
+    return lhs.d() / rhs;
+}
+
+#if 0 // really?
+inline double operator/(double lhs, currency const& rhs)
+{
+    return lhs / rhs.d();
+}
+#endif // 0
 
 static inline currency const C0 {{}, raw_cents {}};
 
 inline std::ostream& operator<<(std::ostream& os, currency const& z)
 {
     os << z.d(); return os;
+}
+
+inline std::vector<double> doubleize(std::vector<currency> const& z)
+{
+    std::vector<double> r;
+    r.reserve(z.size());
+    for(auto const& i : z)
+        {
+        r.push_back(i.d());
+        }
+    return r;
 }
 #endif // currency_hpp

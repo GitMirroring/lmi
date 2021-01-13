@@ -270,6 +270,8 @@ class round_to
     currency c(RealType r) const;
     std::vector<currency> c(std::vector<RealType> r) const;
 
+    currency c(currency z) const;
+
     int decimals() const;
     rounding_style style() const;
 
@@ -396,6 +398,17 @@ std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
     z.reserve(r.size());
     for(auto const& i : r) {z.push_back(c(i));}
     return z;
+}
+
+// !! need unit tests
+template<typename RealType>
+currency round_to<RealType>::c(currency z) const
+{
+    return
+        (decimals() < currency::cents_digits)
+        ? c(z.d())
+        : z
+        ;
 }
 
 template<typename RealType>

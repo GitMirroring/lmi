@@ -56,6 +56,8 @@ void currency_test::test_something()
     BOOST_TEST(   0 == a0.m_);
     // operator==()
     BOOST_TEST(  C0 == a0);
+    //
+    constexpr currency zero {};
 
 // Figure out what to do about this:
 //  currency a1(3.14);
@@ -81,6 +83,11 @@ void currency_test::test_something()
     a1 += a1;
     BOOST_TEST_EQUAL(6.50, a1.d());
     BOOST_TEST_EQUAL( 650, a1.m_);
+    // operator-=()
+    a1 -= currency {12.5, raw_cents {}};
+    BOOST_TEST_EQUAL(6.375, a1.d());
+    BOOST_TEST_EQUAL(637.5, a1.m_);
+    a1 += currency {12.5, raw_cents {}}; // [having to reset this here is regrettable]
 
     // unary operator-()
     -a1;
@@ -108,13 +115,36 @@ void currency_test::test_something()
     BOOST_TEST_EQUAL(-6.50, a2.d());
     BOOST_TEST_EQUAL( -650, a2.m_);
 
+    // int * currency returns currency
+    currency const mult2 {3125, raw_cents {}};
+    BOOST_TEST_EQUAL(1000.0, (32 * mult2).d());
+    BOOST_TEST_EQUAL(100000, (mult2 * 32).m_);
+
+    // double * currency returns double
+    BOOST_TEST_EQUAL(1000.0, 32.0 * mult2);
+    BOOST_TEST_EQUAL(1000.0, mult2 * 32.0);
+
+    // currency / double returns double
+    currency const div2 {3300, raw_cents {}};
+    BOOST_TEST_EQUAL(1.0, div2 / 33);
+
     // operator<<()
     // 1/64 is an exact binary constant, with so few digits that it
     // must print with full precision by default
-    currency a3 {0.015625, raw_cents {}};
+    currency const a3 {0.015625, raw_cents {}};
     std::ostringstream oss;
     oss << a3;
     BOOST_TEST_EQUAL("0.00015625", oss.str());
+
+    // relops
+    BOOST_TEST(  C0 == a0);
+    BOOST_TEST(  a3 == a3);
+    BOOST_TEST(  a0 <  a3);
+    BOOST_TEST(  a0 <= a3);
+    BOOST_TEST(  a3 <= a3);
+    BOOST_TEST(  a3 >  a0);
+    BOOST_TEST(  a3 >= a0);
+    BOOST_TEST(  a3 >= a3);
 
     // round_to<>.c()
     double d0 = 123.99999999999;
