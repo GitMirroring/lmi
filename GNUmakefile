@@ -142,7 +142,7 @@ localbindir     := $(prefix)/local/$(LMI_COMPILER)_$(LMI_TRIPLET)/bin
 locallibdir     := $(prefix)/local/$(LMI_COMPILER)_$(LMI_TRIPLET)/lib
 localincludedir := $(prefix)/local/include
 test_dir        := $(prefix)/test
-touchstone_dir  := $(prefix)/test_valyuta
+touchstone_dir  := $(prefix)/test_valyuta_v5
 
 ################################################################################
 
