@@ -125,8 +125,6 @@ inline double operator/(double lhs, currency const& rhs)
 }
 #endif // 0
 
-static inline currency const C0 {{}, raw_cents {}};
-
 inline std::ostream& operator<<(std::ostream& os, currency const& z)
 {
     os << z.d(); return os;
@@ -142,4 +140,6 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
         }
     return r;
 }
+
+inline constexpr currency C0 = {};
 #endif // currency_hpp
