@@ -29,16 +29,22 @@
 #include <ostream>
 #include <vector>
 
-class raw_cents {};
+// Retain this--it's used elsewhere.
+#define CURRENCY_UNIT_IS_CENTS
+
+class raw_cents {}; // Tag class.
 
 class LMI_SO currency
 {
     friend class currency_test;
-    friend class round_to_test;
     template<typename T> friend class round_to;
+    friend class round_to_test;
 #if 1
     static constexpr int    cents_digits     = 2;
     static constexpr double cents_per_dollar = 100.0;
+#else
+    static constexpr int    cents_digits     = 0;
+    static constexpr double cents_per_dollar = 1.0;
 #endif // 1
 
   public:
@@ -46,16 +52,12 @@ class LMI_SO currency
 
 //  currency() : m_ {0} {} // prevents "constexpr currency zero {};"
     currency() = default;
-//  currency(currency const&) = default;
-//  ~currency() = default;
     explicit currency(data_type z, raw_cents) : m_ {z} {}
-
-//  currency& operator=(currency const&) = default;
 
     currency& operator+=(currency const& z) {m_ += z.m_; return *this;}
     currency& operator-=(currency const& z) {m_ -= z.m_; return *this;}
 
-    currency& operator*=(int z)             {m_ *= z; return *this;}
+    currency& operator*=(int z)             {m_ *= z   ; return *this;}
 
     data_type cents() const {return m_;}
     // !! possible underflow?
@@ -66,9 +68,7 @@ class LMI_SO currency
 };
 
 inline currency operator-(currency const& z)
-{
-    return currency(-z.cents(), raw_cents {});
-}
+    {return currency(-z.cents(), raw_cents {});}
 
 inline bool operator==(currency const& lhs, currency const& rhs)
     {return lhs.cents() == rhs.cents();}
@@ -84,50 +84,25 @@ inline bool operator>=(currency const& lhs, currency const& rhs)
     {return !operator< (lhs, rhs);}
 
 inline currency operator+(currency const& lhs, currency const& rhs)
-{
-    return currency {lhs} += rhs;
-}
-
+    {return currency {lhs} += rhs;}
 inline currency operator-(currency const& lhs, currency const& rhs)
-{
-    return currency {lhs} += -currency {rhs};
-}
+    {return currency {lhs} -= rhs;}
 
 inline currency operator*(currency const& lhs, int rhs)
-{
-    return currency {lhs} *= rhs;
-}
-
+    {return currency {lhs} *= rhs;}
 inline currency operator*(int lhs, currency const& rhs)
-{
-    return currency {rhs} *= lhs;
-}
+    {return currency {rhs} *= lhs;}
 
 inline double operator*(currency const& lhs, double rhs)
-{
-    return lhs.d() * rhs;
-}
-
+    {return lhs.d() * rhs;}
 inline double operator*(double lhs, currency const& rhs)
-{
-    return lhs * rhs.d();
-}
-
+    {return lhs * rhs.d();}
 inline double operator/(currency const& lhs, double rhs)
-{
-    return lhs.d() / rhs;
-}
-
-#if 0 // really?
-inline double operator/(double lhs, currency const& rhs)
-{
-    return lhs / rhs.d();
-}
-#endif // 0
+    {return lhs.d() / rhs;}
 
 inline std::ostream& operator<<(std::ostream& os, currency const& z)
 {
-    os << z.d(); return os;
+    return os << z.d();
 }
 
 inline std::vector<double> doubleize(std::vector<currency> const& z)
@@ -140,6 +115,14 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
         }
     return r;
 }
+
+/// Zero cents--akin to a user-defined literal.
+///
+/// UDLs seem less convenient because the obvious "0_c" is likely to
+/// collide with some other UDL, and "currency::0_c" is too verbose.
+/// "0_cents" may avoid both those problems, but "C0" is terser.
+/// "C0" is chosen instead of "c0" only for the pixilated reason that
+/// the capital letter looks kind of like a "0".
 
 inline constexpr currency C0 = {};
 #endif // currency_hpp
