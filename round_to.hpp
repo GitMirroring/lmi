@@ -382,7 +382,7 @@ inline std::vector<RealType> round_to<RealType>::operator()(std::vector<RealType
 }
 
 template<typename RealType>
-currency round_to<RealType>::c(RealType r) const
+inline currency round_to<RealType>::c(RealType r) const
 {
     RealType const z = static_cast<RealType>
         (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_cents_
@@ -392,7 +392,7 @@ currency round_to<RealType>::c(RealType r) const
 }
 
 template<typename RealType>
-std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
+inline std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
 {
     std::vector<currency> z;
     z.reserve(r.size());
@@ -402,10 +402,10 @@ std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) const
 
 // !! need unit tests
 template<typename RealType>
-currency round_to<RealType>::c(currency z) const
+inline currency round_to<RealType>::c(currency z) const
 {
     return
-        (decimals() < currency::cents_digits)
+        (decimals_ < currency::cents_digits)
         ? c(z.d())
         : z
         ;
