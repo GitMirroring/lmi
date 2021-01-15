@@ -39,13 +39,13 @@ class LMI_SO currency
     friend class currency_test;
     template<typename T> friend class round_to;
     friend class round_to_test;
-#if 1
+#if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 2;
     static constexpr double cents_per_dollar = 100.0;
-#else
+#else  // !defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 0;
     static constexpr double cents_per_dollar = 1.0;
-#endif // 1
+#endif // !defined CURRENCY_UNIT_IS_CENTS
 
   public:
     using data_type = double;

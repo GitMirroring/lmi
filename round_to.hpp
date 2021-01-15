@@ -404,11 +404,11 @@ inline std::vector<currency> round_to<RealType>::c(std::vector<RealType> r) cons
 template<typename RealType>
 inline currency round_to<RealType>::c(currency z) const
 {
-    return
-        (decimals_ < currency::cents_digits)
-        ? c(z.d())
-        : z
-        ;
+#if defined CURRENCY_UNIT_IS_CENTS
+    return (decimals_ < currency::cents_digits) ? c(z.d()) : z;
+#else  // !defined CURRENCY_UNIT_IS_CENTS
+    return c(z.d());
+#endif // !defined CURRENCY_UNIT_IS_CENTS
 }
 
 template<typename RealType>
