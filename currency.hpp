@@ -37,7 +37,7 @@ class raw_cents {}; // Tag class.
 class LMI_SO currency
 {
     friend class currency_test;
-    template<typename T> friend class round_to;
+    template<typename> friend class round_to;
     friend class round_to_test;
 #if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 2;
@@ -57,18 +57,15 @@ class LMI_SO currency
     currency& operator+=(currency const& z) {m_ += z.m_; return *this;}
     currency& operator-=(currency const& z) {m_ -= z.m_; return *this;}
 
-    currency& operator*=(int z)             {m_ *= z   ; return *this;}
+    currency& operator*=(int             z) {m_ *= z   ; return *this;}
 
     data_type cents() const {return m_;}
     // !! possible underflow?
     double d() const {return m_ / cents_per_dollar;}
 
   private:
-    data_type m_ = {0};
+    data_type m_ = {};
 };
-
-inline currency operator-(currency const& z)
-    {return currency(-z.cents(), raw_cents {});}
 
 inline bool operator==(currency const& lhs, currency const& rhs)
     {return lhs.cents() == rhs.cents();}
@@ -82,6 +79,9 @@ inline bool operator<=(currency const& lhs, currency const& rhs)
     {return !operator> (lhs, rhs);}
 inline bool operator>=(currency const& lhs, currency const& rhs)
     {return !operator< (lhs, rhs);}
+
+inline currency operator-(currency const& z)
+    {return currency(-z.cents(), raw_cents {});}
 
 inline currency operator+(currency const& lhs, currency const& rhs)
     {return currency {lhs} += rhs;}
@@ -101,9 +101,7 @@ inline double operator/(currency const& lhs, double rhs)
     {return lhs.d() / rhs;}
 
 inline std::ostream& operator<<(std::ostream& os, currency const& z)
-{
-    return os << z.d();
-}
+    {return os << z.d();}
 
 inline std::vector<double> doubleize(std::vector<currency> const& z)
 {
@@ -111,7 +109,7 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
     r.reserve(z.size());
     for(auto const& i : z)
         {
-        r.push_back(i.d());
+        r.emplace_back(i.d());
         }
     return r;
 }
@@ -125,4 +123,5 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
 /// the capital letter looks kind of like a "0".
 
 inline constexpr currency C0 = {};
+
 #endif // currency_hpp
