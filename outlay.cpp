@@ -74,11 +74,7 @@ void modal_outlay::set_er_modal_premiums(currency z, int from_year, int to_year)
 void modal_outlay::set_er_modal_premiums(std::vector<currency> const& z)
 {
     LMI_ASSERT(z.size() == er_modal_premiums_.size());
-//  er_modal_premiums_ = round_gross_premium_.c(z);
-    // Temporarily disregard rounding, which remains necessary: the
-    // new value is currency, so it's rounded to cents somehow, but
-    // premiums could be rounded differently--say, up to dollars.
-    er_modal_premiums_ = z; // CURRENCY
+    er_modal_premiums_ = round_gross_premium_.c(z); // already rounded?
 }
 
 void modal_outlay::set_withdrawals(currency z, int from_year, int to_year)
