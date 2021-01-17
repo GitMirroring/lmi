@@ -332,13 +332,13 @@ class LMI_SO BasicValues
     int                          TermForcedConvDur;
     bool                         TermIsDbFor7702;
     bool                         TermIsDbFor7702A;
-    double                       ExpPerKLimit;
+    double                       ExpPerKLimit; // CURRENCY !! may be infinity
     oenum_modal_prem_type        MinPremType;
     oenum_modal_prem_type        TgtPremType;
     bool                         TgtPremFixedAtIssue;
     currency                     TgtPremMonthlyPolFee;
-    double                       CurrCoiTable0Limit;
-    double                       CurrCoiTable1Limit;
+    double                       CurrCoiTable0Limit; // CURRENCY !! may be infinity
+    double                       CurrCoiTable1Limit; // CURRENCY !! may be infinity
     e_actuarial_table_method     CoiInforceReentry;
     mcenum_anticipated_deduction MaxWDDed_;
     double                       MaxWdGenAcctValMult;
@@ -356,9 +356,9 @@ class LMI_SO BasicValues
     bool                         SurrChgOnDecr;
     std::vector<double>          FreeWDProportion;
 
-    double                  AdbLimit;
-    double                  WpLimit;
-    double                  SpecAmtLoadLimit;
+    double                  AdbLimit; // CURRENCY !! may be infinity
+    double                  WpLimit; // CURRENCY !! may be infinity
+    double                  SpecAmtLoadLimit; // CURRENCY !! may be infinity
     currency                MinWD;
     currency                WDFee;
     double                  WDFeeRate;
@@ -439,6 +439,9 @@ class LMI_SO BasicValues
     std::vector<double> partial_mortality_tpx_;
     std::vector<double> partial_mortality_lx_;
 
+    // This data member is not of type 'currency' because it merely
+    // stores an input parameter for the GPT server, and is used for
+    // no other purpose.
     double              InitialTargetPremium;
 
     void                Init7702();

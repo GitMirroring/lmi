@@ -101,9 +101,9 @@ class LMI_SO AccountValue final
 
     int                    GetLength     () const;
 
-    double InforceLivesBoy         () const;
-    double InforceLivesEoy         () const;
-    currency GetSepAcctAssetsInforce () const;
+    double   InforceLivesBoy        () const;
+    double   InforceLivesEoy        () const;
+    currency GetSepAcctAssetsInforce() const;
 
     void process_payment          (currency);
     void IncrementAVProportionally(currency);
@@ -181,8 +181,8 @@ class LMI_SO AccountValue final
 
     // Process monthly transactions up to but excluding interest credit
     currency IncrementBOM
-        (int year
-        ,int month
+        (int    year
+        ,int    month
         ,double a_case_k_factor
         );
     // Credit interest and process all subsequent monthly transactions
@@ -209,9 +209,9 @@ class LMI_SO AccountValue final
         ,mcenum_sep_basis    a_SolveSepBasis
         );
 
-    currency SolveTest             (currency a_CandidateValue);
+    currency SolveTest               (currency a_CandidateValue);
 
-    currency SolveGuarPremium      ();
+    currency SolveGuarPremium        ();
 
     void PerformSpecAmtStrategy();
     void PerformSupplAmtStrategy();
@@ -223,8 +223,8 @@ class LMI_SO AccountValue final
         ) const;
 
     void PerformPmtStrategy(currency* a_Pmt); // Antediluvian.
-    currency PerformEePmtStrategy     () const;
-    currency PerformErPmtStrategy     () const;
+    currency PerformEePmtStrategy       () const;
+    currency PerformErPmtStrategy       () const;
     currency DoPerformPmtStrategy
         (mcenum_solve_type                       a_SolveForWhichPrem
         ,mcenum_mode                             a_CurrentMode
@@ -241,7 +241,7 @@ class LMI_SO AccountValue final
     void TxTestGPT                  ();
     void TxPmt(); // Antediluvian.
     void TxAscertainDesiredPayment  ();
-    void TxLimitPayment             (double a_maxpmt);
+    void TxLimitPayment             (double a_maxpmt); // CURRENCY !! not currency?
     void TxRecognizePaymentFor7702A
         (currency a_pmt
         ,bool     a_this_payment_is_unnecessary
@@ -280,17 +280,17 @@ class LMI_SO AccountValue final
         ,double   monthly_rate
         ) const;
 
-    bool   IsModalPmtDate          (mcenum_mode) const;
-    bool   IsModalPmtDate          (); // Antediluvian.
-    int    MonthsToNextModalPmtDate() const;
-    currency anticipated_deduction (mcenum_anticipated_deduction);
+    bool     IsModalPmtDate          (mcenum_mode) const;
+    bool     IsModalPmtDate          (); // Antediluvian.
+    int      MonthsToNextModalPmtDate() const;
+    currency anticipated_deduction   (mcenum_anticipated_deduction);
 
     currency minimum_specified_amount(bool issuing_now, bool term_rider) const;
-    void   ChangeSpecAmtBy         (currency delta);
-    void   ChangeSupplAmtBy        (currency delta);
+    void     ChangeSpecAmtBy         (currency delta);
+    void     ChangeSupplAmtBy        (currency delta);
 
-    currency SurrChg               () const;
-    currency CSVBoost              () const;
+    currency SurrChg                 () const;
+    currency CSVBoost                () const;
 
     void     set_list_bill_year_and_month();
     void     set_list_bill_premium();
@@ -302,9 +302,9 @@ class LMI_SO AccountValue final
 
     void   ApplyDynamicMandE       (currency assets);
 
-    void   SetMonthlyDetail(int enumerator, std::string const& s);
-    void   SetMonthlyDetail(int enumerator, double d);
-    void   SetMonthlyDetail(int enumerator, currency c);
+    void   SetMonthlyDetail(int enumerator, std::string const&);
+    void   SetMonthlyDetail(int enumerator, double);
+    void   SetMonthlyDetail(int enumerator, currency);
     void   DebugPrintInit();
     void   DebugEndBasis();
 
@@ -358,8 +358,8 @@ class LMI_SO AccountValue final
     mcenum_gen_basis GenBasis_;
     mcenum_sep_basis SepBasis_;
 
-    int         LapseMonth; // Antediluvian.
-    int         LapseYear;  // Antediluvian.
+    int      LapseMonth; // Antediluvian.
+    int      LapseYear;  // Antediluvian.
 
     currency External1035Amount;
     currency Internal1035Amount;
@@ -392,86 +392,86 @@ class LMI_SO AccountValue final
     std::vector<currency> NetPmts;
 
     // Reproposal input.
-    int       InforceYear;
-    int       InforceMonth;
-    currency  InforceAVGenAcct;
-    currency  InforceAVSepAcct;
-    currency  InforceAVRegLn;
-    currency  InforceAVPrfLn;
-    currency  InforceRegLnBal;
-    currency  InforcePrfLnBal;
-    currency  InforceCumNoLapsePrem;
-    currency  InforceBasis;
-    currency  InforceCumPmts;
-    currency  InforceTaxBasis;
-    currency  InforceLoanBalance;
+    int      InforceYear;
+    int      InforceMonth;
+    currency InforceAVGenAcct;
+    currency InforceAVSepAcct;
+    currency InforceAVRegLn;
+    currency InforceAVPrfLn;
+    currency InforceRegLnBal;
+    currency InforcePrfLnBal;
+    currency InforceCumNoLapsePrem;
+    currency InforceBasis;
+    currency InforceCumPmts;
+    currency InforceTaxBasis;
+    currency InforceLoanBalance;
 
     // Intermediate values.
-    int       Year;
-    int       Month;
-    int       MonthsSinceIssue;
-    bool      daily_interest_accounting;
-    int       days_in_policy_month;
-    int       days_in_policy_year;
-    currency  AVGenAcct;
-    currency  AVSepAcct;
-    currency  SepAcctValueAfterDeduction;
-    double    GenAcctPaymentAllocation;
-    double    SepAcctPaymentAllocation;
-    double    NAAR;
-    currency  CoiCharge;
-    currency  RiderCharges;
-    currency  NetCoiCharge;
-    currency  SpecAmtLoadBase;
-    double    DacTaxRsv;
+    int      Year;
+    int      Month;
+    int      MonthsSinceIssue;
+    bool     daily_interest_accounting;
+    int      days_in_policy_month;
+    int      days_in_policy_year;
+    currency AVGenAcct;
+    currency AVSepAcct;
+    currency SepAcctValueAfterDeduction;
+    double   GenAcctPaymentAllocation;
+    double   SepAcctPaymentAllocation;
+    double   NAAR; // CURRENCY !! not currency?
+    currency CoiCharge;
+    currency RiderCharges;
+    currency NetCoiCharge;
+    currency SpecAmtLoadBase;
+    double   DacTaxRsv; // CURRENCY !! obsolete--always zero
 
-    currency  AVUnloaned; // Antediluvian.
+    currency AVUnloaned; // Antediluvian.
 
-    currency  NetMaxNecessaryPremium;
-    currency  GrossMaxNecessaryPremium;
-    currency  NecessaryPremium;
-    currency  UnnecessaryPremium;
+    currency NetMaxNecessaryPremium;
+    currency GrossMaxNecessaryPremium;
+    currency NecessaryPremium;
+    currency UnnecessaryPremium;
 
-    // 7702A CVAT deemed cash value.
-    double  Dcv;
-    double  DcvDeathBft;
-    double  DcvNaar;
-    double  DcvCoiCharge;
-    double  DcvTermCharge;
-    double  DcvWpCharge;
+    // 7702A CVAT deemed cash value. CURRENCY !! not currency?
+    double   Dcv;
+    double   DcvDeathBft;
+    double   DcvNaar;
+    double   DcvCoiCharge;
+    double   DcvTermCharge;
+    double   DcvWpCharge;
     // For other riders like AD&D, charge for DCV = charge otherwise.
 
     // Honeymoon provision.
-    bool      HoneymoonActive;
-    currency  HoneymoonValue;
+    bool     HoneymoonActive;
+    currency HoneymoonValue;
 
     // 7702 GPT
-    currency  GptForceout;
-    currency  YearsTotalGptForceout;
+    currency GptForceout;
+    currency YearsTotalGptForceout;
 
     // Intermediate values within annual or monthly loop only.
     currency    pmt;       // Antediluvian.
     mcenum_mode pmt_mode;  // Antediluvian.
     int         ModeIndex; // Antediluvian.
 
-    currency  GenAcctIntCred;
-    currency  SepAcctIntCred;
-    currency  RegLnIntCred;
-    currency  PrfLnIntCred;
-    currency  AVRegLn;
-    currency  AVPrfLn;
-    currency  RegLnBal;
-    currency  PrfLnBal;
-    currency  MaxLoan;
-    currency  UnusedTargetPrem;
-    currency  AnnualTargetPrem;
-    currency  MaxWD;
-    currency  GrossWD;
-    currency  NetWD;
-    currency  CumWD;
+    currency GenAcctIntCred;
+    currency SepAcctIntCred;
+    currency RegLnIntCred;
+    currency PrfLnIntCred;
+    currency AVRegLn;
+    currency AVPrfLn;
+    currency RegLnBal;
+    currency PrfLnBal;
+    currency MaxLoan;
+    currency UnusedTargetPrem;
+    currency AnnualTargetPrem;
+    currency MaxWD;
+    currency GrossWD;
+    currency NetWD;
+    currency CumWD;
 
-    currency     wd;           // Antediluvian.
-    double       mlyguarv;     // Antediluvian.
+    currency wd;           // Antediluvian.
+    double   mlyguarv;     // Antediluvian.
 
     // For GPT: SA, DB, and DBOpt before the day's transactions are applied.
     currency     OldSA;
@@ -520,80 +520,81 @@ class LMI_SO AccountValue final
     double       YearsSalesLoadRefundRate;
     double       YearsDacTaxLoadRate;
 
-    currency  MonthsPolicyFees;
-    currency  SpecAmtLoad;
-    double    premium_load_;
-    double    sales_load_;
-    double    premium_tax_load_;
-    double    dac_tax_load_;
+    currency MonthsPolicyFees;
+    currency SpecAmtLoad;
+    // Premium load is (rounded) currency; its components are not.
+    double   premium_load_;
+    double   sales_load_;
+    double   premium_tax_load_;
+    double   dac_tax_load_;
 
     // Stratified loads are determined by assets and cumulative
     // payments immediately after the monthly deduction. Both are
     // stored at the proper moment, where they're constrained to be
     // nonnegative. Stratified loads happen to be used only for the
     // separate account.
-    currency  AssetsPostBom;
-    currency  CumPmtsPostBom;
-    currency  SepAcctLoad;
+    currency AssetsPostBom;
+    currency CumPmtsPostBom;
+    currency SepAcctLoad;
 
-    double    case_k_factor;
-    double    ActualCoiRate;
+    double   case_k_factor;
+    double   ActualCoiRate;
 
-    bool      SplitMinPrem;
-    bool      UnsplitSplitMinPrem;
+    bool     SplitMinPrem;
+    bool     UnsplitSplitMinPrem;
 
-    int       list_bill_year_  {methuselah};
-    int       list_bill_month_ {13};
+    int      list_bill_year_  {methuselah};
+    int      list_bill_month_ {13};
 
-    bool      TermCanLapse;
-    bool      TermRiderActive;
-    currency  ActualSpecAmt;
-    currency  TermSpecAmt;
-    currency  TermDB;
-    currency  DB7702A;
-    currency  DBIgnoringCorr;
-    currency  DBReflectingCorr;
+    bool     TermCanLapse;
+    bool     TermRiderActive;
+    currency ActualSpecAmt;
+    currency TermSpecAmt;
+    currency TermDB;
+    currency DB7702A;
+    currency DBIgnoringCorr;
+    currency DBReflectingCorr;
 
-    currency  deathbft; // Antediluvian.
-    bool      haswp;    // Antediluvian.
-    bool      hasadb;   // Antediluvian.
+    currency deathbft; // Antediluvian.
+    bool     haswp;    // Antediluvian.
+    bool     hasadb;   // Antediluvian.
 
-    currency  ActualLoan;
-    currency  RequestedLoan;
-    currency  RequestedWD;
+    currency ActualLoan;
+    currency RequestedLoan;
+    currency RequestedWD;
 
-    currency  AdbCharge;
-    currency  SpouseRiderCharge;
-    currency  ChildRiderCharge;
-    currency  WpCharge;
-    currency  TermCharge;
+    currency AdbCharge;
+    currency SpouseRiderCharge;
+    currency ChildRiderCharge;
+    currency WpCharge;
+    currency TermCharge;
 
-    currency  MlyDed;
-    currency  mlydedtonextmodalpmtdate; // Antediluvian.
+    currency MlyDed;
+    currency mlydedtonextmodalpmtdate; // Antediluvian.
 
-    currency  YearsTotalCoiCharge;
-    currency  YearsTotalRiderCharges;
-    double    YearsAVRelOnDeath;
-    double    YearsLoanRepaidOnDeath;
-    double    YearsGrossClaims;
-    double    YearsDeathProceeds;
-    double    YearsNetClaims;
-    currency  YearsTotalNetIntCredited;
-    currency  YearsTotalGrossIntCredited;
-    currency  YearsTotalLoanIntAccrued;
-    currency  YearsTotalPolicyFee;
-    double    YearsTotalDacTaxLoad;
-    currency  YearsTotalSpecAmtLoad;
-    currency  YearsTotalSepAcctLoad;
+    currency YearsTotalCoiCharge;
+    currency YearsTotalRiderCharges;
+    double   YearsAVRelOnDeath;
+    double   YearsLoanRepaidOnDeath;
+    double   YearsGrossClaims;
+    double   YearsDeathProceeds;
+    double   YearsNetClaims;
+    currency YearsTotalNetIntCredited;
+    currency YearsTotalGrossIntCredited;
+    currency YearsTotalLoanIntAccrued;
+    currency YearsTotalPolicyFee;
+    double   YearsTotalDacTaxLoad; // cumulative (unrounded) 'dac_tax_load_'
+    currency YearsTotalSpecAmtLoad;
+    currency YearsTotalSepAcctLoad;
 
     // For experience rating.
-    double  CoiRetentionRate;
-    double  ExperienceRatingAmortizationYears;
-    double  IbnrAsMonthsOfMortalityCharges;
-    double  NextYearsProjectedCoiCharge;
-    double  YearsTotalNetCoiCharge;
+    double   CoiRetentionRate;
+    double   ExperienceRatingAmortizationYears;
+    double   IbnrAsMonthsOfMortalityCharges;
+    double   NextYearsProjectedCoiCharge;
+    double   YearsTotalNetCoiCharge;
 
-    currency  CumulativeSalesLoad;
+    currency CumulativeSalesLoad;
 
     // Illustrated outlay must be the same for current, guaranteed,
     // and all other bases. Outlay components are set on whichever

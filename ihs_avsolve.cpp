@@ -60,11 +60,13 @@ class SolveHelper
         :av {a_av}
         {
         }
-
-    // decimal_root() calls this thus:
-    //   static_cast<double>(f(double));
-    // so double f(double) is most natural here:
-//  double operator()(currency a_CandidateValue)
+    // CURRENCY !! decimal_root() invokes this thus:
+    //   static_cast<double>(function(double));
+    // so
+    //   double function(double)
+    // is the appropriate signature here. Someday it might make sense
+    // to modify decimal_root to work with currency types directly,
+    // or at least to make this function take a 'currency' argument.
     double operator()(double a_CandidateValue)
         {
 // CURRENCY !! Consider using zero<currency> instead of double.

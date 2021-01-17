@@ -70,7 +70,7 @@ class FindSpecAmt
     Irc7702     const& Irc7702_;
     EIOBasis    const  EIOBasis_;
     int         const  Duration;
-    double      const  Premium;
+    double      const  Premium; // CURRENCY !! not currency?
     double      const  NetPmtFactorTgt;
     double      const  NetPmtFactorExc;
     currency           SpecAmt;
@@ -81,7 +81,7 @@ class FindSpecAmt
         ,Irc7702 const&     a_IRC7702
         ,EIOBasis           a_EIOBasis
         ,int                a_Duration
-        ,double             a_Premium
+        ,double             a_Premium // CURRENCY !! not currency?
         ,double             a_NetPmtFactorTgt
         ,double             a_NetPmtFactorExc
         )
@@ -95,6 +95,7 @@ class FindSpecAmt
         ,SpecAmt         {C0}
         {
         }
+    // CURRENCY !! decimal_root() expects this; but see 'ihs_avsolve.cpp'.
     double operator()(double a_Trial)
         {
         SpecAmt = Values_.round_min_specamt().c(a_Trial);

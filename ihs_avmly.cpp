@@ -369,7 +369,7 @@ void AccountValue::IncrementAVProportionally(currency increment)
 //============================================================================
 // Apply increments to account value to the preferred account.
 void AccountValue::IncrementAVPreferentially
-    (currency                             increment
+    (currency                           increment
     ,oenum_increment_account_preference preferred_account
     )
 {
@@ -507,7 +507,7 @@ void AccountValue::DecrementAVProportionally(currency decrement)
 /// value due to catastrophic cancellation, improperly causing lapse.
 
 void AccountValue::DecrementAVProgressively
-    (currency                             decrement
+    (currency                           decrement
     ,oenum_increment_account_preference preferred_account
     )
 {
@@ -685,7 +685,7 @@ double AccountValue::ActualMonthlyRate(double monthly_rate) const
 // Rounded interest increment.
 currency AccountValue::InterestCredited
     (currency principal
-    ,double monthly_rate
+    ,double   monthly_rate
     ) const
 {
     return round_interest_credit().c(principal * ActualMonthlyRate(monthly_rate));
@@ -1298,7 +1298,7 @@ void AccountValue::TxAscertainDesiredPayment()
 /// Limit payment (e.g., to the non-MEC maximum).
 ///
 /// The limit argument is of type double because the taxation code may
-/// return DBL_MAX.
+/// return DBL_MAX. CURRENCY !! Can currency work with such values?
 ///
 /// TAXATION !! Should this be called for gpt? or, if it's called,
 /// should it assert that it has no effect?
@@ -1356,7 +1356,7 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
 //============================================================================
 void AccountValue::TxRecognizePaymentFor7702A
     (currency a_pmt
-    ,bool   a_this_payment_is_unnecessary
+    ,bool     a_this_payment_is_unnecessary
     )
 {
     if(C0 == a_pmt)

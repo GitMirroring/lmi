@@ -1220,6 +1220,8 @@ std::pair<double,double> BasicValues::approx_mly_ded
 /// (e.g., a fee to offset underwriting costs for private placements)
 /// are extraordinary, and occur only on products for which a split
 /// between ee and er would not be wanted.
+///
+/// Returns a pair of deliberately unrounded doubles.
 
 std::pair<double,double> BasicValues::approx_mly_ded_ex
     (int      year
