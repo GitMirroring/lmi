@@ -264,13 +264,13 @@ class round_to
     round_to& operator=(round_to const&) = default;
 
     bool operator==(round_to const&) const;
-    RealType operator()(RealType r) const;
-    std::vector<RealType> operator()(std::vector<RealType> const& r) const;
+    RealType operator()(RealType) const;
+    std::vector<RealType> operator()(std::vector<RealType> const&) const;
 
-    currency c(RealType r) const;
-    std::vector<currency> c(std::vector<RealType> const& r) const;
+    currency c(RealType) const;
+    std::vector<currency> c(std::vector<RealType> const&) const;
 
-    currency c(currency z) const;
+    currency c(currency) const;
 
     int decimals() const;
     rounding_style style() const;
@@ -374,11 +374,11 @@ inline RealType round_to<RealType>::operator()(RealType r) const
 
 template<typename RealType>
 inline std::vector<RealType> round_to<RealType>::operator()
-    (std::vector<RealType> const& r) const
+    (std::vector<RealType> const& v) const
 {
     std::vector<RealType> z;
-    z.reserve(r.size());
-    for(auto const& i : r) {z.push_back(operator()(i));}
+    z.reserve(v.size());
+    for(auto const& i : v) {z.push_back(operator()(i));}
     return z;
 }
 
@@ -394,11 +394,11 @@ inline currency round_to<RealType>::c(RealType r) const
 
 template<typename RealType>
 inline std::vector<currency> round_to<RealType>::c
-    (std::vector<RealType> const& r) const
+    (std::vector<RealType> const& v) const
 {
     std::vector<currency> z;
-    z.reserve(r.size());
-    for(auto const& i : r) {z.push_back(c(i));}
+    z.reserve(v.size());
+    for(auto const& i : v) {z.push_back(c(i));}
     return z;
 }
 
