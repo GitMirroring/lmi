@@ -29,8 +29,21 @@
 #include <ostream>
 #include <vector>
 
+#define USE_CURRENCY_CLASS
+
+#if !defined USE_CURRENCY_CLASS
+
+using currency = double;
+
+inline std::vector<double> doubleize(std::vector<currency> const& z)
+{
+    return z;
+}
+
+#else // defined USE_CURRENCY_CLASS
+
 // Retain this--it's used elsewhere.
-#define CURRENCY_UNIT_IS_CENTS
+#   define CURRENCY_UNIT_IS_CENTS
 
 class raw_cents {}; // Tag class.
 
@@ -39,13 +52,13 @@ class LMI_SO currency
     friend class currency_test;
     template<typename> friend class round_to;
     friend class round_to_test;
-#if defined CURRENCY_UNIT_IS_CENTS
+#   if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 2;
     static constexpr double cents_per_dollar = 100.0;
-#else  // !defined CURRENCY_UNIT_IS_CENTS
+#   else  // !defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 0;
     static constexpr double cents_per_dollar = 1.0;
-#endif // !defined CURRENCY_UNIT_IS_CENTS
+#   endif // !defined CURRENCY_UNIT_IS_CENTS
 
   public:
     using data_type = double;
@@ -113,6 +126,8 @@ inline std::vector<double> doubleize(std::vector<currency> const& z)
         }
     return r;
 }
+
+#   endif // defined USE_CURRENCY_CLASS
 
 /// Zero cents--akin to a user-defined literal.
 ///
