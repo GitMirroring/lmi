@@ -1277,7 +1277,7 @@ void AccountValue::TxAscertainDesiredPayment()
             ;
     assert_pmts_add_up(__FILE__, __LINE__, Month);
     // bignum: the largest integer convertible to and from double.
-    LMI_ASSERT(GrossPmts[Month] < currency(1LL << 53, raw_cents{}));
+    LMI_ASSERT(GrossPmts[Month] < from_cents(1LL << 53));
 
     if(0 == Year && 0 == Month)
         {
@@ -2045,7 +2045,7 @@ void AccountValue::TxTestHoneymoonForExpiration()
         // which is the identity element for std::max(). Here, it's nearly
         // the equivalent for currency::data_type; dividing it by 101 is a
         // casual defense against commuting between dollars and cents.
-        HoneymoonValue  = currency(-std::numeric_limits<currency::data_type>::max() / 101, raw_cents{});
+        HoneymoonValue  = from_cents(-std::numeric_limits<currency::data_type>::max() / 101);
         }
 }
 

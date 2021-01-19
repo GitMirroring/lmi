@@ -227,6 +227,8 @@ void currency_test::test_quodlibet()
     currency       a1(475, raw_cents{});
     BOOST_TEST_EQUAL(4.75, a1.d());
     BOOST_TEST_EQUAL(4.75, d(a1));
+    currency const a2 = from_cents(125);
+    BOOST_TEST_EQUAL(1.25, d(a2));
 
     currency b0 = round_to_nearest_cent.c(464.180000000000006821);
     currency b1 = round_to_nearest_cent.c(263.01999999999998181);
