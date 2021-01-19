@@ -145,7 +145,8 @@ void currency_test::test_times_int()
 {
     // currency * int returns currency
     currency const mult2 {3125, raw_cents {}};
-    BOOST_TEST_EQUAL(1000.0, (32 * mult2).d());
+    BOOST_TEST_EQUAL(1000.0,  (32 * mult2).d());
+    BOOST_TEST_EQUAL(1000.0, d(32 * mult2));
     BOOST_TEST_EQUAL(100000, (mult2 * 32).m_);
 }
 
@@ -220,6 +221,13 @@ void currency_test::test_round_currency()
 
 void currency_test::test_quodlibet()
 {
+    currency const a0(325, raw_cents{});
+    BOOST_TEST_EQUAL(3.25, a0.d());
+    BOOST_TEST_EQUAL(3.25, d(a0));
+    currency       a1(475, raw_cents{});
+    BOOST_TEST_EQUAL(4.75, a1.d());
+    BOOST_TEST_EQUAL(4.75, d(a1));
+
     currency b0 = round_to_nearest_cent.c(464.180000000000006821);
     currency b1 = round_to_nearest_cent.c(263.01999999999998181);
     currency b2 = round_to_nearest_cent.c(0.0);

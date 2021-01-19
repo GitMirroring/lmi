@@ -70,7 +70,7 @@ class SolveHelper
     double operator()(double a_CandidateValue)
         {
 // CURRENCY !! Consider using zero<currency> instead of double.
-        return av.SolveTest(av.round_minutiae().c(a_CandidateValue)).d();
+        return d(av.SolveTest(av.round_minutiae().c(a_CandidateValue)));
         }
 };
 
@@ -379,11 +379,11 @@ currency AccountValue::Solve
             // Generally, base and term are independent, and it is
             // the base specamt that's being solved for here, so set
             // the minimum as though there were no term.
-            lower_bound = minimum_specified_amount
+            lower_bound = d(minimum_specified_amount
                 (  0 == SolveBeginYear_
                 && yare_input_.EffectiveDate == yare_input_.InforceAsOfDate
                 ,false
-                ).d();
+                ));
             }
             break;
         case mce_solve_ee_prem:

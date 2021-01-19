@@ -162,7 +162,7 @@ inline static double SolveSpecAmt(double CandidateValue)
 {
 // IHS !! Change surrchg when SA changes?
     That->SolveSetSpecAmt(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
-    return only_set_values ? 0.0 : SolveTest().d();
+    return only_set_values ? 0.0 : d(SolveTest());
 }
 
 //============================================================================
@@ -170,7 +170,7 @@ inline static double SolvePrem(double CandidateValue)
 //inline static double SolvePrem(currency CandidateValue)
 {
     That->SolveSetPmts(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
-    return only_set_values ? 0.0 : SolveTest().d();
+    return only_set_values ? 0.0 : d(SolveTest());
 }
 
 //============================================================================
@@ -178,7 +178,7 @@ inline static double SolveLoan(double CandidateValue)
 //inline static double SolveLoan(currency CandidateValue)
 {
     That->SolveSetLoans(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
-    return only_set_values ? 0.0 : SolveTest().d();
+    return only_set_values ? 0.0 : d(SolveTest());
 }
 
 //============================================================================
@@ -186,7 +186,7 @@ inline static double SolveWD(double CandidateValue)
 //inline static double SolveWD(currency CandidateValue)
 {
     That->SolveSetWDs(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
-    return only_set_values ? 0.0 : SolveTest().d();
+    return only_set_values ? 0.0 : d(SolveTest());
 }
 
 //============================================================================
@@ -290,7 +290,7 @@ currency AccountValue::Solve()
             LowerBound = 0.0;
             // If solved premium exceeds specified amount, there's a problem.
             // IHS !! Better to use the maximum SA, not the first SA?
-            UpperBound = DeathBfts_->specamt()[0].d();
+            UpperBound = d(DeathBfts_->specamt()[0]);
             Decimals   = 2;
             SolveFn    = SolvePrem;
             }
@@ -360,6 +360,6 @@ currency AccountValue::Solve()
     only_set_values = !Solving;
     currency const solution_cents = round_to_cents.c(Solution.first);
 
-    SolveFn(solution_cents.d());
+    SolveFn(d(solution_cents));
     return solution_cents;
 }

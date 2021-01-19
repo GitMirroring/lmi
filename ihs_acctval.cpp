@@ -189,7 +189,7 @@ void AccountValue::assert_pmts_add_up(char const* file, int line, int month)
 #if defined CURRENCY_UNIT_IS_CENTS
                          GrossPmts[month] ==   EeGrossPmts[month]     + ErGrossPmts[month]
 #else  // !defined CURRENCY_UNIT_IS_CENTS
-        materially_equal(GrossPmts[month].d(), EeGrossPmts[month].d() + ErGrossPmts[month].d())
+        materially_equal(d(GrossPmts[month]), d(EeGrossPmts[month]) + d(ErGrossPmts[month]))
 #endif // !defined CURRENCY_UNIT_IS_CENTS
         ;
     if(okay)
@@ -258,7 +258,7 @@ void AccountValue::SetGuarPrem()
         }
     // bignum: the largest integer convertible to and from double.
     LMI_ASSERT(GuarPremium < currency(1LL << 53, raw_cents{}));
-    ledger_->SetGuarPremium(GuarPremium.d());
+    ledger_->SetGuarPremium(d(GuarPremium));
 }
 
 //============================================================================
@@ -428,12 +428,12 @@ void AccountValue::InitializeLife(mcenum_run_basis a_Basis)
     SurrChg_.assign(BasicValues::GetLength(), C0);
 
     // TAXATION !! Input::InforceAnnualTargetPremium should be used here.
-    double annual_target_premium = GetModalTgtPrem
+    double annual_target_premium = d(GetModalTgtPrem
         (0
         ,mce_annual
         ,base_specamt(0)
-        ).d();
-    double sa = specamt_for_7702(0).d();
+        ));
+    double sa = d(specamt_for_7702(0));
 
     // It is at best superfluous to do this for every basis.
     // TAXATION !! Don't do that then.
@@ -477,7 +477,7 @@ void AccountValue::InitializeLife(mcenum_run_basis a_Basis)
     if(yare_input_.EffectiveDate == yare_input_.InforceAsOfDate)
         {
         // No need to initialize 'pmts_7702a' in this case.
-        bfts_7702a.push_back(specamt_for_7702A(0).d());
+        bfts_7702a.push_back(d(specamt_for_7702A(0)));
         }
     else
         {
@@ -933,7 +933,7 @@ void AccountValue::InitializeSpecAmt()
 
     if(0 == Year)
         {
-        InvariantValues().InitTgtPrem = AnnualTargetPrem.d();
+        InvariantValues().InitTgtPrem = d(AnnualTargetPrem);
         }
 
     // TODO ?? Perform specamt strategy here?
@@ -972,8 +972,8 @@ void AccountValue::set_list_bill_premium()
             ,Outlay_->er_premium_modes()[Year]
             ,base_specamt(Year)
             );
-        InvariantValues().ListBillPremium   = z.d();
-        InvariantValues().ErListBillPremium = z.d();
+        InvariantValues().ListBillPremium   = d(z);
+        InvariantValues().ErListBillPremium = d(z);
         }
     else
         {
@@ -983,9 +983,9 @@ void AccountValue::set_list_bill_premium()
             ,base_specamt(Year)
             ,term_specamt(Year)
             );
-        InvariantValues().EeListBillPremium = z.first.d();
-        InvariantValues().ErListBillPremium = z.second.d();
-        InvariantValues().ListBillPremium = z.first.d() + z.second.d();
+        InvariantValues().EeListBillPremium = d(z.first);
+        InvariantValues().ErListBillPremium = d(z.second);
+        InvariantValues().ListBillPremium = d(z.first) + d(z.second);
         }
 }
 
@@ -1010,8 +1010,8 @@ void AccountValue::set_modal_min_premium()
             ,Outlay_->er_premium_modes()[Year]
             ,base_specamt(Year)
             );
-        InvariantValues().ModalMinimumPremium[Year]   = z.d();
-        InvariantValues().ErModalMinimumPremium[Year] = z.d();
+        InvariantValues().ModalMinimumPremium[Year]   = d(z);
+        InvariantValues().ErModalMinimumPremium[Year] = d(z);
         }
     else
         {
@@ -1021,9 +1021,9 @@ void AccountValue::set_modal_min_premium()
             ,base_specamt(Year)
             ,term_specamt(Year)
             );
-        InvariantValues().EeModalMinimumPremium[Year] = z.first.d();
-        InvariantValues().ErModalMinimumPremium[Year] = z.second.d();
-        InvariantValues().ModalMinimumPremium[Year] = z.first.d() + z.second.d();
+        InvariantValues().EeModalMinimumPremium[Year] = d(z.first);
+        InvariantValues().ErModalMinimumPremium[Year] = d(z.second);
+        InvariantValues().ModalMinimumPremium[Year] = d(z.first) + d(z.second);
         }
 }
 
@@ -1151,8 +1151,8 @@ void AccountValue::SetProjectedCoiCharge()
     TxSetTermAmt();
     // presumably material_difference() isn't needed at all? um...yes, it is
     double this_years_terminal_naar = material_difference
-        ((DBReflectingCorr + TermDB).d()
-        ,(TotalAccountValue()).d()
+        (d((DBReflectingCorr + TermDB))
+        ,d(TotalAccountValue())
         );
     this_years_terminal_naar = std::max(0.0, this_years_terminal_naar);
     double next_years_coi_rate = GetBandedCoiRates(GenBasis_, ActualSpecAmt)[1 + Year];
@@ -1186,7 +1186,7 @@ void AccountValue::SetProjectedCoiCharge()
 
 void AccountValue::FinalizeYear()
 {
-    VariantValues().TotalLoanBalance[Year] = (RegLnBal + PrfLnBal).d();
+    VariantValues().TotalLoanBalance[Year] = d(RegLnBal + PrfLnBal);
 
     currency total_av = TotalAccountValue();
     currency surr_chg = SurrChg();
@@ -1242,12 +1242,12 @@ void AccountValue::FinalizeYear()
         }
     cv_7702 = std::max(cv_7702, HoneymoonValue);
 
-    VariantValues().AcctVal     [Year] = total_av.d();
-    VariantValues().AVGenAcct   [Year] = (AVGenAcct + AVRegLn + AVPrfLn).d();
-    VariantValues().AVSepAcct   [Year] = AVSepAcct.d();
+    VariantValues().AcctVal     [Year] = d(total_av);
+    VariantValues().AVGenAcct   [Year] = d(AVGenAcct + AVRegLn + AVPrfLn);
+    VariantValues().AVSepAcct   [Year] = d(AVSepAcct);
     VariantValues().DacTaxRsv   [Year] = DacTaxRsv;
-    VariantValues().CSVNet      [Year] = csv_net.d();
-    VariantValues().CV7702      [Year] = cv_7702.d();
+    VariantValues().CSVNet      [Year] = d(csv_net);
+    VariantValues().CV7702      [Year] = d(cv_7702);
 
     // Update death benefit. 'DBReflectingCorr' currently equals the
     // death benefit as of the beginning of the twelfth month, but its
@@ -1257,11 +1257,11 @@ void AccountValue::FinalizeYear()
     TxSetDeathBft();
     TxSetTermAmt();
     // post values to LedgerVariant
-    InvariantValues().TermSpecAmt   [Year] = TermSpecAmt.d();
-    VariantValues().TermPurchased   [Year] = TermDB.d();
+    InvariantValues().TermSpecAmt   [Year] = d(TermSpecAmt);
+    VariantValues().TermPurchased   [Year] = d(TermDB);
     // Add term rider DB
-    VariantValues().BaseDeathBft    [Year] = DBReflectingCorr.d();
-    VariantValues().EOYDeathBft     [Year] = (DBReflectingCorr + TermDB).d();
+    VariantValues().BaseDeathBft    [Year] = d(DBReflectingCorr);
+    VariantValues().EOYDeathBft     [Year] = d(DBReflectingCorr + TermDB);
 
 /*
     // AV already includes any experience refund credited, but it's
@@ -1286,19 +1286,19 @@ void AccountValue::FinalizeYear()
 
     // Monthly deduction detail
 
-    VariantValues().COICharge         [Year] = YearsTotalCoiCharge.d()    ;
-    VariantValues().RiderCharges      [Year] = YearsTotalRiderCharges.d() ;
+    VariantValues().COICharge         [Year] = d(YearsTotalCoiCharge)    ;
+    VariantValues().RiderCharges      [Year] = d(YearsTotalRiderCharges) ;
     VariantValues().AVRelOnDeath      [Year] = YearsAVRelOnDeath          ;
     VariantValues().ClaimsPaid        [Year] = YearsGrossClaims           ;
     VariantValues().DeathProceedsPaid [Year] = YearsDeathProceeds         ;
     VariantValues().NetClaims         [Year] = YearsNetClaims             ;
-    VariantValues().NetIntCredited    [Year] = YearsTotalNetIntCredited.d();
-    VariantValues().GrossIntCredited  [Year] = YearsTotalGrossIntCredited.d();
-    VariantValues().LoanIntAccrued    [Year] = YearsTotalLoanIntAccrued.d();
+    VariantValues().NetIntCredited    [Year] = d(YearsTotalNetIntCredited);
+    VariantValues().GrossIntCredited  [Year] = d(YearsTotalGrossIntCredited);
+    VariantValues().LoanIntAccrued    [Year] = d(YearsTotalLoanIntAccrued);
     VariantValues().NetCOICharge      [Year] = YearsTotalNetCoiCharge     ;
-    VariantValues().PolicyFee         [Year] = YearsTotalPolicyFee.d()    ;
+    VariantValues().PolicyFee         [Year] = d(YearsTotalPolicyFee)    ;
     VariantValues().DacTaxLoad        [Year] = YearsTotalDacTaxLoad       ;
-    VariantValues().SpecAmtLoad       [Year] = YearsTotalSpecAmtLoad.d()  ;
+    VariantValues().SpecAmtLoad       [Year] = d(YearsTotalSpecAmtLoad)  ;
     VariantValues().PremTaxLoad       [Year] = PremiumTax_->ytd_load();
 
     currency notional_sep_acct_charge =
@@ -1308,14 +1308,14 @@ void AccountValue::FinalizeYear()
         ;
 #if 0 // not needed--already currency
     double notional_sep_acct_charge =
-          YearsTotalSepAcctLoad.d()
+          d(YearsTotalSepAcctLoad)
         + material_difference
             (YearsTotalGrossIntCredited
             ,YearsTotalNetIntCredited
             )
         ;
 #endif // 0
-    VariantValues().SepAcctCharges    [Year] = notional_sep_acct_charge.d();
+    VariantValues().SepAcctCharges    [Year] = d(notional_sep_acct_charge);
 
     // Record dynamic interest rate in ledger object.
     //
@@ -1349,11 +1349,11 @@ void AccountValue::FinalizeYear()
             );
         }
 
-    VariantValues().NetPmt[Year] = std::accumulate
+    VariantValues().NetPmt[Year] = d(std::accumulate
         (NetPmts.begin()
         ,NetPmts.end()
         ,-YearsTotalGptForceout
-        ).d();
+        ));
 
     if(mce_run_gen_curr_sep_full == RunBasis_)
         {
@@ -1365,15 +1365,15 @@ void AccountValue::FinalizeYear()
         // Forceouts should be a distinct component, passed separately
         // to ledger values. Probably we should treat 1035 exchanges
         // and NAAR 'forceouts' the same way.
-        InvariantValues().GrossPmt  [Year]  -= YearsTotalGptForceout.d();
-        InvariantValues().EeGrossPmt[Year]  -= YearsTotalGptForceout.d();
+        InvariantValues().GrossPmt  [Year]  -= d(YearsTotalGptForceout);
+        InvariantValues().EeGrossPmt[Year]  -= d(YearsTotalGptForceout);
 
         for(int j = 0; j < 12; ++j)
             {
             assert_pmts_add_up(__FILE__, __LINE__, j);
-            InvariantValues().GrossPmt  [Year]  += GrossPmts  [j].d();
-            InvariantValues().EeGrossPmt[Year]  += EeGrossPmts[j].d();
-            InvariantValues().ErGrossPmt[Year]  += ErGrossPmts[j].d();
+            InvariantValues().GrossPmt  [Year]  += d(GrossPmts  [j]);
+            InvariantValues().EeGrossPmt[Year]  += d(EeGrossPmts[j]);
+            InvariantValues().ErGrossPmt[Year]  += d(ErGrossPmts[j]);
             }
         if(0 == Year)
             {
@@ -1394,7 +1394,7 @@ void AccountValue::FinalizeYear()
             -   InvariantValues().NewCashLoan[Year]
             ;
 
-        InvariantValues().GptForceout[Year] = YearsTotalGptForceout.d();
+        InvariantValues().GptForceout[Year] = d(YearsTotalGptForceout);
 
 // SOMEDAY !! Not yet implemented.
 //        InvariantValues().NaarForceout[Year] = InvariantValues().ErGrossPmt[Year];

@@ -35,6 +35,8 @@
 
 using currency = double;
 
+inline double d(currency z) {return z;}
+
 inline std::vector<double> doubleize(std::vector<currency> const& z)
 {
     return z;
@@ -115,6 +117,8 @@ inline double operator/(currency const& lhs, double rhs)
 
 inline std::ostream& operator<<(std::ostream& os, currency const& z)
     {return os << z.d();}
+
+inline double d(currency z) {return z.d();}
 
 inline std::vector<double> doubleize(std::vector<currency> const& z)
 {
