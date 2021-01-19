@@ -2045,7 +2045,11 @@ void AccountValue::TxTestHoneymoonForExpiration()
         // which is the identity element for std::max(). Here, it's nearly
         // the equivalent for currency::data_type; dividing it by 101 is a
         // casual defense against commuting between dollars and cents.
+#if defined USE_CURRENCY_CLASS
         HoneymoonValue  = from_cents(-std::numeric_limits<currency::data_type>::max() / 101);
+#else  // !defined USE_CURRENCY_CLASS
+        HoneymoonValue = -std::numeric_limits<double>::max();
+#endif // ! defined USE_CURRENCY_CLASS
         }
 }
 
