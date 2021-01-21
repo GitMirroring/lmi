@@ -42,8 +42,8 @@ class currency_test
   private:
     static void test_something();
     static void test_default_ctor();
-    static void test_explicit_ctor();
     static void test_copy_ctor();
+    static void test_explicit_ctor();
     static void test_negation();
     static void test_plus_or_minus_eq();
     static void test_plus_or_minus();
@@ -62,8 +62,8 @@ void currency_test::test()
 {
     test_something();
     test_default_ctor();
-    test_explicit_ctor();
     test_copy_ctor();
+    test_explicit_ctor();
     test_negation();
     test_plus_or_minus_eq();
     test_plus_or_minus();
@@ -88,12 +88,6 @@ void currency_test::test_default_ctor()
     BOOST_TEST(   0 == a0.m_);
 }
 
-void currency_test::test_explicit_ctor()
-{
-    currency const a1(325, raw_cents{});
-    BOOST_TEST_EQUAL( 325, a1.m_);
-}
-
 void currency_test::test_copy_ctor()
 {
     currency const a1(325, raw_cents{});
@@ -101,6 +95,12 @@ void currency_test::test_copy_ctor()
     BOOST_TEST_EQUAL( 325, copy0.m_);
     currency const copy1 {a1};
     BOOST_TEST_EQUAL( 325, copy1.m_);
+}
+
+void currency_test::test_explicit_ctor()
+{
+    currency const a1(325, raw_cents{});
+    BOOST_TEST_EQUAL( 325, a1.m_);
 }
 
 void currency_test::test_negation()
