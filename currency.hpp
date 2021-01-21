@@ -37,7 +37,6 @@
 
 #if !defined USE_CURRENCY_CLASS
 #   undef CURRENCY_UNIT_IS_CENTS // Requires currency class.
-#   undef DETECT_NONINTEGRAL_CENTS // Meaningful only with currency class.
 
 using currency = double;
 
@@ -53,7 +52,6 @@ inline std::vector<double> dblize(std::vector<currency> const& z)
 #else // defined USE_CURRENCY_CLASS
 
 #   define CURRENCY_UNIT_IS_CENTS
-#   define DETECT_NONINTEGRAL_CENTS
 
 class raw_cents {}; // Tag class.
 
@@ -79,17 +77,7 @@ class currency
     currency& operator=(currency const&) = default;
     ~currency() = default;
 
-    explicit currency(data_type z, raw_cents) : m_ {z}
-        {
-#   if defined DETECT_NONINTEGRAL_CENTS
-        // CURRENCY !! Consider removing this test altogether, and
-        // making the explicit ctor private so that only friend
-        // template class round_to can use it (with arguments that
-        // are certainly exact integers because they have just been
-        // rounded).
-        if(z != std::rint(z)) throw std::runtime_error("Nonintegral cents.");
-#   endif // defined DETECT_NONINTEGRAL_CENTS
-        }
+    explicit currency(data_type z, raw_cents) : m_ {z} {}
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
@@ -141,7 +129,11 @@ inline double operator/(currency lhs, double rhs)
 inline std::ostream& operator<<(std::ostream& os, currency z)
     {return os << z.d();}
 
-inline currency from_cents(double z) {return currency(z, raw_cents{});}
+inline currency from_cents(double z)
+    {
+    if(z != std::rint(z)) throw std::runtime_error("Nonintegral cents.");
+    return currency(z, raw_cents{});
+    }
 
 inline double dblize(currency z) {return z.d();}
 
