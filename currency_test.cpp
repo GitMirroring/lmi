@@ -99,6 +99,16 @@ void currency_test::test_explicit_ctor()
 {
     currency const a1(325, raw_cents{});
     BOOST_TEST_EQUAL( 325, a1.m_);
+#if defined DETECT_NONINTEGRAL_CENTS
+    // 1/64 is an exact binary constant, so 100/64 cents could be
+    // converted to 1/64 dollars and back without loss of precision;
+    // but that's outside the intended scope of the currency class.
+    BOOST_TEST_THROW
+        ((currency {1.5625, raw_cents {}})
+        ,std::runtime_error
+        ,"Nonintegral cents."
+        );
+#endif // defined DETECT_NONINTEGRAL_CENTS
 }
 
 void currency_test::test_negation()
@@ -179,13 +189,10 @@ void currency_test::test_relops()
 
 void currency_test::test_stream_inserter()
 {
-    // 1/64 is an exact binary constant, with so few digits that it
-    // must print with full precision by default. However, it's not
-    // integral, and therefore probably should be forbidden.
-    currency const a3 {0.015625, raw_cents {}};
+    currency const a3 {123456, raw_cents {}};
     std::ostringstream oss;
     oss << a3;
-    BOOST_TEST_EQUAL("0.00015625", oss.str());
+    BOOST_TEST_EQUAL("1234.56", oss.str());
 }
 
 void currency_test::test_dollars()

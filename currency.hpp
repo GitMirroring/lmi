@@ -24,7 +24,9 @@
 
 #include "config.hpp"
 
+#include <cmath>                        // rint()
 #include <ostream>
+#include <stdexcept>                    // runtime_error
 #include <vector>
 
 // Macros USE_CURRENCY_CLASS and CURRENCY_UNIT_IS_CENTS are used
@@ -35,6 +37,7 @@
 
 #if !defined USE_CURRENCY_CLASS
 #   undef CURRENCY_UNIT_IS_CENTS // Requires currency class.
+#   undef DETECT_NONINTEGRAL_CENTS // Meaningful only with currency class.
 
 using currency = double;
 
@@ -50,6 +53,7 @@ inline std::vector<double> dblize(std::vector<currency> const& z)
 #else // defined USE_CURRENCY_CLASS
 
 #   define CURRENCY_UNIT_IS_CENTS
+#   define DETECT_NONINTEGRAL_CENTS
 
 class raw_cents {}; // Tag class.
 
@@ -75,7 +79,17 @@ class currency
     currency& operator=(currency const&) = default;
     ~currency() = default;
 
-    explicit currency(data_type z, raw_cents) : m_ {z} {assert_integral(z);}
+    explicit currency(data_type z, raw_cents) : m_ {z}
+        {
+#   if defined DETECT_NONINTEGRAL_CENTS
+        // CURRENCY !! Consider removing this test altogether, and
+        // making the explicit ctor private so that only friend
+        // template class round_to can use it (with arguments that
+        // are certainly exact integers because they have just been
+        // rounded).
+        if(z != std::rint(z)) throw std::runtime_error("Nonintegral cents.");
+#   endif // defined DETECT_NONINTEGRAL_CENTS
+        }
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
@@ -88,8 +102,6 @@ class currency
     double d() const {return m_ / cents_per_dollar;}
 
   private:
-    // CURRENCY !! Actually implement this.
-    void assert_integral(data_type) {}
     data_type m_ = {};
 };
 
