@@ -59,6 +59,7 @@ class currency_test
 
 void currency_test::test()
 {
+#if defined USE_CURRENCY_CLASS
     test_default_ctor();
     test_copy_ctor();
     test_explicit_ctor();
@@ -66,7 +67,7 @@ void currency_test::test()
 // CURRENCY !! Most of these tests assume that the currency unit is
 // cents. It's not worth adapting them to any other case because
 // soon this macro will, in effect, always be defined.
-#if defined CURRENCY_UNIT_IS_CENTS
+#   if defined CURRENCY_UNIT_IS_CENTS
     test_plus_or_minus_eq();
     test_plus_or_minus();
     test_times_int();
@@ -78,9 +79,11 @@ void currency_test::test()
     test_round_double();
     test_round_currency();
     test_quodlibet();
-#endif // defined CURRENCY_UNIT_IS_CENTS
+#   endif // defined CURRENCY_UNIT_IS_CENTS
+#endif // defined USE_CURRENCY_CLASS
 }
 
+#if defined USE_CURRENCY_CLASS
 void currency_test::test_default_ctor()
 {
     // default ctor
@@ -278,6 +281,8 @@ std::cout << big_int3 << '\n' << 1.0e102 << '\n' << big_int3 - 1.0e102 << std::e
         ,"Cannot cast infinite to integral."
         );
 #endif // 0
+
+#endif // defined USE_CURRENCY_CLASS
 
 int test_main(int, char*[])
 {
