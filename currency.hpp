@@ -24,8 +24,6 @@
 
 #include "config.hpp"
 
-#include "so_attributes.hpp" // CURRENCY !! iff a separate TU is ever wanted
-
 #include <ostream>
 #include <vector>
 
@@ -42,8 +40,6 @@ using currency = double;
 
 inline currency from_cents(double z) {return z / 100.0;}
 
-// CURRENCY !! Rename these both to 'dblize'.
-
 inline double dblize(currency z) {return z;}
 
 inline std::vector<double> dblize(std::vector<currency> const& z)
@@ -57,8 +53,7 @@ inline std::vector<double> dblize(std::vector<currency> const& z)
 
 class raw_cents {}; // Tag class.
 
-// CURRENCY !! "LMI_SO" iff some part eventually becomes a TU.
-class LMI_SO currency
+class currency
 {
     friend class currency_test;
     template<typename> friend class round_to;

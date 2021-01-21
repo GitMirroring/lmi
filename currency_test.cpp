@@ -40,7 +40,6 @@ class currency_test
     static void test();
 
   private:
-    static void test_something();
     static void test_default_ctor();
     static void test_copy_ctor();
     static void test_explicit_ctor();
@@ -60,7 +59,6 @@ class currency_test
 
 void currency_test::test()
 {
-    test_something();
     test_default_ctor();
     test_copy_ctor();
     test_explicit_ctor();
@@ -240,16 +238,8 @@ void currency_test::test_quodlibet()
     BOOST_TEST_EQUAL(b2, b3);
 }
 
-// !! actually tests nothing--expunge
-void currency_test::test_something()
-{
-// Figure out what to do about this:
-//  currency a1(3.14);
-// It seems best to provide no converting ctor:
-//  currency a1(3.25);
-
+// CURRENCY !! Ideas for testing overflow or underflow.
 #if 0
-    // This is curious, but may not belong here.
 //  double big_num = nonstd::power(2.0, 53);
     double big_num = 1.0e100;
     currency::data_type big_int1 =   1.0 * big_num;
@@ -276,7 +266,6 @@ std::cout << big_int3 << '\n' << 1.0e102 << '\n' << big_int3 - 1.0e102 << std::e
         ,"Cannot cast infinite to integral."
         );
 #endif // 0
-}
 
 int test_main(int, char*[])
 {
