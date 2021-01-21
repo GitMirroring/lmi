@@ -58,8 +58,9 @@ class raw_cents {}; // Tag class.
 class currency
 {
     friend class currency_test;
-    template<typename> friend class round_to;
-    friend class round_to_test;
+    friend currency from_cents(double);       // explicit ctor
+    template<typename> friend class round_to; // explicit ctor
+    friend class round_to_test;               // currency::cents_digits
 
 #   if defined CURRENCY_UNIT_IS_CENTS
     static constexpr int    cents_digits     = 2;
@@ -77,12 +78,12 @@ class currency
     currency& operator=(currency const&) = default;
     ~currency() = default;
 
-    explicit currency(data_type z, raw_cents) : m_ {z} {}
-
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
     currency& operator-=(currency z) {m_ -= z.m_; return *this;}
 
-    currency& operator*=(int             z) {m_ *= z   ; return *this;}
+    currency& operator*=(int      z) {m_ *= z   ; return *this;}
+
+    currency operator-() const {return currency(-cents(), raw_cents {});}
 
     data_type cents() const {return m_;}
     // CURRENCY !! add a unit test for possible underflow
@@ -90,6 +91,8 @@ class currency
     double d() const {return m_ / cents_per_dollar;}
 
   private:
+    explicit currency(data_type z, raw_cents) : m_ {z} {}
+
     data_type m_ = {};
 };
 
@@ -105,9 +108,6 @@ inline bool operator<=(currency lhs, currency rhs)
     {return !operator> (lhs, rhs);}
 inline bool operator>=(currency lhs, currency rhs)
     {return !operator< (lhs, rhs);}
-
-inline currency operator-(currency z)
-    {return currency(-z.cents(), raw_cents {});}
 
 inline currency operator+(currency lhs, currency rhs)
     {return currency {lhs} += rhs;}
