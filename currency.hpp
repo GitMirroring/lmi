@@ -75,8 +75,11 @@ class LMI_SO currency
   public:
     using data_type = double;
 
-//  currency() : m_ {0} {} // CURRENCY !! prevents "constexpr currency zero {};"
     currency() = default;
+    currency(currency const&) = default;
+    currency& operator=(currency const&) = default;
+    ~currency() = default;
+
     explicit currency(data_type z, raw_cents) : m_ {z} {assert_integral(z);}
 
     currency& operator+=(currency z) {m_ += z.m_; return *this;}
