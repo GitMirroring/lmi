@@ -579,7 +579,7 @@ void round_to_test::test_fundamentals()
 
     // Test rounding double to currency.
     currency c = round0.c(1.61803398875);
-    BOOST_TEST((1.62 - d(c)) < 1e-14);
+    BOOST_TEST((1.62 - dblize(c)) < 1e-14);
     BOOST_TEST_EQUAL(162, c.cents());
 //  c *= 0.61803398875;
 //  BOOST_TEST_EQUAL(1, c);

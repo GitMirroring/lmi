@@ -44,9 +44,9 @@ inline currency from_cents(double z) {return z / 100.0;}
 
 // CURRENCY !! Rename these both to 'dblize'.
 
-inline double d(currency z) {return z;}
+inline double dblize(currency z) {return z;}
 
-inline std::vector<double> doubleize(std::vector<currency> const& z)
+inline std::vector<double> dblize(std::vector<currency> const& z)
 {
     return z;
 }
@@ -133,9 +133,9 @@ inline std::ostream& operator<<(std::ostream& os, currency const& z)
 
 inline currency from_cents(double z) {return currency(z, raw_cents{});}
 
-inline double d(currency z) {return z.d();}
+inline double dblize(currency z) {return z.d();}
 
-inline std::vector<double> doubleize(std::vector<currency> const& z)
+inline std::vector<double> dblize(std::vector<currency> const& z)
 {
     std::vector<double> r;
     r.reserve(z.size());

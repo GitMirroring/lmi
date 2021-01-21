@@ -56,8 +56,8 @@ void assign_midpoint
     ,round_to<double>      const& round_minutiae
     )
 {
-    std::vector<double> const v0 = doubleize(in_0);
-    std::vector<double> const v1 = doubleize(in_1);
+    std::vector<double> const v0 = dblize(in_0);
+    std::vector<double> const v1 = dblize(in_1);
     std::vector<double>       z;
     ::assign_midpoint(z, v0, v1);
     out = round_minutiae.c(z);

@@ -338,16 +338,16 @@ void AccountValue::DoYear
             }
         }
 
-    VariantValues().AcctVal[Year] = d(AVUnloaned + AVRegLn + AVPrfLn);
+    VariantValues().AcctVal[Year] = dblize(AVUnloaned + AVRegLn + AVPrfLn);
     VariantValues().CSVNet[Year] = VariantValues().AcctVal[Year] - VariantValues().SurrChg[Year];
     // Update death benefit: "deathbft" currently holds benefit as of the
     //   beginning of month 12, but we want it as of the end of that month,
     //   in case the corridor or option 2 drove it up during the last month.
     TxSetDeathBft();
-    VariantValues().EOYDeathBft[Year] = d(deathbft);
+    VariantValues().EOYDeathBft[Year] = dblize(deathbft);
 
     // IHS !! Change one of these names, which differ only in the terminal 's'.
-    InvariantValues().GrossPmt[Year] += d(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
+    InvariantValues().GrossPmt[Year] += dblize(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
     InvariantValues().Outlay[Year] =
             InvariantValues().GrossPmt   [Year]
         -   InvariantValues().NetWD      [Year]
@@ -490,7 +490,7 @@ void AccountValue::PerformSpecAmtStrategy()
 
     for(int j = 0; j < BasicValues::GetLength(); ++j)
         {
-        InvariantValues().SpecAmt[j] = d(SA);
+        InvariantValues().SpecAmt[j] = dblize(SA);
         }
 }
 
@@ -550,7 +550,7 @@ void AccountValue::TxOptionChange()
     // Carry the new spec amt forward into all future years.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
         {
-        InvariantValues().SpecAmt[j] = d(ActualSpecAmt);
+        InvariantValues().SpecAmt[j] = dblize(ActualSpecAmt);
         }
 }
 
@@ -582,7 +582,7 @@ void AccountValue::TxSpecAmtChange()
     // Carry the new spec amt forward into all future years.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
         {
-        InvariantValues().SpecAmt[j] = d(ActualSpecAmt);
+        InvariantValues().SpecAmt[j] = dblize(ActualSpecAmt);
         }
 }
 
@@ -727,7 +727,7 @@ void AccountValue::TxLoanRepay()
 
     AVUnloaned -= RequestedLoan;
     AVRegLn += RequestedLoan;    // IHS !! Preferred loans--see lmi.
-    InvariantValues().NewCashLoan[Year] = d(RequestedLoan);
+    InvariantValues().NewCashLoan[Year] = dblize(RequestedLoan);
 }
 
 /// Set account value before monthly deductions.
@@ -783,7 +783,7 @@ void AccountValue::TxSetCoiCharge()
     TxSetDeathBft();
 
     // Negative AV doesn't increase NAAR.
-    NAAR = deathbft * mlyguarv - d(AVUnloaned + AVRegLn + AVPrfLn);
+    NAAR = deathbft * mlyguarv - dblize(AVUnloaned + AVRegLn + AVPrfLn);
     NAAR = round_naar()(NAAR);
 
     CoiCharge = round_coi_charge().c(NAAR * YearsCoiRate0);
@@ -806,7 +806,7 @@ void AccountValue::TxSetRiderDed()
     AdbCharge = C0;
     if(hasadb)
         {
-        AdbCharge = round_rider_charges().c(YearsAdbRate * std::min(500000.0, d(ActualSpecAmt)));
+        AdbCharge = round_rider_charges().c(YearsAdbRate * std::min(500000.0, dblize(ActualSpecAmt)));
         }
 }
 
@@ -929,7 +929,7 @@ void AccountValue::TxTakeWD()
             // Carry the new spec amt forward into all future years.
             for(int j = Year; j < BasicValues::GetLength(); ++j)
                 {
-                InvariantValues().SpecAmt[j] = d(ActualSpecAmt);
+                InvariantValues().SpecAmt[j] = dblize(ActualSpecAmt);
                 }
             }
             break;
@@ -948,7 +948,7 @@ void AccountValue::TxTakeWD()
     wd -= std::min(WDFee, round_withdrawal().c(wd * WDFeeRate));
     // IHS !! This treats input WD as gross; it probably should be net. But compare lmi.
 
-    InvariantValues().NetWD[Year] = d(wd);
+    InvariantValues().NetWD[Year] = dblize(wd);
 // IHS !!    TaxBasis -= wd; // Withdrawals are subtracted from basis in lmi.
 }
 
@@ -972,12 +972,12 @@ void AccountValue::TxTakeLoan()
     // If maximum exceeded...limit it.
     // IHS !! For solves, the lmi branch uses an 'ullage' concept.
     double max_loan =
-          d(AVUnloaned) * 0.9    // IHS !! Icky manifest constant--lmi uses a database entity.
+          dblize(AVUnloaned) * 0.9    // IHS !! Icky manifest constant--lmi uses a database entity.
         // - surrchg
-        + d(AVRegLn + AVPrfLn)
-        - d(RegLnBal) * (std::pow((1.0 + YearsRegLnIntDueRate), 12 - Month) - 1.0)
-        - d(PrfLnBal) * (std::pow((1.0 + YearsPrfLnIntDueRate), 12 - Month) - 1.0)
-        - d(mlydedtonextmodalpmtdate)
+        + dblize(AVRegLn + AVPrfLn)
+        - dblize(RegLnBal) * (std::pow((1.0 + YearsRegLnIntDueRate), 12 - Month) - 1.0)
+        - dblize(PrfLnBal) * (std::pow((1.0 + YearsPrfLnIntDueRate), 12 - Month) - 1.0)
+        - dblize(mlydedtonextmodalpmtdate)
         ;
     // Interest adjustment: d upper n where n is # months remaining in year.
     // Witholding this keeps policy from becoming overloaned before year end.
@@ -998,7 +998,7 @@ void AccountValue::TxTakeLoan()
 
     AVUnloaned -= RequestedLoan;
     AVRegLn += RequestedLoan;    // IHS !! Also preferred loans: implemented in lmi.
-    InvariantValues().NewCashLoan[Year] = d(RequestedLoan);
+    InvariantValues().NewCashLoan[Year] = dblize(RequestedLoan);
 }
 
 /// Test for lapse.
