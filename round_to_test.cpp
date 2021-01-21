@@ -580,7 +580,12 @@ void round_to_test::test_fundamentals()
     // Test rounding double to currency.
     currency c = round0.c(1.61803398875);
     BOOST_TEST((1.62 - dblize(c)) < 1e-14);
+#   if defined CURRENCY_UNIT_IS_CENTS
     BOOST_TEST_EQUAL(162, c.cents());
+#   else  // !defined CURRENCY_UNIT_IS_CENTS
+    // Arguably this isn't quite meaningful:
+    BOOST_TEST_EQUAL(1.62, c.cents());
+#   endif // !defined CURRENCY_UNIT_IS_CENTS
 //  c *= 0.61803398875;
 //  BOOST_TEST_EQUAL(1, c);
 

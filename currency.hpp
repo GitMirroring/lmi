@@ -51,7 +51,7 @@ inline std::vector<double> dblize(std::vector<currency> const& z)
 
 #else // defined USE_CURRENCY_CLASS
 
-#   define CURRENCY_UNIT_IS_CENTS
+//#   define CURRENCY_UNIT_IS_CENTS
 
 class raw_cents {}; // Tag class.
 
@@ -131,8 +131,17 @@ inline std::ostream& operator<<(std::ostream& os, currency z)
 
 inline currency from_cents(double z)
     {
+#   if defined CURRENCY_UNIT_IS_CENTS
     if(z != std::rint(z)) throw std::runtime_error("Nonintegral cents.");
     return currency(z, raw_cents{});
+#   else  // !defined CURRENCY_UNIT_IS_CENTS
+    // If currency unit is dollars rather than cents, then:
+    //  - dividing by 100 is the only reasonable thing to do here, even
+    //    though 'cents_per_dollar' is unity; and
+    //  - a value such as $.01 cannot be integral, so the desired
+    //    invariant that the result is integral must be sacrificed.
+    return currency(z / 100.0, raw_cents{});
+#   endif // !defined CURRENCY_UNIT_IS_CENTS
     }
 
 inline double dblize(currency z) {return z.d();}
