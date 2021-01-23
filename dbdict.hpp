@@ -47,7 +47,7 @@ class LMI_SO DBDictionary
 
   public:
     DBDictionary();
-    DBDictionary(fs::path const& filename);
+    explicit DBDictionary(fs::path const& filename);
 
     ~DBDictionary() override = default;
 

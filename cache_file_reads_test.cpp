@@ -37,7 +37,6 @@ class X
     :public cache_file_reads<X>
 {
   public:
-//  X() = default;
     X(fs::path const& filename)
         {
         std::ifstream ifs(filename.string(), ios_in_binary());
@@ -72,11 +71,8 @@ class cache_file_reads_test
 
 void cache_file_reads_test::test_preconditions()
 {
-    // X() and X(filename) are required.
-    // ...well, no, not actually:
-//  X x0;
+    // X(fs::path const&) is required.
     X x0("sample.ill");
-    X x1("sample.ill");
 
     // The cache is accessible with or without an object.
     BOOST_TEST_EQUAL

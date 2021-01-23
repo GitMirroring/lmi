@@ -77,8 +77,7 @@ product_verifier::product_verifier
     :product_name_ {product_name}
     ,gender_str_   {gender_str}
     ,smoking_str_  {smoking_str}
-//  ,p_            (product_name)
-    ,p_            (*product_data::read_via_cache(product_data::actual_filename(product_name)))
+    ,p_            (*product_data::read_via_cache(filename_from_product_name(product_name)))
     ,gender_       {mce_gender (gender_str ).value()}
     ,smoking_      {mce_smoking(smoking_str).value()}
     ,db0_

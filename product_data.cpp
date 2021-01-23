@@ -26,7 +26,6 @@
 
 #include "alert.hpp"
 #include "assert_lmi.hpp"
-////#include "ce_product_name.hpp"
 #include "contains.hpp"
 #include "data_directory.hpp"           // AddDataDir()
 #include "map_lookup.hpp"
@@ -34,7 +33,6 @@
 #include "xml_serialize.hpp"
 
 #include <boost/filesystem/convenience.hpp>
-#include <boost/filesystem/path.hpp>
 
 #include <vector>
 
@@ -119,46 +117,24 @@ std::string const& glossed_string::gloss() const
 }
 
 /// Default ctor, used only by derived classes and friends.
+
 product_data::product_data()
 {
     ascribe_members();
 }
 
-product_data::product_data(fs::path const& filename)
+product_data::product_data(fs::path const& product_filename)
 {
     ascribe_members();
-    load(filename.string());
+    load(product_filename);
 }
-
-/// Construct from product name.
-///
-/// The argument is a string (typically Input::ProductName) such as
-/// 'sample'. The appropriate extension and path are added here to
-/// produce a filepath.
-///
-/// Somewhat arbitrarily, forbid '.' in product names. There's no real
-/// need to allow that, and it would complicate the code. A product
-/// name like "ul.with.variable.funds" could too easily be mistaken
-/// for a '.funds' file. The boost filesystem portability guidelines
-/// suggest "Do not use more that one period in a file name", and
-/// extensions are added to product names to create file names.
 
 product_data::product_data(std::string const& product_name)
-    :product_data(fs::path(actual_filename(product_name)))
+    :product_data(fs::path(filename_from_product_name(product_name)))
 {
 }
-
-#if 0
-// Either add 'ce_product_name.o' to unit-test targets in makefiles,
-// or abandon this idea.
-product_data::product_data(ce_product_name const& product_name)
-    :product_data(fs::path(actual_filename(product_name.str())))
-{
-}
-#endif // 0
 
 product_data::product_data(product_data const& z)
-// Is this initializer-list necessary?
     :xml_serializable  <product_data> {}
     ,MemberSymbolTable <product_data> {}
 {
@@ -179,25 +155,6 @@ product_data::~product_data() = default;
 std::string const& product_data::datum(std::string const& name) const
 {
     return member_cast<glossed_string>(operator[](name))->datum();
-}
-
-std::string product_data::actual_filename(std::string const& product_name)
-{
-    fs::path path(product_name);
-if(false) warning()
-    << product_name << " product_name\n"
-    << path.string() << " path.string()\n"
-    << fs::basename(path) << " fs::basename(path)\n"
-    << LMI_FLUSH
-    ;
-    LMI_ASSERT(product_name == fs::basename(path));
-    path = fs::change_extension(path, ".policy");
-if(false) warning()
-    << product_name << " product_name\n"
-    << path.string() << " path.string()\n"
-    << LMI_FLUSH
-    ;
-    return AddDataDir(path.string());
 }
 
 /// Reference to named member.
@@ -966,6 +923,36 @@ void product_data::write_policy_files()
     sample2gpp  ().save(AddDataDir("sample2gpp.policy"));
     sample2ipp  ().save(AddDataDir("sample2ipp.policy"));
     sample2xyz  ().save(AddDataDir("sample2xyz.policy"));
+}
+
+/// Convert a product name to the name of its '.product' file.
+///
+/// For example: 'sample' --> '/opt/lmi/data/sample.product'.
+///
+/// The argument is a string (typically Input::ProductName) such as
+/// 'sample'. The appropriate extension and path are added here to
+/// produce a filepath.
+///
+/// Somewhat arbitrarily, forbid '.' in product names. There's no real
+/// need to allow that, and it would complicate the code. A product
+/// name like "ul.with.variable.funds" could too easily be mistaken
+/// for a '.funds' file. The boost filesystem portability guidelines
+/// suggest "Do not use more that [sic] one period in a file name",
+/// and extensions are added to product names to create file names.
+///
+/// Rejected alternative: take a 'ce_product_name' argument instead.
+/// That would constrain the argument in a natural way, but would
+/// force coupling between class ce_product_name and client code
+/// that has no other need to know about it; furthermore, the range
+/// of 'ce_product_name' values is determined only at run time, and
+/// it would be strange to propagate a run-time dependency.
+
+std::string filename_from_product_name(std::string const& product_name)
+{
+    fs::path path(product_name);
+    LMI_ASSERT(product_name == fs::basename(path));
+    path = fs::change_extension(path, ".policy");
+    return AddDataDir(path.string());
 }
 
 /// Load from file. This free function can be invoked across dll

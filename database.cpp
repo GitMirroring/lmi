@@ -192,8 +192,7 @@ void product_database::initialize(std::string const& product_name)
         }
     else
         {
-//      product_data const p(product_name);
-        std::string f = product_data::actual_filename(product_name);
+        std::string f = filename_from_product_name(product_name);
         product_data const& p(*product_data::read_via_cache(f));
         std::string const filename(p.datum("DatabaseFilename"));
         LMI_ASSERT(!filename.empty());
