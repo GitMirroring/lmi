@@ -375,7 +375,8 @@ template<typename RealType>
 inline RealType round_to<RealType>::operator()(RealType r) const
 {
     return static_cast<RealType>
-        (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_
+        ( rounding_function_(static_cast<RealType>(r * scale_fwd_))
+        * scale_back_
         );
 }
 
@@ -393,7 +394,8 @@ template<typename RealType>
 inline currency round_to<RealType>::c(RealType r) const
 {
     RealType const z = static_cast<RealType>
-        (rounding_function_(static_cast<RealType>(r * scale_fwd_)) * scale_back_cents_
+        ( rounding_function_(static_cast<RealType>(r * scale_fwd_))
+        * scale_back_cents_
         );
 #if defined USE_CURRENCY_CLASS
     // CURRENCY !! static_cast: possible range error
