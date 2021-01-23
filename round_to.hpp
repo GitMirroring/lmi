@@ -81,7 +81,7 @@ namespace detail
 /// which suffices there because its 'r' is always ten.
 
 template<typename RealType>
-RealType perform_pow(RealType r, int n)
+RealType int_pow(RealType r, int n)
 {
     if(0 == n)
         {
@@ -117,7 +117,7 @@ RealType perform_pow(RealType r, int n)
 /// in the preceding example.
 
 template<typename RealType>
-RealType perform_pow(RealType r, int n)
+RealType int_pow(RealType r, int n)
 {
     if(0 == n)
         {
@@ -320,14 +320,14 @@ template<typename RealType>
 round_to<RealType>::round_to(int decimals, rounding_style a_style)
     :decimals_          {decimals}
     ,style_             {a_style}
-    ,scale_fwd_         {detail::perform_pow(max_prec_real(10.0), decimals_)}
+    ,scale_fwd_         {detail::int_pow(max_prec_real(10.0), decimals_)}
     ,scale_back_        {max_prec_real(1.0) / scale_fwd_}
 #if defined USE_CURRENCY_CLASS
     ,decimals_cents_    {decimals - currency::cents_digits}
 #else  // !defined USE_CURRENCY_CLASS
     ,decimals_cents_    {decimals - 0}
 #endif // ! defined USE_CURRENCY_CLASS
-    ,scale_fwd_cents_   {detail::perform_pow(max_prec_real(10.0), decimals_cents_)}
+    ,scale_fwd_cents_   {detail::int_pow(max_prec_real(10.0), decimals_cents_)}
     ,scale_back_cents_  {max_prec_real(1.0) / scale_fwd_cents_}
     ,rounding_function_ {select_rounding_function(a_style)}
 {
@@ -336,12 +336,12 @@ round_to<RealType>::round_to(int decimals, rounding_style a_style)
 // the data members from being const.
     if(0 <= decimals)
         {
-        scale_fwd_  = detail::perform_pow(max_prec_real(10.0), decimals);
+        scale_fwd_  = detail::int_pow(max_prec_real(10.0), decimals);
         scale_back_ = max_prec_real(1.0) / scale_fwd_;
         }
     else
         {
-        scale_back_ = detail::perform_pow(max_prec_real(10.0), -decimals);
+        scale_back_ = detail::int_pow(max_prec_real(10.0), -decimals);
         scale_fwd_  = max_prec_real(1.0) / scale_back_;
         }
 */
