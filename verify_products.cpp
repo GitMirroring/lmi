@@ -80,6 +80,7 @@ product_verifier::product_verifier
     ,p_            (*product_data::read_via_cache(filename_from_product_name(product_name)))
     ,gender_       {mce_gender (gender_str ).value()}
     ,smoking_      {mce_smoking(smoking_str).value()}
+    // CURRENCY !! [not really currency] consider caching this
     ,db0_
         (product_name
         ,gender_
@@ -90,6 +91,7 @@ product_verifier::product_verifier
         ,mce_s_XX
         )
     ,min_age_      {db0_.query<int>(DB_MinIssAge)}
+    // CURRENCY !! [not really currency] consider caching this
     ,db_
         (product_name
         ,gender_

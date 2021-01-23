@@ -175,14 +175,17 @@ BasicValues::BasicValues
 //============================================================================
 void BasicValues::Init()
 {
-    lingo_ = lingo::read_via_cache(AddDataDir(product().datum("LingoFilename")));
-    FundData_.reset(new FundData(AddDataDir(product().datum("FundFilename"))));
-    RoundingRules_.reset
-        (new rounding_rules(AddDataDir(product().datum("RoundingFilename")))
+    // This wants to be refactored:
+    lingo_             = lingo::read_via_cache
+        (AddDataDir(product().datum("LingoFilename")));
+    FundData_          = FundData::read_via_cache
+        (AddDataDir(product().datum("FundFilename")));
+    RoundingRules_     = rounding_rules::read_via_cache
+        (AddDataDir(product().datum("RoundingFilename"))
         );
     SetRoundingFunctors();
-    StratifiedCharges_.reset
-        (new stratified_charges(AddDataDir(product().datum("TierFilename")))
+    StratifiedCharges_ = stratified_charges::read_via_cache
+        (AddDataDir(product().datum("TierFilename"))
         );
 
     SetPermanentInvariants();
