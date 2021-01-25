@@ -275,22 +275,22 @@ currency AccountValue::DoPerformPmtStrategy
             }
         case mce_pmt_mep:
             {
-            currency sa = specamt_for_7702A(0.0);
+            currency sa = specamt_for_7702A(0);
             return GetModalPremMaxNonMec(0, a_InitialMode, sa);
             }
         case mce_pmt_glp:
             {
-            currency sa = specamt_for_7702(0.0);
+            currency sa = specamt_for_7702(0);
             return GetModalPremGLP(0, a_InitialMode, sa, sa);
             }
         case mce_pmt_gsp:
             {
-            currency sa = specamt_for_7702(0.0);
+            currency sa = specamt_for_7702(0);
             return GetModalPremGSP(0, a_InitialMode, sa, sa);
             }
         case mce_pmt_corridor:
             {
-            currency sa = specamt_for_7702(0.0);
+            currency sa = specamt_for_7702(0);
             return GetModalPremCorridor(0, a_InitialMode, sa);
             }
         case mce_pmt_table:

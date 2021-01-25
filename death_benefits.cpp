@@ -49,7 +49,7 @@ death_benefits::death_benefits
     supplamt_.resize(length_);
     for(int j = 0; j < length_; ++j)
         {
-        dbopt_   [j] =                yi.DeathBenefitOption[j];
+        dbopt_   [j] =                  yi.DeathBenefitOption[j];
         specamt_ [j] = round_specamt_.c(yi.SpecifiedAmount   [j]);
         supplamt_[j] = round_specamt_.c(yi.SupplementalAmount[j]);
         }

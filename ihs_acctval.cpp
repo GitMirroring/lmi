@@ -124,7 +124,7 @@ AccountValue::AccountValue(Input const& input)
     deathbft                 = C0;         // Antediluvian.
     haswp                    = false;      // Antediluvian.
     hasadb                   = false;      // Antediluvian.
-    mlydedtonextmodalpmtdate = C0   ;      // Antediluvian.
+    mlydedtonextmodalpmtdate = C0;         // Antediluvian.
 
     set_list_bill_year_and_month();
 
