@@ -256,8 +256,6 @@ void AccountValue::SetGuarPrem()
         {
         GuarPremium = SolveGuarPremium();
         }
-    // bignum: the largest integer convertible to and from double.
-    LMI_ASSERT(GuarPremium < from_cents(1LL << 53));
     ledger_->SetGuarPremium(dblize(GuarPremium));
 }
 
@@ -428,20 +426,20 @@ void AccountValue::InitializeLife(mcenum_run_basis a_Basis)
     SurrChg_.assign(BasicValues::GetLength(), C0);
 
     // TAXATION !! Input::InforceAnnualTargetPremium should be used here.
-    double annual_target_premium = dblize(GetModalTgtPrem
+    currency annual_target_premium = GetModalTgtPrem
         (0
         ,mce_annual
         ,base_specamt(0)
-        ));
-    double sa = dblize(specamt_for_7702(0));
+        );
+    currency sa = specamt_for_7702(0);
 
     // It is at best superfluous to do this for every basis.
     // TAXATION !! Don't do that then.
     Irc7702_->Initialize7702
-        (sa
-        ,sa
+        (dblize(sa)
+        ,dblize(sa)
         ,effective_dbopt_7702(DeathBfts_->dbopt()[0], Effective7702DboRop)
-        ,annual_target_premium
+        ,dblize(annual_target_premium)
         );
 
     InvariantValues().InitGLP = Irc7702_->RoundedGLP();
@@ -647,16 +645,13 @@ void AccountValue::SetInitialValues()
     DcvWpCharge                 = 0.0;
 
     HoneymoonActive             = false;
-    // In 'master', this is
-    //   -std::numeric_limits<double>::max()
-    // which is the identity element for std::max(). Here, it's nearly
-    // the equivalent for currency::data_type; dividing it by 101 is a
-    // casual defense against commuting between dollars and cents.
+    // Identity element for std::max(), disregarding -INF and NaN.
+    // CURRENCY !! support infinities?
 #if defined USE_CURRENCY_CLASS
-    HoneymoonValue = from_cents(-std::numeric_limits<currency::data_type>::max() / 101);
+    HoneymoonValue = -from_cents(std::numeric_limits<currency::data_type>::max());
 #else  // !defined USE_CURRENCY_CLASS
     HoneymoonValue = -std::numeric_limits<double>::max();
-#endif // ! defined USE_CURRENCY_CLASS
+#endif // !defined USE_CURRENCY_CLASS
     if(mce_gen_curr == GenBasis_)
         {
         HoneymoonActive = yare_input_.HoneymoonEndorsement;
@@ -989,7 +984,7 @@ void AccountValue::set_list_bill_premium()
             );
         InvariantValues().EeListBillPremium = dblize(z.first);
         InvariantValues().ErListBillPremium = dblize(z.second);
-        InvariantValues().ListBillPremium = dblize(z.first) + dblize(z.second);
+        InvariantValues().ListBillPremium = dblize(z.first + z.second);
         }
 }
 
@@ -1027,7 +1022,7 @@ void AccountValue::set_modal_min_premium()
             );
         InvariantValues().EeModalMinimumPremium[Year] = dblize(z.first);
         InvariantValues().ErModalMinimumPremium[Year] = dblize(z.second);
-        InvariantValues().ModalMinimumPremium[Year] = dblize(z.first) + dblize(z.second);
+        InvariantValues().ModalMinimumPremium[Year] = dblize(z.first + z.second);
         }
 }
 
@@ -1105,17 +1100,6 @@ void AccountValue::SetClaims()
     YearsGrossClaims       = partial_mortality_qx()[Year] * DBReflectingCorr;
     YearsAVRelOnDeath      = partial_mortality_qx()[Year] * TotalAccountValue();
     YearsLoanRepaidOnDeath = partial_mortality_qx()[Year] * (RegLnBal + PrfLnBal);
-#if 0
-    // presumably material_difference() isn't needed at all
-    YearsDeathProceeds = material_difference
-        (YearsGrossClaims
-        ,YearsLoanRepaidOnDeath
-        );
-    YearsNetClaims = material_difference
-        (YearsGrossClaims
-        ,YearsAVRelOnDeath
-        );
-#endif // 0
     YearsDeathProceeds = material_difference
         (YearsGrossClaims
         ,YearsLoanRepaidOnDeath
@@ -1153,9 +1137,9 @@ void AccountValue::SetProjectedCoiCharge()
 
     TxSetDeathBft();
     TxSetTermAmt();
-    // presumably material_difference() isn't needed at all? um...yes, it is
+    // CURRENCY !! presumably material_difference() isn't needed at all? um...yes, it is
     double this_years_terminal_naar = material_difference
-        (dblize((DBReflectingCorr + TermDB))
+        (dblize(DBReflectingCorr + TermDB)
         ,dblize(TotalAccountValue())
         );
     this_years_terminal_naar = std::max(0.0, this_years_terminal_naar);
@@ -1310,15 +1294,6 @@ void AccountValue::FinalizeYear()
         + YearsTotalGrossIntCredited
         - YearsTotalNetIntCredited
         ;
-#if 0 // not needed--already currency
-    double notional_sep_acct_charge =
-          dblize(YearsTotalSepAcctLoad)
-        + material_difference
-            (YearsTotalGrossIntCredited
-            ,YearsTotalNetIntCredited
-            )
-        ;
-#endif // 0
     VariantValues().SepAcctCharges    [Year] = dblize(notional_sep_acct_charge);
 
     // Record dynamic interest rate in ledger object.
@@ -1383,7 +1358,6 @@ void AccountValue::FinalizeYear()
             {
             InvariantValues().InitPrem = InvariantValues().GrossPmt[Year];
             }
-#if 1
         LMI_ASSERT
             (materially_equal
                 (   InvariantValues().GrossPmt  [Year]
@@ -1391,7 +1365,6 @@ void AccountValue::FinalizeYear()
                 +   InvariantValues().ErGrossPmt[Year]
                 )
             );
-#endif // 0
         InvariantValues().Outlay[Year] =
                 InvariantValues().GrossPmt   [Year]
             -   InvariantValues().NetWD      [Year]

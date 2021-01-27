@@ -567,11 +567,10 @@ currency BasicValues::GetAnnualTgtPrem(int a_year, currency a_specamt) const
 
 void BasicValues::SetPermanentInvariants()
 {
-    // maybe implement query_into<currency>
-    MinIssSpecAmt      = round_specamt().c(database().query<int>(DB_MinIssSpecAmt     ));
-    MinIssBaseSpecAmt  = round_specamt().c(database().query<int>(DB_MinIssBaseSpecAmt ));
-    MinRenlSpecAmt     = round_specamt().c(database().query<int>(DB_MinRenlSpecAmt    ));
-    MinRenlBaseSpecAmt = round_specamt().c(database().query<int>(DB_MinRenlBaseSpecAmt));
+    MinIssSpecAmt      = round_specamt().c(database().query<double>(DB_MinIssSpecAmt     ));
+    MinIssBaseSpecAmt  = round_specamt().c(database().query<double>(DB_MinIssBaseSpecAmt ));
+    MinRenlSpecAmt     = round_specamt().c(database().query<double>(DB_MinRenlSpecAmt    ));
+    MinRenlBaseSpecAmt = round_specamt().c(database().query<double>(DB_MinRenlBaseSpecAmt));
     database().query_into(DB_NoLapseDboLvlOnly    , NoLapseDboLvlOnly);
     database().query_into(DB_NoLapseUnratedOnly   , NoLapseUnratedOnly);
     database().query_into(DB_DboChgCanIncrSpecAmt , OptChgCanIncrSA);
@@ -585,18 +584,14 @@ void BasicValues::SetPermanentInvariants()
     database().query_into(DB_TermForcedConvAge    , TermForcedConvAge);
     database().query_into(DB_TermForcedConvDur    , TermForcedConvDur);
     database().query_into(DB_ExpSpecAmtLimit      , ExpPerKLimit);
-// NO! ExpPerKLimit = database().query<int>(DB_ExpSpecAmtLimit);
     database().query_into(DB_MinPremType          , MinPremType);
     database().query_into(DB_TgtPremType          , TgtPremType);
     database().query_into(DB_TgtPremFixedAtIssue  , TgtPremFixedAtIssue);
-    TgtPremMonthlyPolFee = round_gross_premium().c(database().query<int>(DB_TgtPremMonthlyPolFee));
+    TgtPremMonthlyPolFee = round_gross_premium().c(database().query<double>(DB_TgtPremMonthlyPolFee));
     // Assertion: see comments on GetModalPremTgtFromTable().
     LMI_ASSERT(C0 == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
     database().query_into(DB_CurrCoiTable0Limit   , CurrCoiTable0Limit);
     database().query_into(DB_CurrCoiTable1Limit   , CurrCoiTable1Limit);
-// NO!
-//  CurrCoiTable0Limit   = database().query<int>(DB_CurrCoiTable0Limit  );
-//  CurrCoiTable1Limit   = database().query<int>(DB_CurrCoiTable1Limit  );
     LMI_ASSERT(0.0                <= CurrCoiTable0Limit);
     LMI_ASSERT(CurrCoiTable0Limit <= CurrCoiTable1Limit);
     database().query_into(DB_CoiInforceReentry    , CoiInforceReentry);
@@ -612,11 +607,8 @@ void BasicValues::SetPermanentInvariants()
     database().query_into(DB_AdbLimit             , AdbLimit);
     database().query_into(DB_WpLimit              , WpLimit);
     database().query_into(DB_SpecAmtLoadLimit     , SpecAmtLoadLimit);
-//  AdbLimit         = database().query<int>(DB_AdbLimit        );
-//  WpLimit          = database().query<int>(DB_WpLimit         );
-//  SpecAmtLoadLimit = database().query<int>(DB_SpecAmtLoadLimit);
-    MinWD            = round_withdrawal().c(database().query<int>(DB_MinWd));
-    WDFee            = round_withdrawal().c(database().query<int>(DB_WdFee));
+    MinWD = round_withdrawal().c(database().query<double>(DB_MinWd));
+    WDFee = round_withdrawal().c(database().query<double>(DB_WdFee));
     database().query_into(DB_WdFeeRate            , WDFeeRate);
     database().query_into(DB_AllowChangeToDbo2    , AllowChangeToDBO2);
     database().query_into(DB_AllowSpecAmtIncr     , AllowSAIncr);
@@ -1157,6 +1149,10 @@ std::pair<double,double> BasicValues::approx_mly_ded
     if(yare_input_.AccidentalDeathBenefit)
         {
         double const r = MortalityRates_->AdbRates()[year];
+        // CURRENCY !! Here and elsewhere in this file, consider
+        // letting currency objects assume infinite values--so that
+        // 'AdbLimit' could be of currency type, and dblize() would
+        // not be needed.
         mly_ded += r * std::min(dblize(specamt), AdbLimit);
         }
 

@@ -486,8 +486,6 @@ void AccountValue::PerformSpecAmtStrategy()
             }
         }
 
-    SA = round_specamt().c(SA); // already rounded
-
     for(int j = 0; j < BasicValues::GetLength(); ++j)
         {
         InvariantValues().SpecAmt[j] = dblize(SA);
@@ -545,7 +543,8 @@ void AccountValue::TxOptionChange()
             alarum() << "Case " << YearsDBOpt << " not found." << LMI_FLUSH;
             }
         }
-    ActualSpecAmt = round_specamt().c(ActualSpecAmt); // already rounded
+    // AV normally rounded to cents, but specamt perhaps to dollars.
+    ActualSpecAmt = round_specamt().c(ActualSpecAmt);
 
     // Carry the new spec amt forward into all future years.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
@@ -758,10 +757,7 @@ void AccountValue::TxSetDeathBft()
         case mce_option2:
             // Option 2: specamt plus AV, or corridor times AV if greater.
             // Negative AV doesn't decrease death benefit.
-            deathbft = std::max
-                (ActualSpecAmt + std::max(C0, AV)
-                ,corr
-                );
+            deathbft = std::max(ActualSpecAmt + std::max(C0, AV), corr);
             break;
         case mce_rop: // fall through
         case mce_mdb: // fall through
@@ -771,7 +767,7 @@ void AccountValue::TxSetDeathBft()
             }
         }
 
-    deathbft = round_death_benefit().c(deathbft); // already rounded
+    deathbft = round_death_benefit().c(deathbft);
 
     // SOMEDAY !! Accumulate average death benefit for profit testing here.
 }
@@ -783,8 +779,7 @@ void AccountValue::TxSetCoiCharge()
     TxSetDeathBft();
 
     // Negative AV doesn't increase NAAR.
-    NAAR = deathbft * mlyguarv - dblize(AVUnloaned + AVRegLn + AVPrfLn);
-    NAAR = round_naar()(NAAR);
+    NAAR = round_naar()(deathbft * mlyguarv - dblize(AVUnloaned + AVRegLn + AVPrfLn));
 
     CoiCharge = round_coi_charge().c(NAAR * YearsCoiRate0);
 }
@@ -797,8 +792,7 @@ void AccountValue::TxSetRiderDed()
     if(haswp)
         {
         WpCharge = round_rider_charges().c
-            (
-                YearsWpRate
+            (   YearsWpRate
             *   (CoiCharge + YearsMonthlyPolicyFee + AdbCharge)
             );
         }
@@ -806,7 +800,11 @@ void AccountValue::TxSetRiderDed()
     AdbCharge = C0;
     if(hasadb)
         {
-        AdbCharge = round_rider_charges().c(YearsAdbRate * std::min(500000.0, dblize(ActualSpecAmt)));
+        AdbCharge = round_rider_charges().c
+            ( YearsAdbRate
+            // IHS !! Icky manifest constant--lmi uses a database entity.
+            * std::min(from_cents(50000000), ActualSpecAmt)
+            );
         }
 }
 
@@ -828,8 +826,7 @@ void AccountValue::TxCreditInt()
     if(C0 < AVUnloaned)
         {
         // IHS !! Each interest increment is rounded separately in lmi.
-        currency z = round_interest_credit().c(AVUnloaned * YearsGenAcctIntRate);
-        AVUnloaned += z;
+        AVUnloaned += round_interest_credit().c(AVUnloaned * YearsGenAcctIntRate);
         }
     // Loaned account value cannot be negative.
     LMI_ASSERT(C0 <= AVRegLn + AVPrfLn);
@@ -920,7 +917,7 @@ void AccountValue::TxTakeWD()
 // IHS !!            ActualSpecAmt = std::min(ActualSpecAmt, deathbft - wd);
             ActualSpecAmt -= wd;
             ActualSpecAmt = std::max(ActualSpecAmt, MinSpecAmt);
-            ActualSpecAmt = round_specamt().c(ActualSpecAmt); // already rounded
+            ActualSpecAmt = round_specamt().c(ActualSpecAmt);
             // IHS !! If WD causes AV < min AV, do we:
             //   reduce the WD?
             //   lapse the policy?
@@ -972,11 +969,11 @@ void AccountValue::TxTakeLoan()
     // If maximum exceeded...limit it.
     // IHS !! For solves, the lmi branch uses an 'ullage' concept.
     double max_loan =
-          dblize(AVUnloaned) * 0.9    // IHS !! Icky manifest constant--lmi uses a database entity.
+          AVUnloaned * 0.9 // IHS !! Icky manifest constant--lmi uses a database entity.
         // - surrchg
         + dblize(AVRegLn + AVPrfLn)
-        - dblize(RegLnBal) * (std::pow((1.0 + YearsRegLnIntDueRate), 12 - Month) - 1.0)
-        - dblize(PrfLnBal) * (std::pow((1.0 + YearsPrfLnIntDueRate), 12 - Month) - 1.0)
+        - RegLnBal * (std::pow((1.0 + YearsRegLnIntDueRate), 12 - Month) - 1.0)
+        - PrfLnBal * (std::pow((1.0 + YearsPrfLnIntDueRate), 12 - Month) - 1.0)
         - dblize(mlydedtonextmodalpmtdate)
         ;
     // Interest adjustment: d upper n where n is # months remaining in year.

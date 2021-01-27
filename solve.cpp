@@ -98,8 +98,7 @@ currency SolveTest()
             );
         }
 
-// CURRENCY !! Cents in ledger will make rounding unnecessary.
-//  currency z {ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]};
+    // CURRENCY !! Cents in ledger will make rounding unnecessary.
     currency z = round_to_cents.c(ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]);
     if(Negative < C0)
         z = std::min(z, Negative);
@@ -158,7 +157,6 @@ currency SolveTest()
 
 //============================================================================
 inline static double SolveSpecAmt(double CandidateValue)
-//inline static double SolveSpecAmt(currency CandidateValue)
 {
 // IHS !! Change surrchg when SA changes?
     That->SolveSetSpecAmt(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
@@ -167,7 +165,6 @@ inline static double SolveSpecAmt(double CandidateValue)
 
 //============================================================================
 inline static double SolvePrem(double CandidateValue)
-//inline static double SolvePrem(currency CandidateValue)
 {
     That->SolveSetPmts(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : dblize(SolveTest());
@@ -175,7 +172,6 @@ inline static double SolvePrem(double CandidateValue)
 
 //============================================================================
 inline static double SolveLoan(double CandidateValue)
-//inline static double SolveLoan(currency CandidateValue)
 {
     That->SolveSetLoans(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : dblize(SolveTest());
@@ -183,7 +179,6 @@ inline static double SolveLoan(double CandidateValue)
 
 //============================================================================
 inline static double SolveWD(double CandidateValue)
-//inline static double SolveWD(currency CandidateValue)
 {
     That->SolveSetWDs(round_to_cents.c(CandidateValue), ThatSolveBegYear, ThatSolveEndYear);
     return only_set_values ? 0.0 : dblize(SolveTest());
@@ -265,7 +260,6 @@ currency AccountValue::Solve()
         }
 
     double(*SolveFn)(double)     = nullptr;
-//  double(*SolveFn)(currency)   = nullptr;
     double           LowerBound  = 0.0;
     double           UpperBound  = 0.0;
     root_bias        Bias        = bias_higher;
@@ -358,8 +352,8 @@ currency AccountValue::Solve()
     // generate or analyze account values. This global variable is a
     // kludge, but so is 'That'; a function object is wanted instead.
     only_set_values = !Solving;
-    currency const solution_cents = round_to_cents.c(Solution.first);
 
+    currency const solution_cents = round_to_cents.c(Solution.first);
     SolveFn(dblize(solution_cents));
     return solution_cents;
 }

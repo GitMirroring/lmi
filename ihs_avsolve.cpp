@@ -69,7 +69,7 @@ class SolveHelper
     // or at least to make this function take a 'currency' argument.
     double operator()(double a_CandidateValue)
         {
-// CURRENCY !! Consider using zero<currency> instead of double.
+// CURRENCY !! Consider using decimal_root<currency> instead of double.
         return dblize(av.SolveTest(av.round_minutiae().c(a_CandidateValue)));
         }
 };
@@ -221,7 +221,6 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
     // counters and iterators--it's one past the end--but indexing
     // must decrement it.
     // CURRENCY !! Cents in ledger will make rounding unnecessary.
-//  currency value {VariantValues().CSVNet[SolveTargetDuration_ - 1]};
     currency value = round_minutiae().c(VariantValues().CSVNet[SolveTargetDuration_ - 1]);
     if(mce_solve_for_target_naar == SolveTarget_)
         {
@@ -251,8 +250,8 @@ currency AccountValue::SolveTest(currency a_CandidateValue)
 
     if(mce_solve_for_non_mec == SolveTarget_)
         {
-        static const currency C1 = from_cents(100); // One hundred cents.
-        return InvariantValues().IsMec ? -C1 : C1;
+        static const currency C100 = from_cents(100); // one dollar
+        return InvariantValues().IsMec ? -C100 : C100;
         }
 
     return value - SolveTargetCsv_;
@@ -379,11 +378,13 @@ currency AccountValue::Solve
             // Generally, base and term are independent, and it is
             // the base specamt that's being solved for here, so set
             // the minimum as though there were no term.
-            lower_bound = dblize(minimum_specified_amount
-                (  0 == SolveBeginYear_
-                && yare_input_.EffectiveDate == yare_input_.InforceAsOfDate
-                ,false
-                ));
+            lower_bound = dblize
+                (minimum_specified_amount
+                    (  0 == SolveBeginYear_
+                    && yare_input_.EffectiveDate == yare_input_.InforceAsOfDate
+                    ,false
+                    )
+                );
             }
             break;
         case mce_solve_ee_prem:

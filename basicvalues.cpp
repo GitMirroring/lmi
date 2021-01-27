@@ -119,14 +119,9 @@ void BasicValues::Init()
     PremiumTax_    .reset(new premium_tax    (PremiumTaxState_, database()));
     Loads_         .reset(new Loads(database(), IsSubjectToIllustrationReg()));
 
-//  database().query_into(DB_MinSpecAmt, MinSpecAmt);
-//  database().query_into(DB_MinWd     , MinWD     );
-//  database().query_into(DB_WdFee     , WDFee     );
-//  database().query_into(DB_WdFeeRate , WDFeeRate );
-    MinSpecAmt = round_specamt   ().c(database().query<int>(DB_MinSpecAmt));
-    MinWD      = round_withdrawal().c(database().query<int>(DB_MinWd     ));
-    WDFee      = round_withdrawal().c(database().query<int>(DB_WdFee     ));
-//  WDFeeRate  = database().query<int>(DB_WdFeeRate ); // no, this line looks wrong
+    MinSpecAmt = round_specamt   ().c(database().query<double>(DB_MinSpecAmt));
+    MinWD      = round_withdrawal().c(database().query<double>(DB_MinWd     ));
+    WDFee      = round_withdrawal().c(database().query<double>(DB_WdFee     ));
     database().query_into(DB_WdFeeRate , WDFeeRate );
 
 // The antediluvian branch leaves FundData_, StratifiedCharges_, and

@@ -151,7 +151,6 @@ void AccountValue::DoMonthDR()
 //          + std::max(0.0, ExpRatReserve) // This would be added if it existed.
         );
 // TODO ?? TAXATION !! Use CashValueFor7702() instead?
-    // Not already rounded by class Irc7702A.
     double max_necessary_premium = Irc7702A_->MaxNecessaryPremium
         (Dcv
         ,dblize(AnnualTargetPrem)
@@ -161,7 +160,7 @@ void AccountValue::DoMonthDR()
         );
 // TAXATION !! Should round here, but need to investigate regressions.
 //  max_necessary_premium = round_max_premium()(max_necessary_premium);
-    // Already rounded by class Irc7702A.
+    // CURRENCY !! already rounded by class Irc7702A--appropriately?
     double max_non_mec_premium = Irc7702A_->MaxNonMecPremium
         (Dcv
         ,dblize(AnnualTargetPrem)
@@ -191,7 +190,7 @@ void AccountValue::DoMonthDR()
         {
         Irc7702A_->UpdatePmt7702A
             (Dcv
-            ,-dblize(NetWD) // TAXATION !! This should be gross, not net.
+            ,dblize(-NetWD) // TAXATION !! This should be gross, not net.
             ,false
             ,dblize(AnnualTargetPrem)
             ,YearsTotLoadTgtLowestPremtax
@@ -205,34 +204,22 @@ void AccountValue::DoMonthDR()
         {
         gross_1035 = External1035Amount + Internal1035Amount;
         }
-    double necessary_premium = std::min // round?
-        (material_difference // round?
+    // CURRENCY !! currency is immune to catastrophic cancellation
+    double necessary_premium = std::min
+        // CURRENCY !! Wouldn't simple subtraction do, for currency?
+        (material_difference
             (dblize(GrossPmts[Month])
             ,dblize(gross_1035)
             )
         ,max_necessary_premium
         );
-    double unnecessary_premium = material_difference // round?
+    // CURRENCY !! Wouldn't simple subtraction do, for currency?
+    double unnecessary_premium = material_difference
         (dblize(GrossPmts[Month])
         ,dblize(gross_1035) + necessary_premium
         );
-//  NetMaxNecessaryPremium
-//  GrossMaxNecessaryPremium
     NecessaryPremium   = round_minutiae().c(necessary_premium  );
     UnnecessaryPremium = round_minutiae().c(unnecessary_premium);
-    if(necessary_premium < 0.0 || unnecessary_premium < 0.0)
-        warning()
-//          << GrossPmts[Month] << " GrossPmts[Month]\n"
-//          << gross_1035 << " gross_1035\n"
-//          << GrossPmts[Month] - gross_1035 << " GrossPmts[Month] - gross_1035\n"
-            << necessary_premium << " necessary_premium\n"
-            << unnecessary_premium << " unnecessary_premium\n"
-            << Year << " Year\n"
-            << Month << " Month\n"
-//          << z << " z\n"
-            << LMI_FLUSH
-            ;
-
     // It is crucial to accept necessary premium before processing a
     // material change, so that the correct DCV is used.
     TxRecognizePaymentFor7702A(NecessaryPremium, false);
@@ -255,7 +242,6 @@ void AccountValue::DoMonthDR()
         );
     LMI_ASSERT(0.0 <= Dcv);
 
-//  UnnecessaryPremium = unnecessary_premium; // moved up
     TxRecognizePaymentFor7702A(UnnecessaryPremium, true);
     TxAcceptPayment(UnnecessaryPremium);
 
@@ -305,6 +291,7 @@ void AccountValue::process_payment(currency payment)
     double er_proportion = 0.0;
     if(C0 != gross_non_1035_pmts)
         {
+        // CURRENCY !! more efficient: currency / currency --> double
         er_proportion = ErGrossPmts[Month] / dblize(gross_non_1035_pmts);
         }
 
@@ -356,7 +343,7 @@ void AccountValue::process_payment(currency payment)
 // portions of unloaned account value according to input allocations.
 void AccountValue::IncrementAVProportionally(currency increment)
 {
-    increment = round_minutiae().c(increment); // already rounded?
+    increment = round_minutiae().c(increment); // CURRENCY !! already rounded?
     currency genacct_increment = round_minutiae().c(increment * GenAcctPaymentAllocation);
     AVGenAcct += genacct_increment;
     AVSepAcct += increment - genacct_increment;
@@ -441,10 +428,13 @@ void AccountValue::process_distribution(currency decrement)
 
 void AccountValue::DecrementAVProportionally(currency decrement)
 {
-    decrement = round_minutiae().c(decrement); // already rounded?
+    decrement = round_minutiae().c(decrement); // CURRENCY !! already rounded?
 
-//  if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+#if defined USE_CURRENCY_CLASS
     if(decrement == AVGenAcct + AVSepAcct)
+#else  // !defined USE_CURRENCY_CLASS
+    if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+#endif // !defined USE_CURRENCY_CLASS
         {
         AVGenAcct = C0;
         AVSepAcct = C0;
@@ -453,8 +443,9 @@ void AccountValue::DecrementAVProportionally(currency decrement)
 
     double general_account_proportion  = 0.0;
     double separate_account_proportion = 0.0;
-    double general_account_nonnegative_assets  = std::max(0.0, dblize(AVGenAcct));
-    double separate_account_nonnegative_assets = std::max(0.0, dblize(AVSepAcct));
+    // CURRENCY !! more efficient: currency / currency --> double
+    double general_account_nonnegative_assets  = dblize(std::max(C0, AVGenAcct));
+    double separate_account_nonnegative_assets = dblize(std::max(C0, AVSepAcct));
     if
         (  0.0 == general_account_nonnegative_assets
         && 0.0 == separate_account_nonnegative_assets
@@ -511,8 +502,11 @@ void AccountValue::DecrementAVProgressively
     ,oenum_increment_account_preference preferred_account
     )
 {
-//  if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+#if defined USE_CURRENCY_CLASS
     if(decrement == AVGenAcct + AVSepAcct)
+#else  // !defined USE_CURRENCY_CLASS
+    if(materially_equal(decrement, AVGenAcct + AVSepAcct))
+#endif // !defined USE_CURRENCY_CLASS
         {
         AVGenAcct = C0;
         AVSepAcct = C0;
@@ -567,7 +561,7 @@ void AccountValue::TxExch1035()
         // Illustration-reg guaranteed premium ignores GPT limit.
         if(!SolvingForGuarPremium)
             {
-            // Maybe this should return the modified value instead of altering the argument.
+            // CURRENCY !! return modified value instead of altering argument
             double z = dblize(GrossPmts[Month]);
             Irc7702_->ProcessGptPmt(Year, z);
             GrossPmts[Month] = round_gross_premium().c(z);
@@ -627,8 +621,7 @@ void AccountValue::TxExch1035()
 
     CumPmts += GrossPmts[Month];
     TaxBasis += round_minutiae().c
-        (
-          yare_input_.External1035ExchangeTaxBasis
+        ( yare_input_.External1035ExchangeTaxBasis
         + yare_input_.Internal1035ExchangeTaxBasis
         );
 
@@ -731,7 +724,7 @@ currency AccountValue::minimum_specified_amount(bool issuing_now, bool term_ride
 // Make sure ActualSpecAmt is never less than minimum specamt.
 void AccountValue::ChangeSpecAmtBy(currency delta)
 {
-    delta = round_specamt().c(delta); // already rounded?
+    delta = round_specamt().c(delta); // CURRENCY !! already rounded?
     double term_proportion = 0.0;
     currency const old_total_specamt = ActualSpecAmt + TermSpecAmt;
     // Adjust term here only if it's formally a rider.
@@ -746,6 +739,7 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
                 break;
             case mce_adjust_both:
                 {
+                // CURRENCY !! more efficient: currency / currency --> double
                 term_proportion = TermSpecAmt / dblize(old_total_specamt);
                 }
                 break;
@@ -789,11 +783,9 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
 
     // If specamt would be reduced below the minimum (e.g., by a large
     // withdrawal), then force it to the minimum.
-    ActualSpecAmt =
-        (std::max
-            (ActualSpecAmt
-            ,minimum_specified_amount(0 == Year && 0 == Month, TermRiderActive)
-            )
+    ActualSpecAmt = std::max
+        (ActualSpecAmt
+        ,minimum_specified_amount(0 == Year && 0 == Month, TermRiderActive)
         );
 
     // Carry the new specamt forward into all future years.
@@ -824,16 +816,14 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
 
 void AccountValue::ChangeSupplAmtBy(currency delta)
 {
-    delta = round_specamt().c(delta); // already rounded?
+    delta = round_specamt().c(delta); // CURRENCY !! already rounded?
     TermSpecAmt += delta;
 
-    TermSpecAmt = std::max
-        (TermSpecAmt
-        ,C0 // No minimum other than zero is defined.
-        );
-    // At least for now, there is no effect on surrender charges.
+    // No minimum other than zero is defined.
+    TermSpecAmt = std::max(TermSpecAmt, C0);
 
     // Carry the new supplemental amount forward into all future years.
+    // At least for now, there is no effect on surrender charges.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
         {
         InvariantValues().TermSpecAmt[j] = dblize(TermSpecAmt);
@@ -1008,7 +998,7 @@ void AccountValue::TxSpecAmtChange()
                 (ActualSpecAmt
                 ,minimum_specified_amount(0 == Year && 0 == Month, TermRiderActive)
                 );
-            ActualSpecAmt = round_specamt().c(ActualSpecAmt); // already rounded?
+            ActualSpecAmt = round_specamt().c(ActualSpecAmt); // CURRENCY !! already rounded?
             InvariantValues().SpecAmt[j] = ActualSpecAmt;
             if(!TermIsNotRider)
                 {
@@ -1128,10 +1118,15 @@ void AccountValue::TxTestGPT()
     // TAXATION !! This assumes the term rider can be treated as death benefit;
     // use 'TermIsDbFor7702'.
     bool adj_event =
-            (
-                OldSA != ActualSpecAmt + TermSpecAmt
+#if defined USE_CURRENCY_CLASS
+            (   OldSA != ActualSpecAmt + TermSpecAmt
             &&  OldDB != DBReflectingCorr + TermDB
             )
+#else  // !defined USE_CURRENCY_CLASS
+            (   !materially_equal(OldSA, ActualSpecAmt + TermSpecAmt)
+            &&  !materially_equal(OldDB, DBReflectingCorr + TermDB)
+            )
+#endif // !defined USE_CURRENCY_CLASS
         ||  old_dbopt != new_dbopt
         ;
     if(adj_event)
@@ -1152,7 +1147,7 @@ void AccountValue::TxTestGPT()
             );
         }
 
-    // Already rounded by class Irc7702.
+    // CURRENCY !! already rounded by class Irc7702--appropriately?
     GptForceout = round_minutiae().c(Irc7702_->Forceout());
     // TODO ?? TAXATION !! On other bases, nothing is forced out, and payments aren't limited.
     process_distribution(GptForceout);
@@ -1223,16 +1218,6 @@ void AccountValue::TxAscertainDesiredPayment()
         return;
         }
 
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
-        warning()
-            << GrossPmts[Month] << " GrossPmts[Month]\n"
-            << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
-            << EeGrossPmts[Month] << " EeGrossPmts[Month]\n"
-            << ErGrossPmts[Month] << " ErGrossPmts[Month]\n"
-            << Year << " Year\n"
-            << Month << " Month\n"
-            << LMI_FLUSH
-            ;
     assert_pmts_add_up(__FILE__, __LINE__, Month);
 
     currency eepmt = C0;
@@ -1242,6 +1227,7 @@ void AccountValue::TxAscertainDesiredPayment()
         // Illustration-reg guaranteed premium ignores GPT limit.
         if(!SolvingForGuarPremium)
             {
+            // CURRENCY !! return modified value instead of altering argument
             double z = dblize(eepmt);
             Irc7702_->ProcessGptPmt(Year, z);
             eepmt = round_gross_premium().c(z);
@@ -1257,6 +1243,7 @@ void AccountValue::TxAscertainDesiredPayment()
         // Illustration-reg guaranteed premium ignores GPT limit.
         if(!SolvingForGuarPremium)
             {
+            // CURRENCY !! return modified value instead of altering argument
             double z = dblize(erpmt);
             Irc7702_->ProcessGptPmt(Year, z);
             erpmt = round_gross_premium().c(z);
@@ -1265,18 +1252,10 @@ void AccountValue::TxAscertainDesiredPayment()
         GrossPmts  [Month] += erpmt;
         }
 
-    if(GrossPmts[Month] != EeGrossPmts[Month] + ErGrossPmts[Month])
-        warning()
-            << GrossPmts[Month] << " GrossPmts[Month]\n"
-            << EeGrossPmts[Month] + ErGrossPmts[Month] << " EeGrossPmts[Month] + ErGrossPmts[Month]\n"
-            << EeGrossPmts[Month] << " EeGrossPmts[Month]\n"
-            << ErGrossPmts[Month] << " ErGrossPmts[Month]\n"
-            << Year << " Year\n"
-            << Month << " Month\n"
-            << LMI_FLUSH
-            ;
     assert_pmts_add_up(__FILE__, __LINE__, Month);
-    // bignum: the largest integer convertible to and from double.
+    // CURRENCY !! is this useful?
+    // bignum: the largest integer convertible to and from double
+    // such that incrementing it by one loses that property.
     LMI_ASSERT(GrossPmts[Month] < from_cents(1LL << 53));
 
     if(0 == Year && 0 == Month)
@@ -1284,6 +1263,7 @@ void AccountValue::TxAscertainDesiredPayment()
         // Illustration-reg guaranteed premium ignores GPT limit.
         if(!SolvingForGuarPremium)
             {
+            // CURRENCY !! return modified value instead of altering argument
             double z = dblize(Dumpin);
             Irc7702_->ProcessGptPmt(Year, z);
             Dumpin = round_gross_premium().c(z);
@@ -1322,6 +1302,8 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
             gross_1035 = External1035Amount + Internal1035Amount;
             }
         currency gross_pmt_without_1035 = GrossPmts[Month] - gross_1035;
+        // CURRENCY !! support infinities?
+//      gross_pmt_without_1035 = std::min(gross_pmt_without_1035, a_maxpmt);
         gross_pmt_without_1035 = round_gross_premium().c(std::min(dblize(gross_pmt_without_1035), a_maxpmt));
         // TODO ?? For now at least, reduce employee premium first.
         progressively_limit
@@ -1404,14 +1386,6 @@ void AccountValue::TxAcceptPayment(currency a_pmt)
         return;
         }
 
-    if(a_pmt < C0)
-        warning()
-            << a_pmt << " a_pmt\n"
-            << Year << " Year\n"
-            << Month << " Month\n"
-//          << z << " z\n"
-            << LMI_FLUSH
-            ;
     LMI_ASSERT(C0 <= a_pmt);
     // Internal 1035 exchanges may be exempt from premium tax; they're
     // handled elsewhere, so here the exempt amount is always zero.
@@ -1520,7 +1494,6 @@ currency AccountValue::GetPremLoad
         ;
     LMI_ASSERT(0.0 <= sum_of_separate_loads);
 
-#if 1
     double total_load =
           target_portion * YearsTotLoadTgt
         + excess_portion * YearsTotLoadExc
@@ -1530,7 +1503,7 @@ currency AccountValue::GetPremLoad
         (   PremiumTax_->is_tiered()
         ||  materially_equal(total_load, sum_of_separate_loads)
         );
-#endif // 0
+
     return round_net_premium().c(sum_of_separate_loads);
 }
 
@@ -1597,18 +1570,16 @@ void AccountValue::TxSetBOMAV()
             LMI_ASSERT(C0 == term_specamt(0));
             }
         LMI_ASSERT(yare_input_.InforceSpecAmtLoadBase <= SpecAmtLoadLimit);
-        SpecAmtLoadBase = round_specamt().c
-            (
-            std::min
-                (   SpecAmtLoadLimit
-                ,   (0 == Year && 0 == Month)
-                    ? dblize(std::max
-                        (term_specamt(0) + base_specamt(0)
-                        ,round_death_benefit().c(NetPmts[0] * YearsCorridorFactor)
-                        ))
-                    : yare_input_.InforceSpecAmtLoadBase
+        SpecAmtLoadBase =
+            (0 == Year && 0 == Month)
+            ? std::max
+                (term_specamt(0) + base_specamt(0)
+                ,round_specamt().c(NetPmts[0] * YearsCorridorFactor)
                 )
-            );
+            : round_specamt().c(yare_input_.InforceSpecAmtLoadBase)
+            ;
+        // CURRENCY !! support infinities?
+        SpecAmtLoadBase = round_specamt().c(std::min(dblize(SpecAmtLoadBase), SpecAmtLoadLimit));
         }
 
     // These assignments must happen every month.
@@ -1723,7 +1694,7 @@ void AccountValue::TxSetDeathBft()
     DB7702A = DBReflectingCorr + TermDB;
 
     DcvDeathBft = std::max
-        (dblize(DBIgnoringCorr)
+        (   dblize(DBIgnoringCorr)
         ,   (
                 YearsCorridorFactor
             *   (   Dcv
@@ -1945,11 +1916,13 @@ void AccountValue::TxSetRiderDed()
                     YearsWpRate
                     *   (
                             DcvCoiCharge
-                        +   dblize(MonthsPolicyFees)
-                        +   dblize(SpecAmtLoad)
-                        +   dblize(AdbCharge)
-                        +   dblize(SpouseRiderCharge)
-                        +   dblize(ChildRiderCharge)
+                        +   dblize
+                            ( MonthsPolicyFees
+                            + SpecAmtLoad
+                            + AdbCharge
+                            + SpouseRiderCharge
+                            + ChildRiderCharge
+                            )
                         +   DcvTermCharge
                         );
                 }
@@ -2040,16 +2013,12 @@ void AccountValue::TxTestHoneymoonForExpiration()
     if(HoneymoonValue <= C0 || HoneymoonValue < csv_ignoring_loan)
         {
         HoneymoonActive = false;
-        // In 'master', this is
-        //   -std::numeric_limits<double>::max()
-        // which is the identity element for std::max(). Here, it's nearly
-        // the equivalent for currency::data_type; dividing it by 101 is a
-        // casual defense against commuting between dollars and cents.
 #if defined USE_CURRENCY_CLASS
-        HoneymoonValue  = from_cents(-std::numeric_limits<currency::data_type>::max() / 101);
+        // CURRENCY !! support infinities?
+        HoneymoonValue = -from_cents(std::numeric_limits<currency::data_type>::max());
 #else  // !defined USE_CURRENCY_CLASS
         HoneymoonValue = -std::numeric_limits<double>::max();
-#endif // ! defined USE_CURRENCY_CLASS
+#endif // !defined USE_CURRENCY_CLASS
         }
 }
 
@@ -2063,6 +2032,7 @@ void AccountValue::TxTakeSepAcctLoad()
 {
     if(SepAcctLoadIsDynamic)
         {
+        // CURRENCY !! should class stratified_charges use currency?
         double stratified_load = StratifiedCharges_->stratified_sepacct_load
             (GenBasis_
             ,dblize(AssetsPostBom)
@@ -2098,7 +2068,7 @@ void AccountValue::TxTakeSepAcctLoad()
         }
 
     SepAcctLoad = round_interest_credit().c(YearsSepAcctLoadRate * AVSepAcct);
-    // Does this seem right? Mightn't it take a sepacct load from the genacct?
+    // CURRENCY !! Does this seem right? Mightn't it take a sepacct load from the genacct?
     process_deduction(SepAcctLoad);
     YearsTotalSepAcctLoad += SepAcctLoad;
     Dcv -= dblize(SepAcctLoad);
@@ -2356,20 +2326,21 @@ currency AccountValue::anticipated_deduction
 
 void AccountValue::SetMaxWD()
 {
-    double max_wd =
-          AVGenAcct * MaxWdGenAcctValMult
-        + AVSepAcct * MaxWdSepAcctValMult
-        + dblize(AVRegLn  + AVPrfLn)
-        - dblize(RegLnBal + PrfLnBal)
-        - dblize(anticipated_deduction(MaxWDDed_))
-        - dblize(std::max(C0, SurrChg()))
+    MaxWD =
+          round_withdrawal().c
+            ( AVGenAcct * MaxWdGenAcctValMult
+            + AVSepAcct * MaxWdSepAcctValMult
+            )
+        + (AVRegLn  + AVPrfLn)
+        - (RegLnBal + PrfLnBal)
+        - anticipated_deduction(MaxWDDed_)
+        - std::max(C0, SurrChg())
         ;
-    if(max_wd < dblize(MinWD))
+    if(MaxWD < MinWD)
         {
-        max_wd = 0.0;
+        MaxWD = C0;
         }
-    max_wd = std::max(0.0, max_wd);
-    MaxWD = round_withdrawal().c(max_wd);
+    MaxWD = std::max(C0, MaxWD);
 }
 
 /// Take a withdrawal.
@@ -2540,13 +2511,14 @@ void AccountValue::TxTakeWD()
         return;
         }
 
-    GrossWD = round_withdrawal().c(dblize(NetWD) + std::min(dblize(WDFee), NetWD * WDFeeRate));
+    GrossWD = NetWD + std::min(WDFee, round_withdrawal().c(NetWD * WDFeeRate));
 
     // Free partial surrenders: for instance, the first 20% of account
     // value might be withdrawn each policy year free of surrender
     // charge. This would become more complicated if we maintained
     // distinct surrender-charge layers.
 
+    // CURRENCY !! more efficient: currency / currency --> double
     double surrchg_proportion = SurrChg_[Year] / dblize(csv);
     currency non_free_wd = GrossWD;
     if(0.0 != FreeWDProportion[Year])
@@ -2646,7 +2618,7 @@ void AccountValue::TxTakeWD()
             {
             // TODO ?? TAXATION !! What if reference argument
             // 'premiums_paid_increment' is modified?
-            double premiums_paid_increment = 0.0 - dblize(GrossWD);
+            double premiums_paid_increment = -dblize(GrossWD);
             Irc7702_->ProcessGptPmt(Year, premiums_paid_increment);
             }
         }
@@ -2848,8 +2820,11 @@ void AccountValue::TxTestLapse()
             (       NoLapseMinAge <= Year + BasicValues::GetIssueAge()
                 &&  NoLapseMinDur <= Year
             ||      CumPmts < CumNoLapsePrem
-//              &&  !materially_equal(CumPmts, CumNoLapsePrem)
-                &&  CumPmts != CumNoLapsePrem
+#if defined USE_CURRENCY_CLASS
+            // x<y --> x<>y for x,y integral
+#else  // !defined USE_CURRENCY_CLASS
+                &&  !materially_equal(CumPmts, CumNoLapsePrem)
+#endif // !defined USE_CURRENCY_CLASS
             )
             {
             NoLapseActive = false;
