@@ -779,7 +779,7 @@ void AccountValue::TxSetCoiCharge()
     TxSetDeathBft();
 
     // Negative AV doesn't increase NAAR.
-    NAAR = round_naar()(deathbft * mlyguarv - dblize(AVUnloaned + AVRegLn + AVPrfLn));
+    NAAR = round_naar().c(deathbft * mlyguarv - dblize(AVUnloaned + AVRegLn + AVPrfLn));
 
     CoiCharge = round_coi_charge().c(NAAR * YearsCoiRate0);
 }
