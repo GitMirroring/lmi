@@ -66,11 +66,6 @@
 //============================================================================
 BasicValues::BasicValues(Input const& input)
     :yare_input_         (input)
-//  ,product_            (yare_input_.ProductName)
-// Safe to dereference?
-//  ,product_            (*product_data::read_via_cache(yare_input_.ProductName))
-//  ,product_            (*product_data::read_via_cache(filename_from_product_name(yare_input_.ProductName)))
-    // Throw if null?
     ,product_            (product_data::read_via_cache(filename_from_product_name(yare_input_.ProductName)))
     ,database_           (yare_input_)
     ,DefnLifeIns_        {mce_cvat}
@@ -103,10 +98,6 @@ BasicValues::BasicValues
     // TODO ?? Need loan rate type here?
     )
     :yare_input_         (Input{})
-//  ,product_            (a_ProductName)
-// Safe to dereference?
-//  ,product_            (*product_data::read_via_cache(filename_from_product_name(a_ProductName)))
-    // Throw if null?
     ,product_            (product_data::read_via_cache(filename_from_product_name(a_ProductName)))
     ,database_
         (a_ProductName
@@ -181,12 +172,10 @@ void BasicValues::Init()
     FundData_          = FundData::read_via_cache
         (AddDataDir(product().datum("FundFilename")));
     RoundingRules_     = rounding_rules::read_via_cache
-        (AddDataDir(product().datum("RoundingFilename"))
-        );
+        (AddDataDir(product().datum("RoundingFilename")));
     SetRoundingFunctors();
     StratifiedCharges_ = stratified_charges::read_via_cache
-        (AddDataDir(product().datum("TierFilename"))
-        );
+        (AddDataDir(product().datum("TierFilename")));
 
     SetPermanentInvariants();
 

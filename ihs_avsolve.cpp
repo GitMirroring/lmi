@@ -69,7 +69,6 @@ class SolveHelper
     // or at least to make this function take a 'currency' argument.
     double operator()(double a_CandidateValue)
         {
-// CURRENCY !! Consider using decimal_root<currency> instead of double.
         return dblize(av.SolveTest(av.round_minutiae().c(a_CandidateValue)));
         }
 };
