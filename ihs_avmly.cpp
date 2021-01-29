@@ -2190,7 +2190,7 @@ void AccountValue::TxCreditInt()
         SepAcctIntCred = InterestCredited(AVSepAcct, YearsSepAcctIntRate);
         currency gross = InterestCredited(AVSepAcct, YearsSepAcctGrossRate);
         notional_sep_acct_charge = gross - SepAcctIntCred;
-        AVSepAcct += SepAcctIntCred;
+        AVSepAcct = std::max(C0, AVSepAcct + SepAcctIntCred);
         }
     else
         {
