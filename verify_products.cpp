@@ -55,7 +55,7 @@ class product_verifier
     std::string      const  product_name_;
     std::string      const  gender_str_  ;
     std::string      const  smoking_str_ ;
-    product_data     const& p_           ; // or just std::shared_ptr?
+    product_data     const& p_           ;
     mcenum_gender    const  gender_      ;
     mcenum_smoking   const  smoking_     ;
     product_database const  db0_         ;
@@ -80,7 +80,6 @@ product_verifier::product_verifier
     ,p_            (*product_data::read_via_cache(filename_from_product_name(product_name)))
     ,gender_       {mce_gender (gender_str ).value()}
     ,smoking_      {mce_smoking(smoking_str).value()}
-    // CURRENCY !! [not really currency] consider caching this
     ,db0_
         (product_name
         ,gender_
@@ -91,7 +90,6 @@ product_verifier::product_verifier
         ,mce_s_XX
         )
     ,min_age_      {db0_.query<int>(DB_MinIssAge)}
-    // CURRENCY !! [not really currency] consider caching this
     ,db_
         (product_name
         ,gender_

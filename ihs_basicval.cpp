@@ -166,7 +166,6 @@ BasicValues::BasicValues
 //============================================================================
 void BasicValues::Init()
 {
-    // This wants to be refactored:
     lingo_             = lingo::read_via_cache
         (AddDataDir(product().datum("LingoFilename")));
     FundData_          = FundData::read_via_cache
@@ -1409,7 +1408,7 @@ currency BasicValues::GetModalSpecAmtMax(currency annualized_pmt) const
         case oe_modal_nonmec:
             return GetModalSpecAmtMinNonMec(annualized_pmt);
         case oe_modal_table:
-            return round_min_specamt().c
+            return round_specamt().c
                 (
                     annualized_pmt
                 /   MortalityRates_->MinimumPremiumRates()[0]
@@ -1433,7 +1432,7 @@ currency BasicValues::GetModalSpecAmtTgt(currency annualized_pmt) const
         case oe_modal_nonmec:
             return GetModalSpecAmtMinNonMec(annualized_pmt);
         case oe_modal_table:
-            return round_min_specamt().c
+            return round_specamt().c
                 (
                     (annualized_pmt - TgtPremMonthlyPolFee * 12)
                 /   MortalityRates_->TargetPremiumRates()[0]
@@ -1497,12 +1496,10 @@ currency BasicValues::GetModalSpecAmtGSP(currency annualized_pmt) const
 /// typical practice) and rounded to integer to recapture the intended
 /// value.
 ///
-/// Of course, lmi would allow a table of corridor factors to have,
-/// say, seven decimal digits, so rounding might give an undesired
-/// answer even with a payment that exceeds the above example's 10^5
-/// by a factor of one plus epsilon. Until such amounts are stored as
-/// integral cents, this implementation cannot guarantee to give the
-/// desired answer in every case.
+/// This cannot be implemented as a single call to round_to() because
+/// it rounds twice: once to convert a floating-point corridor factor
+/// to an exact integer (4.9 --> 490 in the example above), and again
+/// after multiplying that integral factor by premium.
 
 currency BasicValues::GetModalSpecAmtCorridor(currency annualized_pmt) const
 {
@@ -1531,7 +1528,7 @@ currency BasicValues::GetModalSpecAmtSalary(int a_year) const
         z = std::min(z, yare_input_.SalarySpecifiedAmountCap);
         }
     z -= yare_input_.SalarySpecifiedAmountOffset;
-    return round_min_specamt().c(std::max(0.0, z));
+    return round_specamt().c(std::max(0.0, z));
 }
 
 /// In general, strategies linking specamt and premium commute. The
