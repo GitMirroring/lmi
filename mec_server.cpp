@@ -106,10 +106,9 @@ mec_state test_one_days_7702A_transactions
     double                      Payment                      = exact_cast<tnr_nonnegative_double  >(input["Payment"                     ])->value();
     double                      BenefitAmount                = exact_cast<tnr_nonnegative_double  >(input["BenefitAmount"               ])->value();
 
-    // CURRENCY !! [not really currency] consider caching this
+    // DATABASE !! consider caching these product files
     product_data product_filenames(ProductName);
 
-    // CURRENCY !! [not really currency] consider caching this
     product_database database
         (ProductName
         ,Gender
@@ -120,7 +119,6 @@ mec_state test_one_days_7702A_transactions
         ,StateOfJurisdiction
         );
 
-    // CURRENCY !! [not really currency] consider caching this
     stratified_charges stratified(AddDataDir(product_filenames.datum("TierFilename")));
 
     // SOMEDAY !! Ideally these would be in the GUI (or read from product files).
