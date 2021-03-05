@@ -29,6 +29,7 @@
 #include "database.hpp"
 #include "dbnames.hpp"
 #include "death_benefits.hpp"
+#include "ieee754.hpp"                  // infinity<>()
 #include "ihs_irc7702.hpp"
 #include "ihs_irc7702a.hpp"
 #include "interest_rates.hpp"
@@ -46,7 +47,6 @@
 
 #include <algorithm>                    // min(), max()
 #include <cmath>                        // pow()
-#include <limits>
 
 // Each month, process all transactions in order.
 
@@ -1962,8 +1962,8 @@ void AccountValue::TxTestHoneymoonForExpiration()
     if(HoneymoonValue <= C0 || HoneymoonValue < csv_ignoring_loan)
         {
         HoneymoonActive = false;
-        // CURRENCY !! alternatively, use -INF
-        HoneymoonValue = -from_cents(std::numeric_limits<currency::data_type>::max());
+        // Identity element for std::max().
+        HoneymoonValue = -from_cents(infinity<double>());
         }
 }
 

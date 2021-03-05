@@ -31,6 +31,7 @@
 #include "dbnames.hpp"
 #include "death_benefits.hpp"
 #include "i7702.hpp"
+#include "ieee754.hpp"                  // infinity<>()
 #include "ihs_irc7702.hpp"
 #include "ihs_irc7702a.hpp"
 #include "input.hpp"                    // consummate()
@@ -53,7 +54,6 @@
 #include <iomanip>                      // setprecision()
 #include <ios>                          // ios_base::fixed()
 #include <iterator>                     // back_inserter()
-#include <limits>
 #include <numeric>
 #include <string>
 #include <utility>
@@ -632,9 +632,8 @@ void AccountValue::SetInitialValues()
     DcvWpCharge                 = C0;
 
     HoneymoonActive             = false;
-    // Identity element for std::max(), disregarding -INF and NaN.
-    // CURRENCY !! alternatively, use -INF
-    HoneymoonValue = -from_cents(std::numeric_limits<currency::data_type>::max());
+    // Identity element for std::max().
+    HoneymoonValue = -from_cents(infinity<double>());
     if(mce_gen_curr == GenBasis_)
         {
         HoneymoonActive = yare_input_.HoneymoonEndorsement;
