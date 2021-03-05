@@ -159,12 +159,14 @@ void AccountValue::DoMonthDR()
 // TAXATION !! Should round here, but need to investigate regressions.
 //  max_necessary_premium = round_max_premium()(max_necessary_premium);
     // CURRENCY !! already rounded by class Irc7702A--appropriately?
-    double max_non_mec_premium = Irc7702A_->MaxNonMecPremium
-        (dblize(Dcv)
-        ,dblize(AnnualTargetPrem)
-        ,YearsTotLoadTgtLowestPremtax
-        ,YearsTotLoadExcLowestPremtax
-        ,dblize(kludge_account_value)
+    currency max_non_mec_premium = round_gross_premium().c
+        (Irc7702A_->MaxNonMecPremium
+            (dblize(Dcv)
+            ,dblize(AnnualTargetPrem)
+            ,YearsTotLoadTgtLowestPremtax
+            ,YearsTotLoadExcLowestPremtax
+            ,dblize(kludge_account_value)
+            )
         );
 
     // Saved for monthly detail report only. TAXATION !! Then are
@@ -1263,13 +1265,10 @@ void AccountValue::TxAscertainDesiredPayment()
 
 /// Limit payment (e.g., to the non-MEC maximum).
 ///
-/// The limit argument is of type double because the taxation code may
-/// return DBL_MAX. CURRENCY !! Can currency work with such values?
-///
 /// TAXATION !! Should this be called for gpt? or, if it's called,
 /// should it assert that it has no effect?
 
-void AccountValue::TxLimitPayment(double a_maxpmt)
+void AccountValue::TxLimitPayment(currency a_maxpmt)
 {
 // Subtract premium load from gross premium yielding net premium.
 
@@ -1288,9 +1287,7 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
             gross_1035 = External1035Amount + Internal1035Amount;
             }
         currency gross_pmt_without_1035 = GrossPmts[Month] - gross_1035;
-        // CURRENCY !! support infinities?
-//      gross_pmt_without_1035 = std::min(gross_pmt_without_1035, a_maxpmt);
-        gross_pmt_without_1035 = round_gross_premium().c(std::min(dblize(gross_pmt_without_1035), a_maxpmt));
+        gross_pmt_without_1035 = std::min(gross_pmt_without_1035, a_maxpmt);
         // TODO ?? For now at least, reduce employee premium first.
         progressively_limit
             (EeGrossPmts[Month]

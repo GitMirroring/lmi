@@ -233,7 +233,7 @@ class LMI_SO AccountValue final
     void TxTestGPT                  ();
     void TxPmt(); // Antediluvian.
     void TxAscertainDesiredPayment  ();
-    void TxLimitPayment             (double a_maxpmt); // CURRENCY !! not currency?
+    void TxLimitPayment             (currency a_maxpmt);
     void TxRecognizePaymentFor7702A
         (currency a_pmt
         ,bool     a_this_payment_is_unnecessary
