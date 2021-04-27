@@ -30,6 +30,9 @@
 #include "ssize_lmi.hpp"
 #include "test_tools.hpp"
 
+#include <cmath>                        // fabs()
+#include <vector>
+
 namespace
 {
 /// Convert annual mortality rates to monthly.
@@ -99,8 +102,65 @@ class gpt_test
 
 void gpt_test::test_guideline_negative()
 {
-    std::cout << "watch this space" << std::endl;
-    LMI_ASSERT(100 == lmi::ssize(sample_q(0)));
+    int const issue_age = 45;
+    int const length = 100 - 45;
+
+    gpt_vector_parms v_parms =
+        {.prem_load_target     = std::vector<double>(length, 0.05)
+        ,.prem_load_excess     = std::vector<double>(length, 0.05)
+        ,.policy_fee_monthly   = std::vector<double>(length, 5.00)
+        ,.policy_fee_annual    = std::vector<double>(length, 0.00)
+        ,.specamt_load_monthly = std::vector<double>(length, 0.00)
+        ,.qab_gio_rate         = std::vector<double>(length, 0.00)
+        ,.qab_adb_rate         = std::vector<double>(length, 0.00)
+        ,.qab_term_rate        = std::vector<double>(length, 0.00)
+        ,.qab_spouse_rate      = std::vector<double>(length, 0.00)
+        ,.qab_child_rate       = std::vector<double>(length, 0.00)
+        ,.qab_waiver_rate      = std::vector<double>(length, 0.00)
+        };
+
+    std::vector<double> i45(length, i_upper_12_over_12_from_i<double>()(0.045));
+    std::vector<double> i60(length, i_upper_12_over_12_from_i<double>()(0.060));
+
+    irc7702 z(sample_q(issue_age), i45, i45, i60, i60, v_parms);
+
+    gpt_scalar_parms s_parms_0 =
+        {.f3_bft         = 100000.0
+        ,.endt_bft       = 100000.0
+        ,.target_prem    =      0.0
+        ,.chg_sa_base    = 100000.0
+        ,.dbopt_7702     = mce_option1_for_7702
+        ,.issued_today   = true
+        };
+    z.initialize_7702(s_parms_0);
+    LMI_TEST(std::fabs( 2074.4029 - z.glp_    ) < 0.01);
+    LMI_TEST(std::fabs(    0.0    - z.cum_glp_) < 0.01);
+    LMI_TEST(std::fabs(24486.3207 - z.gsp_    ) < 0.01);
+    LMI_TEST(               C0   == z.forceout_amount_);
+    LMI_TEST(               C0   == z.rejected_pmt_   );
+    LMI_TEST(               C0   == z.cum_prems_paid_ );
+
+    gpt_scalar_parms s_parms_1 =
+        {.duration       =  70 - issue_age
+        ,.f3_bft         =  50000.0
+        ,.endt_bft       =  50000.0
+        ,.target_prem    =      0.0
+        ,.chg_sa_base    =  50000.0
+        ,.dbopt_7702     = mce_option1_for_7702
+        ,.issued_today   = false
+        };
+    z.enqueue_adj_event(s_parms_1);
+    // Call adjust_guidelines() directly for this test. Normally, a
+    // client would instead call this:
+//  z.update(s_parms_1);
+    // but that does additional work beyond what's tested here.
+    z.adjust_guidelines(s_parms_1);
+    LMI_TEST(std::fabs(-1845.9882 - z.glp_    ) < 0.01);
+    LMI_TEST(std::fabs(    0.0    - z.cum_glp_) < 0.01);
+    LMI_TEST(std::fabs(-5267.2627 - z.gsp_    ) < 0.01);
+    LMI_TEST(               C0   == z.forceout_amount_);
+    LMI_TEST(               C0   == z.rejected_pmt_   );
+    LMI_TEST(               C0   == z.cum_prems_paid_ );
 }
 
 int test_main(int, char*[])
