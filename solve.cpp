@@ -83,7 +83,7 @@ currency SolveTest()
     //   CSV at target duration
     //   lowest negative CSV through target duration
     //   amount of loan in excess of maximum loan through target duration
-    currency Negative = C0;
+    currency Negative = 0_cents;
 
     // IHS !! Start counting only at end of no-lapse period--lmi does that already.
     for(int j = 0; j < ThatSolveTgtYear; ++j)
@@ -100,11 +100,11 @@ currency SolveTest()
 
     // CURRENCY !! Cents in ledger will make rounding unnecessary.
     currency z = round_to_cents.c(ConstThat->VariantValues().CSVNet[ThatSolveTgtYear - 1]);
-    if(Negative < C0)
+    if(Negative < 0_cents)
         z = std::min(z, Negative);
     // IHS !! If SolveTgtYr within no-lapse period...see lmi.
 
-    currency y = C0;
+    currency y = 0_cents;
     switch(ThatSolveTarget)
         {
         case mce_solve_for_endt:

@@ -551,12 +551,12 @@ void BasicValues::SetPermanentInvariants()
     // Make sure database contents have no excess precision.
     LMI_ASSERT(round_gross_premium().c(TgtPremMonthlyPolFee) == TgtPremMonthlyPolFee);
     // Assertion: see comments on GetModalPremTgtFromTable().
-    LMI_ASSERT(C0 == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
+    LMI_ASSERT(0_cents == TgtPremMonthlyPolFee || oe_modal_table == TgtPremType);
     database().query_into(DB_MinSinglePremiumType , MinSinglePremiumType);
     database().query_into(DB_MinSinglePremiumMult , MinSinglePremiumMult);
     database().query_into(DB_CurrCoiTable0Limit   , CurrCoiTable0Limit);
     database().query_into(DB_CurrCoiTable1Limit   , CurrCoiTable1Limit);
-    LMI_ASSERT(C0                 <= CurrCoiTable0Limit);
+    LMI_ASSERT(0_cents            <= CurrCoiTable0Limit);
     LMI_ASSERT(CurrCoiTable0Limit <= CurrCoiTable1Limit);
     // Make sure database contents have no excess precision.
     LMI_ASSERT(round_specamt().c(CurrCoiTable0Limit) == CurrCoiTable0Limit);
@@ -1198,7 +1198,7 @@ std::pair<double,double> BasicValues::approx_mly_ded_ex
     ,currency termamt
     ) const
 {
-    if(C0 != Loads_->annual_policy_fee(mce_gen_curr)[year])
+    if(0_cents != Loads_->annual_policy_fee(mce_gen_curr)[year])
         {
         return {0.0, 0.0};
         }
@@ -1526,7 +1526,7 @@ currency BasicValues::GetModalSpecAmtMlyDed(currency, mcenum_mode) const
         << "No maximum specified amount is defined for this product."
         << LMI_FLUSH
         ;
-    return C0;
+    return 0_cents;
 }
 
 /// 'Unusual' banding is one particular approach we needed to model.

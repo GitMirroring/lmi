@@ -115,7 +115,7 @@ void AccountValue::DoMonthDR()
 
     TxTestGPT();
     // TODO ?? TAXATION !! Doesn't this mean dumpins and 1035s get ignored?
-    LMI_ASSERT(C0 <= Dcv);
+    LMI_ASSERT(0_cents <= Dcv);
     // TAXATION !! Is it really useful to comment the arguments here?
     Irc7702A_->UpdateBft7702A
         (dblize(Dcv)
@@ -129,8 +129,8 @@ void AccountValue::DoMonthDR()
         ,dblize(CashValueFor7702())
         );
 
-    NetPmts  [Month] = C0; // TODO ?? expunge as being unnecessary
-    GrossPmts[Month] = C0; // TODO ?? expunge as being unnecessary
+    NetPmts  [Month] = 0_cents; // TODO ?? expunge as being unnecessary
+    GrossPmts[Month] = 0_cents; // TODO ?? expunge as being unnecessary
     TxExch1035();
     // TODO ?? TAXATION !! Is this where spec amt should be increased by GPT?
 
@@ -197,7 +197,7 @@ void AccountValue::DoMonthDR()
             );
         }
 
-    currency gross_1035 = C0;
+    currency gross_1035 = 0_cents;
     if(0 == Year && 0 == Month)
         {
         gross_1035 = External1035Amount + Internal1035Amount;
@@ -243,7 +243,7 @@ void AccountValue::DoMonthDR()
         );
     Dcv = round_minutiae().c(z);
     }
-    LMI_ASSERT(C0 <= Dcv);
+    LMI_ASSERT(0_cents <= Dcv);
 
     TxRecognizePaymentFor7702A(UnnecessaryPremium, true);
     TxAcceptPayment(UnnecessaryPremium);
@@ -281,18 +281,18 @@ void AccountValue::process_payment(currency payment)
     // contracts. We deem net payments to have the same proportion
     // as gross payments, which we do have for ee and er separately.
 
-    LMI_ASSERT(C0 <=   GrossPmts[Month]);
-    LMI_ASSERT(C0 <= EeGrossPmts[Month]);
-    LMI_ASSERT(C0 <= ErGrossPmts[Month]);
+    LMI_ASSERT(0_cents <=   GrossPmts[Month]);
+    LMI_ASSERT(0_cents <= EeGrossPmts[Month]);
+    LMI_ASSERT(0_cents <= ErGrossPmts[Month]);
 
-    currency gross_1035 = C0;
+    currency gross_1035 = 0_cents;
     if(0 == Year && 0 == Month)
         {
         gross_1035 = External1035Amount + Internal1035Amount;
         }
     currency gross_non_1035_pmts = GrossPmts[Month] - gross_1035;
     double er_proportion = 0.0;
-    if(C0 != gross_non_1035_pmts)
+    if(0_cents != gross_non_1035_pmts)
         {
         er_proportion = ErGrossPmts[Month] / gross_non_1035_pmts;
         }
@@ -430,18 +430,18 @@ void AccountValue::DecrementAVProportionally(currency decrement)
 
     if(decrement == AVGenAcct + AVSepAcct)
         {
-        AVGenAcct = C0;
-        AVSepAcct = C0;
+        AVGenAcct = 0_cents;
+        AVSepAcct = 0_cents;
         return;
         }
 
     double general_account_proportion  = 0.0;
     double separate_account_proportion = 0.0;
-    currency general_account_nonnegative_assets  = std::max(C0, AVGenAcct);
-    currency separate_account_nonnegative_assets = std::max(C0, AVSepAcct);
+    currency general_account_nonnegative_assets  = std::max(0_cents, AVGenAcct);
+    currency separate_account_nonnegative_assets = std::max(0_cents, AVSepAcct);
     if
-        (  C0 == general_account_nonnegative_assets
-        && C0 == separate_account_nonnegative_assets
+        (  0_cents == general_account_nonnegative_assets
+        && 0_cents == separate_account_nonnegative_assets
         )
         {
         general_account_proportion  = GenAcctPaymentAllocation;
@@ -493,8 +493,8 @@ void AccountValue::DecrementAVProgressively
 {
     if(decrement == AVGenAcct + AVSepAcct)
         {
-        AVGenAcct = C0;
-        AVSepAcct = C0;
+        AVGenAcct = 0_cents;
+        AVSepAcct = 0_cents;
         return;
         }
 
@@ -521,18 +521,18 @@ void AccountValue::TxExch1035()
         return;
         }
 
-    LMI_ASSERT(Year == InforceYear);
+    LMI_ASSERT(Year  == InforceYear);
     LMI_ASSERT(Month == InforceMonth);
-    LMI_ASSERT(C0 ==   GrossPmts[Month]);
-    LMI_ASSERT(C0 == EeGrossPmts[Month]);
-    LMI_ASSERT(C0 == ErGrossPmts[Month]);
+    LMI_ASSERT(0_cents ==   GrossPmts[Month]);
+    LMI_ASSERT(0_cents == EeGrossPmts[Month]);
+    LMI_ASSERT(0_cents == ErGrossPmts[Month]);
 
     // Policy issue date is always a modal payment date.
     GrossPmts[Month] = External1035Amount + Internal1035Amount;
 
 // TODO ?? TAXATION !! This looks like a good idea, but it would prevent the
 // initial seven-pay premium from being set.
-//    if(C0 == GrossPmts[Month])
+//    if(0_cents == GrossPmts[Month])
 //        {
 //        return;
 //        }
@@ -569,7 +569,7 @@ void AccountValue::TxExch1035()
 
     // TODO ?? Assume for now that all 1035 exchanges represent ee payments.
     EeGrossPmts[Month] = GrossPmts[Month];
-    currency amount_exempt_from_premium_tax = C0;
+    currency amount_exempt_from_premium_tax = 0_cents;
     if(WaivePmTxInt1035)
         {
         amount_exempt_from_premium_tax = Internal1035Amount;
@@ -581,15 +581,15 @@ void AccountValue::TxExch1035()
 
     NetPmts[Month] = GrossPmts[Month] - actual_load;
 
-    LMI_ASSERT(C0 == AVGenAcct);
-    LMI_ASSERT(C0 == AVSepAcct);
+    LMI_ASSERT(0_cents == AVGenAcct);
+    LMI_ASSERT(0_cents == AVSepAcct);
     process_payment(NetPmts[Month]);
 
-    DBReflectingCorr = C0;
+    DBReflectingCorr = 0_cents;
     TxSetDeathBft();
     TxSetTermAmt();
     // TODO ?? TAXATION !! Should 1035 exchanges be handled somewhere else?
-    LMI_ASSERT(C0 == Dcv);
+    LMI_ASSERT(0_cents == Dcv);
     {
     // CURRENCY !! return modified value instead of altering argument
     double z = dblize(Dcv);
@@ -606,7 +606,7 @@ void AccountValue::TxExch1035()
 
     if(HoneymoonActive)
         {
-        HoneymoonValue += std::max(C0, GrossPmts[Month]);
+        HoneymoonValue += std::max(0_cents, GrossPmts[Month]);
         }
 
     CumPmts += GrossPmts[Month];
@@ -745,7 +745,7 @@ void AccountValue::ChangeSpecAmtBy(currency delta)
         ActualSpecAmt += round_specamt().c(delta * (1.0 - term_proportion));
         TermSpecAmt = old_total_specamt + delta - ActualSpecAmt;
 
-        if(TermSpecAmt < C0)
+        if(TermSpecAmt < 0_cents)
             {
             // Reducing the term rider's specified amount to a value
             // less than zero is taken as a request to terminate the
@@ -812,7 +812,7 @@ void AccountValue::ChangeSupplAmtBy(currency delta)
     TermSpecAmt += delta;
 
     // No minimum other than zero is defined.
-    TermSpecAmt = std::max(TermSpecAmt, C0);
+    TermSpecAmt = std::max(TermSpecAmt, 0_cents);
 
     // Carry the new supplemental amount forward into all future years.
     // At least for now, there is no effect on surrender charges.
@@ -828,7 +828,7 @@ void AccountValue::ChangeSupplAmtBy(currency delta)
 //============================================================================
 void AccountValue::InitializeMonth()
 {
-    GptForceout       = C0;
+    GptForceout       = 0_cents;
     premium_load_     = 0.0;
     sales_load_       = 0.0;
     premium_tax_load_ = 0.0;
@@ -901,18 +901,18 @@ void AccountValue::TxOptionChange()
                 {
                 if(mce_option2 == old_option)
                     {
-                    ChangeSpecAmtBy(std::max(C0, TotalAccountValue()));
+                    ChangeSpecAmtBy(std::max(0_cents, TotalAccountValue()));
                     }
                 else if(mce_rop == old_option)
                     {
-                    ChangeSpecAmtBy(std::max(C0, CumPmts));
+                    ChangeSpecAmtBy(std::max(0_cents, CumPmts));
                     }
                 else if(mce_mdb == old_option)
                     {
                     // Do nothing. An argument could be made for this
                     // alternative:
                     //   TxSetDeathBft(); // update DBReflectingCorr
-                    //   ChangeSpecAmtBy(std::max(C0, DBReflectingCorr));
+                    //   ChangeSpecAmtBy(std::max(0_cents, DBReflectingCorr));
                     // but that takes more work and is not clearly
                     // preferable.
                     }
@@ -932,7 +932,7 @@ void AccountValue::TxOptionChange()
         case mce_option2:
             if(OptChgCanDecrSA)
                 {
-                ChangeSpecAmtBy(-std::max(C0, TotalAccountValue()));
+                ChangeSpecAmtBy(-std::max(0_cents, TotalAccountValue()));
                 }
             else
                 {
@@ -942,7 +942,7 @@ void AccountValue::TxOptionChange()
         case mce_rop:
             if(OptChgCanDecrSA)
                 {
-                ChangeSpecAmtBy(-std::max(C0, CumPmts));
+                ChangeSpecAmtBy(-std::max(0_cents, CumPmts));
                 }
             else
                 {
@@ -976,7 +976,7 @@ void AccountValue::TxSpecAmtChange()
 // > post-1035 exchange calculation of the seven pay will have a death benefit
 // > amount to base its calculations on.
 #if 1
-        ChangeSpecAmtBy(C0);
+        ChangeSpecAmtBy(0_cents);
 #else // 0
         // TODO ?? Changing specamt by zero is absurd. The following
         // commented-out alternative seems to do the same thing as
@@ -1206,7 +1206,7 @@ void AccountValue::TxAscertainDesiredPayment()
 
     assert_pmts_add_up(__FILE__, __LINE__, Month);
 
-    currency eepmt = C0;
+    currency eepmt = 0_cents;
     if(ee_pay_this_month)
         {
         eepmt = PerformEePmtStrategy();
@@ -1222,7 +1222,7 @@ void AccountValue::TxAscertainDesiredPayment()
         GrossPmts  [Month] += eepmt;
         }
 
-    currency erpmt = C0;
+    currency erpmt = 0_cents;
     if(er_pay_this_month)
         {
         erpmt = PerformErPmtStrategy();
@@ -1319,7 +1319,7 @@ void AccountValue::TxLimitPayment(double a_maxpmt)
 
     if(mce_reduce_prem == yare_input_.AvoidMecMethod && !Irc7702A_->IsMecAlready())
         {
-        currency gross_1035 = C0;
+        currency gross_1035 = 0_cents;
         if(0 == Year && 0 == Month)
             {
             gross_1035 = External1035Amount + Internal1035Amount;
@@ -1364,7 +1364,7 @@ void AccountValue::TxRecognizePaymentFor7702A
     ,bool     a_this_payment_is_unnecessary
     )
 {
-    if(C0 == a_pmt)
+    if(0_cents == a_pmt)
         {
         return;
         }
@@ -1383,7 +1383,7 @@ void AccountValue::TxRecognizePaymentFor7702A
         ,   kludge_account_value
           + GetRefundableSalesLoad()
         );
-    LMI_ASSERT(C0 <= Dcv);
+    LMI_ASSERT(0_cents <= Dcv);
 
     // TODO ?? TAXATION !! Not correct yet--need to test pmt less deductible WD; and
     // shouldn't we deduct the *gross* WD? [Yes, if any fee is part of the
@@ -1403,17 +1403,17 @@ void AccountValue::TxRecognizePaymentFor7702A
 //============================================================================
 void AccountValue::TxAcceptPayment(currency a_pmt)
 {
-    if(C0 == a_pmt)
+    if(0_cents == a_pmt)
         {
         return;
         }
 
-    LMI_ASSERT(C0 <= a_pmt);
+    LMI_ASSERT(0_cents <= a_pmt);
     // Internal 1035 exchanges may be exempt from premium tax; they're
     // handled elsewhere, so here the exempt amount is always zero.
-    currency actual_load = GetPremLoad(a_pmt, C0);
+    currency actual_load = GetPremLoad(a_pmt, 0_cents);
     currency net_pmt = a_pmt - actual_load;
-    LMI_ASSERT(C0 <= net_pmt);
+    LMI_ASSERT(0_cents <= net_pmt);
     NetPmts[Month] += net_pmt;
 
     // If a payment on an ROP contract is treated as an adjustable event,
@@ -1424,12 +1424,12 @@ void AccountValue::TxAcceptPayment(currency a_pmt)
 
     process_payment(net_pmt);
 
-    Dcv += std::max(C0, net_pmt);
-    LMI_ASSERT(C0 <= Dcv);
+    Dcv += std::max(0_cents, net_pmt);
+    LMI_ASSERT(0_cents <= Dcv);
 
     if(HoneymoonActive)
         {
-        HoneymoonValue += std::max(C0, a_pmt);
+        HoneymoonValue += std::max(0_cents, a_pmt);
         }
 
     CumPmts += a_pmt;
@@ -1470,7 +1470,7 @@ currency AccountValue::GetPremLoad
 {
     currency excess_portion;
     // All excess.
-    if(C0 == UnusedTargetPrem)
+    if(0_cents == UnusedTargetPrem)
         {
         excess_portion = a_pmt;
         }
@@ -1478,12 +1478,12 @@ currency AccountValue::GetPremLoad
     else if(UnusedTargetPrem < a_pmt)
         {
         excess_portion = a_pmt - UnusedTargetPrem;
-        UnusedTargetPrem = C0;
+        UnusedTargetPrem = 0_cents;
         }
     // All target.
     else
         {
-        excess_portion = C0;
+        excess_portion = 0_cents;
         UnusedTargetPrem -= a_pmt;
         }
     currency target_portion = a_pmt - excess_portion;
@@ -1536,10 +1536,10 @@ currency AccountValue::GetRefundableSalesLoad() const
 #if 0
     // CURRENCY !! Assertions such as these are desirable, but adding
     // them now would cause regression artifacts.
-    LMI_ASSERT(C0 <= CumulativeSalesLoad);
-    LMI_ASSERT(C0 <= YearsSalesLoadRefundRate);
+    LMI_ASSERT(0_cents <= CumulativeSalesLoad);
+    LMI_ASSERT(0_cents <= YearsSalesLoadRefundRate);
     double const z = CumulativeSalesLoad * YearsSalesLoadRefundRate;
-    LMI_ASSERT(C0 <= z);
+    LMI_ASSERT(0_cents <= z);
     return z;
 #endif // 0
 }
@@ -1555,7 +1555,7 @@ void AccountValue::TxLoanRepay()
         }
 
     // Nothing to do if no loan repayment requested.
-    if(C0 <= RequestedLoan)
+    if(0_cents <= RequestedLoan)
         {
         return;
         }
@@ -1566,8 +1566,8 @@ void AccountValue::TxLoanRepay()
     ActualLoan = -std::min(-RequestedLoan, RegLnBal + PrfLnBal);
 
     process_distribution(ActualLoan);
-    LMI_ASSERT(C0 == progressively_reduce(AVRegLn , AVPrfLn , -ActualLoan));
-    LMI_ASSERT(C0 == progressively_reduce(RegLnBal, PrfLnBal, -ActualLoan));
+    LMI_ASSERT(0_cents == progressively_reduce(AVRegLn , AVPrfLn , -ActualLoan));
+    LMI_ASSERT(0_cents == progressively_reduce(RegLnBal, PrfLnBal, -ActualLoan));
 
 // This seems wrong. If we're changing something that's invariant among
 // bases, why do we change it for each basis?
@@ -1589,7 +1589,7 @@ void AccountValue::TxSetBOMAV()
         {
         if(!yare_input_.TermRider && !TermIsNotRider)
             {
-            LMI_ASSERT(C0 == term_specamt(0));
+            LMI_ASSERT(0_cents == term_specamt(0));
             }
         // CURRENCY !! Should yare_input convert currency inputs to
         // type currency, which is more yare than double?
@@ -1620,7 +1620,7 @@ void AccountValue::TxSetBOMAV()
     process_deduction(MonthsPolicyFees + SpecAmtLoad);
 
     Dcv -= MonthsPolicyFees + SpecAmtLoad;
-    Dcv = std::max(C0, Dcv);
+    Dcv = std::max(0_cents, Dcv);
 }
 
 /// Set death benefit reflecting corridor and death benefit option.
@@ -1651,7 +1651,7 @@ void AccountValue::TxSetBOMAV()
 ///    currency prior_sa_7702A = ActualSpecAmt;
 /// toward the beginning, and:
 ///    Irc7702A_->UpdateBft7702A(...);
-///    LMI_ASSERT(C0 <= Dcv);
+///    LMI_ASSERT(0_cents <= Dcv);
 /// toward the end.
 
 void AccountValue::TxSetDeathBft()
@@ -1667,7 +1667,7 @@ void AccountValue::TxSetDeathBft()
         case mce_option2:
             {
             // Negative AV doesn't decrease death benefit.
-            DBIgnoringCorr = ActualSpecAmt + std::max(C0, TotalAccountValue());
+            DBIgnoringCorr = ActualSpecAmt + std::max(0_cents, TotalAccountValue());
             DB7702A        = ActualSpecAmt;
             }
             break;
@@ -1676,8 +1676,8 @@ void AccountValue::TxSetDeathBft()
             // SA + sum of premiums less withdrawals, but not < SA;
             // i.e., ignore 'CumPmts' if it is less than zero, as it
             // easily can be, e.g., if WDs are not limited to basis.
-            DBIgnoringCorr = ActualSpecAmt + std::max(C0, CumPmts);
-            DB7702A        = ActualSpecAmt + std::max(C0, CumPmts);
+            DBIgnoringCorr = ActualSpecAmt + std::max(0_cents, CumPmts);
+            DB7702A        = ActualSpecAmt + std::max(0_cents, CumPmts);
             }
             break;
         case mce_mdb:
@@ -1685,18 +1685,18 @@ void AccountValue::TxSetDeathBft()
             // Specamt is a floor under DB (and therefore zero here)
             // because this option defines the DB as the minimum
             // required by the corridor (but not less than zero).
-            DBIgnoringCorr = C0;
-            DB7702A        = C0;
+            DBIgnoringCorr = 0_cents;
+            DB7702A        = 0_cents;
             }
             break;
         }
-    LMI_ASSERT(C0 <= DBIgnoringCorr);
+    LMI_ASSERT(0_cents <= DBIgnoringCorr);
 
     // Surrender charges are generally ignored here, but any negative
     // surrender charge must be subtracted, increasing the account value.
     currency cash_value_for_corridor =
           TotalAccountValue()
-        - std::min(C0, SurrChg())
+        - std::min(0_cents, SurrChg())
         + GetRefundableSalesLoad()
         ;
 
@@ -1707,9 +1707,11 @@ void AccountValue::TxSetDeathBft()
 
     DBReflectingCorr = std::max
         (DBIgnoringCorr
-        ,round_death_benefit().c(YearsCorridorFactor * std::max(C0, cash_value_for_corridor))
+        ,round_death_benefit().c
+            (YearsCorridorFactor * std::max(0_cents, cash_value_for_corridor)
+            )
         );
-    LMI_ASSERT(C0 <= DBReflectingCorr);
+    LMI_ASSERT(0_cents <= DBReflectingCorr);
     // This overrides the value assigned above. There's more than one
     // way to interpret 7702A "death benefit"; this is just one.
     // TAXATION !! Use DB_Irc7702BftIsSpecAmt
@@ -1721,7 +1723,7 @@ void AccountValue::TxSetDeathBft()
             (
                 YearsCorridorFactor
             *   (   Dcv
-                -   std::min(C0, SurrChg())
+                -   std::min(0_cents, SurrChg())
                 +   GetRefundableSalesLoad()
                 )
             )
@@ -1755,7 +1757,7 @@ void AccountValue::TxSetTermAmt()
         return;
         }
 
-    TermDB = std::max(C0, TermSpecAmt + DBIgnoringCorr - DBReflectingCorr);
+    TermDB = std::max(0_cents, TermSpecAmt + DBIgnoringCorr - DBReflectingCorr);
 }
 
 /// Terminate the term rider, optionally converting it to base.
@@ -1785,8 +1787,8 @@ void AccountValue::EndTermRider(bool convert)
         {
         ChangeSpecAmtBy(TermSpecAmt);
         }
-    TermSpecAmt = C0;
-    TermDB      = C0;
+    TermSpecAmt = 0_cents;
+    TermDB      = 0_cents;
     // Carry the new term spec amt forward into all future years.
     for(int j = Year; j < BasicValues::GetLength(); ++j)
         {
@@ -1810,9 +1812,9 @@ void AccountValue::TxSetCoiCharge()
     // the account value by deducting a negative mortality charge.
     NAAR = round_naar().c
         ( DBReflectingCorr * DBDiscountRate[Year]
-        - dblize(std::max(C0, TotalAccountValue()))
+        - dblize(std::max(0_cents, TotalAccountValue()))
         );
-    NAAR = std::max(C0, NAAR);
+    NAAR = std::max(0_cents, NAAR);
 
 // TODO ?? This doesn't work. We need to reconsider the basic transactions.
 //  currency naar_forceout = std::max(0.0, NAAR - MaxNAAR);
@@ -1821,9 +1823,9 @@ void AccountValue::TxSetCoiCharge()
 
     DcvNaar = round_naar().c
         ( std::max(DcvDeathBft, DBIgnoringCorr) * DcvDBDiscountRate[Year]
-        - dblize(std::max(C0, Dcv))
+        - dblize(std::max(0_cents, Dcv))
         );
-    DcvNaar = std::max(C0, DcvNaar);
+    DcvNaar = std::max(0_cents, DcvNaar);
 
     double coi_rate = GetBandedCoiRates(GenBasis_, ActualSpecAmt)[Year];
     ActualCoiRate = coi_rate;
@@ -1838,7 +1840,7 @@ void AccountValue::TxSetCoiCharge()
 
 void AccountValue::TxSetRiderDed()
 {
-    AdbCharge = C0;
+    AdbCharge = 0_cents;
     if(yare_input_.AccidentalDeathBenefit)
         {
         AdbCharge = round_rider_charges().c
@@ -1846,7 +1848,7 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    SpouseRiderCharge = C0;
+    SpouseRiderCharge = 0_cents;
     if(yare_input_.SpouseRider)
         {
         SpouseRiderCharge = round_rider_charges().c
@@ -1854,7 +1856,7 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    ChildRiderCharge = C0;
+    ChildRiderCharge = 0_cents;
     if(yare_input_.ChildRider)
         {
         ChildRiderCharge = round_rider_charges().c
@@ -1862,8 +1864,8 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    TermCharge    = C0;
-    DcvTermCharge = C0;
+    TermCharge    = 0_cents;
+    DcvTermCharge = 0_cents;
     if(TermRiderActive)
         {
         TermCharge    = round_rider_charges().c
@@ -1878,8 +1880,8 @@ void AccountValue::TxSetRiderDed()
             );
         }
 
-    WpCharge    = C0;
-    DcvWpCharge = C0;
+    WpCharge    = 0_cents;
+    DcvWpCharge = 0_cents;
     if(yare_input_.WaiverOfPremiumBenefit)
         {
         switch(WaiverChargeMethod)
@@ -1933,7 +1935,7 @@ void AccountValue::TxDoMlyDed()
     if(TermRiderActive && TermCanLapse && (AVGenAcct + AVSepAcct - CoiCharge) < TermCharge)
         {
         EndTermRider(false);
-        TermCharge = C0;
+        TermCharge = 0_cents;
         }
 
     // 'Simple' riders are the same for AV and DCV.
@@ -1958,7 +1960,7 @@ void AccountValue::TxDoMlyDed()
 
     process_deduction(MlyDed);
     Dcv -= dcv_mly_ded;
-    Dcv = std::max(C0, Dcv);
+    Dcv = std::max(0_cents, Dcv);
 
     // Policy and issue fees and the specified-amount load are really
     // part of the monthly deduction, yet they must be kept distinct
@@ -1996,7 +1998,7 @@ void AccountValue::TxTestHoneymoonForExpiration()
     // And it doesn't make sense for the honeymoon provision to
     // keep the contract in force if 'HoneymoonValue' is -10000
     // and CSV is -20000.
-    if(HoneymoonValue <= C0 || HoneymoonValue < csv_ignoring_loan)
+    if(HoneymoonValue <= 0_cents || HoneymoonValue < csv_ignoring_loan)
         {
         HoneymoonActive = false;
         // CURRENCY !! alternatively, use -INF
@@ -2064,7 +2066,7 @@ void AccountValue::TxTakeSepAcctLoad()
     process_deduction(SepAcctLoad);
     YearsTotalSepAcctLoad += SepAcctLoad;
     Dcv -= SepAcctLoad;
-    Dcv = std::max(C0, Dcv);
+    Dcv = std::max(0_cents, Dcv);
 }
 
 //============================================================================
@@ -2158,22 +2160,22 @@ void AccountValue::TxCreditInt()
 {
     ApplyDynamicMandE(AssetsPostBom);
 
-    currency notional_sep_acct_charge = C0;
+    currency notional_sep_acct_charge = 0_cents;
 
-    if(C0 < AVSepAcct)
+    if(0_cents < AVSepAcct)
         {
         SepAcctIntCred = InterestCredited(AVSepAcct, YearsSepAcctIntRate);
         currency gross = InterestCredited(AVSepAcct, YearsSepAcctGrossRate);
         notional_sep_acct_charge = gross - SepAcctIntCred;
         // CURRENCY !! Further simplify the local logic?
-        AVSepAcct = std::max(C0, AVSepAcct + SepAcctIntCred);
+        AVSepAcct = std::max(0_cents, AVSepAcct + SepAcctIntCred);
         }
     else
         {
-        SepAcctIntCred = C0;
+        SepAcctIntCred = 0_cents;
         }
 
-    if(C0 < AVGenAcct)
+    if(0_cents < AVGenAcct)
         {
         double effective_general_account_interest_factor = YearsGenAcctIntRate;
         if
@@ -2194,11 +2196,11 @@ void AccountValue::TxCreditInt()
         }
     else
         {
-        GenAcctIntCred = C0;
+        GenAcctIntCred = 0_cents;
         }
 
-    LMI_ASSERT(C0 <= Dcv);
-    if(C0 < Dcv)
+    LMI_ASSERT(0_cents <= Dcv);
+    if(0_cents < Dcv)
         {
         Dcv += round_interest_credit().c(YearsDcvIntRate * Dcv);
         }
@@ -2212,7 +2214,7 @@ void AccountValue::TxCreditInt()
         }
 
     // Loaned account value must not be negative.
-    LMI_ASSERT(C0 <= AVRegLn && C0 <= AVPrfLn);
+    LMI_ASSERT(0_cents <= AVRegLn && 0_cents <= AVPrfLn);
 
     currency z = RegLnIntCred + PrfLnIntCred + SepAcctIntCred + GenAcctIntCred;
     YearsTotalNetIntCredited   += z;
@@ -2225,11 +2227,11 @@ void AccountValue::TxLoanInt()
 {
     // Reinitialize to zero before potential early exit, to sweep away
     // any leftover values (e.g., after a loan has been paid off).
-    RegLnIntCred = C0;
-    PrfLnIntCred = C0;
+    RegLnIntCred = 0_cents;
+    PrfLnIntCred = 0_cents;
 
     // Nothing more to do if there's no loan outstanding.
-    if(C0 == RegLnBal && C0 == PrfLnBal)
+    if(0_cents == RegLnBal && 0_cents == PrfLnBal)
         {
         return;
         }
@@ -2318,13 +2320,13 @@ void AccountValue::SetMaxWD()
         + (AVRegLn  + AVPrfLn)
         - (RegLnBal + PrfLnBal)
         - anticipated_deduction(MaxWDDed_)
-        - std::max(C0, SurrChg())
+        - std::max(0_cents, SurrChg())
         ;
     if(MaxWD < MinWD)
         {
-        MaxWD = C0;
+        MaxWD = 0_cents;
         }
-    MaxWD = std::max(C0, MaxWD);
+    MaxWD = std::max(0_cents, MaxWD);
 }
 
 /// Take a withdrawal.
@@ -2337,20 +2339,20 @@ void AccountValue::TxTakeWD()
         return;
         }
 
-    GrossWD = C0;
+    GrossWD = 0_cents;
     RequestedWD = Outlay_->withdrawals()[Year];
 
-    if(Debugging || C0 != RequestedWD)
+    if(Debugging || 0_cents != RequestedWD)
         {
         SetMaxWD();
         }
 
-    NetWD = C0;
+    NetWD = 0_cents;
 
     // Nothing more to do if no withdrawal requested.
-    if(C0 == RequestedWD)
+    if(0_cents == RequestedWD)
         {
-        withdrawal_ullage_[Year] = C0;
+        withdrawal_ullage_[Year] = 0_cents;
 // This seems wrong. If we're changing something that's invariant among
 // bases, why do we change it for each basis?
 // TODO ?? Shouldn't this be moved to FinalizeMonth()?
@@ -2364,7 +2366,7 @@ void AccountValue::TxTakeWD()
 
     if(Solving)
         {
-        withdrawal_ullage_[Year] = std::max(C0, RequestedWD - MaxWD);
+        withdrawal_ullage_[Year] = std::max(0_cents, RequestedWD - MaxWD);
         }
 
     if(Solving || mce_run_gen_curr_sep_full == RunBasis_)
@@ -2388,8 +2390,8 @@ void AccountValue::TxTakeWD()
     // Impose minimum amount on withdrawals.
     if(RequestedWD < MinWD)
         {
-        withdrawal_ullage_[Year] = C0;
-        NetWD = C0;
+        withdrawal_ullage_[Year] = 0_cents;
+        NetWD = 0_cents;
         }
 // TODO ?? If WD zero, skip some steps? Cannot simply return in this case
 // because user may prefer to shift to loans.
@@ -2410,10 +2412,10 @@ void AccountValue::TxTakeWD()
         // Even after the entire basis has been withdrawn, we still
         // take withdrawals if payments since have increased the basis.
         // TODO ?? Should RequestedWD be constrained by MaxWD and MinWD here?
-        if(C0 == TaxBasis || std::min(TaxBasis, RequestedWD) < MinWD) // All loan
+        if(0_cents == TaxBasis || std::min(TaxBasis, RequestedWD) < MinWD) // All loan
             {
-            withdrawal_ullage_[Year] = C0;
-            NetWD = C0;
+            withdrawal_ullage_[Year] = 0_cents;
+            NetWD = 0_cents;
             }
         else if(NetWD < TaxBasis) // All WD
             {
@@ -2428,7 +2430,7 @@ void AccountValue::TxTakeWD()
         RequestedLoan += RequestedWD - NetWD;
         }
 
-    if(NetWD <= C0)
+    if(NetWD <= 0_cents)
         {
 // TODO ?? What should this be?
 //      withdrawal_ullage_[Year] = ?
@@ -2482,8 +2484,8 @@ void AccountValue::TxTakeWD()
 
     currency av = TotalAccountValue();
     currency csv = av - SurrChg_[Year];
-    LMI_ASSERT(C0 <= SurrChg_[Year]);
-    if(csv <= C0)
+    LMI_ASSERT(0_cents <= SurrChg_[Year]);
+    if(csv <= 0_cents)
         {
 // TODO ?? What should this be?
 //      withdrawal_ullage_[Year] = ?
@@ -2513,14 +2515,14 @@ void AccountValue::TxTakeWD()
         LMI_ASSERT(AVPrfLn == PrfLnBal);
         LMI_ASSERT(av == AVGenAcct + AVSepAcct);
         currency free_wd = round_withdrawal().c(FreeWDProportion[Year] * av);
-        non_free_wd = std::max(C0, GrossWD - free_wd);
+        non_free_wd = std::max(0_cents, GrossWD - free_wd);
         }
     double partial_surrchg = non_free_wd * surrchg_proportion;
     GrossWD += round_withdrawal().c(partial_surrchg);
 
     process_distribution(GrossWD);
     Dcv -= GrossWD;
-    Dcv = std::max(C0, Dcv);
+    Dcv = std::max(0_cents, Dcv);
 
     switch(YearsDBOpt)
         {
@@ -2647,7 +2649,7 @@ void AccountValue::SetMaxLoan()
         + dblize
             ( (AVRegLn + AVPrfLn)
             - anticipated_deduction(MaxLoanDed_)
-            - std::max(C0, SurrChg())
+            - std::max(0_cents, SurrChg())
             )
         ;
 
@@ -2688,15 +2690,15 @@ void AccountValue::TxTakeLoan()
 
     // Even if no loan is requested, the maximum loan is still shown
     // in a monthly trace.
-    if(Debugging || C0 <= RequestedLoan)
+    if(Debugging || 0_cents <= RequestedLoan)
         {
         SetMaxLoan();
         }
 
     // Nothing more to do if no loan requested.
-    if(RequestedLoan <= C0)
+    if(RequestedLoan <= 0_cents)
         {
-        loan_ullage_[Year] = C0;
+        loan_ullage_[Year] = 0_cents;
         return;
         }
 
@@ -2708,12 +2710,12 @@ void AccountValue::TxTakeLoan()
     if(Solving)
         {
         ActualLoan = RequestedLoan;
-        loan_ullage_[Year] = std::max(C0, RequestedLoan - max_loan_increment);
+        loan_ullage_[Year] = std::max(0_cents, RequestedLoan - max_loan_increment);
         }
     else
         {
         ActualLoan = std::min(max_loan_increment, RequestedLoan);
-        ActualLoan = std::max(ActualLoan, C0);
+        ActualLoan = std::max(ActualLoan, 0_cents);
         // TODO ?? Shouldn't this happen in FinalizeMonth()?
         InvariantValues().NewCashLoan[Year] = dblize(ActualLoan);
         }
@@ -2788,7 +2790,7 @@ void AccountValue::TxTestLapse()
         ;
     if(!LapseIgnoresSurrChg)
         {
-        lapse_test_csv -= std::max(C0, SurrChg());
+        lapse_test_csv -= std::max(0_cents, SurrChg());
         }
     lapse_test_csv = std::max(lapse_test_csv, HoneymoonValue);
 
@@ -2826,11 +2828,11 @@ void AccountValue::TxTestLapse()
     // Otherwise if CSV is negative or if overloaned, then lapse the policy.
     else if
         (
-            (!NoLapseActive && lapse_test_csv < C0)
+            (!NoLapseActive && lapse_test_csv < 0_cents)
         // Lapse if overloaned regardless of guar DB.
         // CSV includes a positive loan (that can offset a negative AV);
         // however, we still need to test for NoLapseActive.
-        ||  (!NoLapseActive && (AVGenAcct + AVSepAcct) < C0)
+        ||  (!NoLapseActive && (AVGenAcct + AVSepAcct) < 0_cents)
         // Test for nonnegative unloaned account value.
         // We are aware that some companies test against loan balance:
 // TODO ?? Would the explicit test
@@ -2858,14 +2860,14 @@ void AccountValue::TxTestLapse()
         }
     else
         {
-        if(NoLapseActive && lapse_test_csv < C0)
+        if(NoLapseActive && lapse_test_csv < 0_cents)
             {
-            AVGenAcct = C0;
-            AVSepAcct = C0;
+            AVGenAcct = 0_cents;
+            AVSepAcct = 0_cents;
             // TODO ?? Can't this be done elsewhere?
             VariantValues().CSVNet[Year] = 0.0;
             }
-        else if(!HoneymoonActive && !Solving && lapse_test_csv < C0)
+        else if(!HoneymoonActive && !Solving && lapse_test_csv < 0_cents)
             {
             alarum()
                 << "Unloaned value not positive,"

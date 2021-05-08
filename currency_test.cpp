@@ -218,7 +218,7 @@ void currency_test::test_plus_or_minus()
     a2 = currency() - a1;
     LMI_TEST_EQUAL(-6.50, a2.d());
     LMI_TEST_EQUAL( -650, a2.m_);
-    a2 = C0 - a1;
+    a2 = 0_cents - a1;
     LMI_TEST_EQUAL(-6.50, a2.d());
     LMI_TEST_EQUAL( -650, a2.m_);
 }
@@ -251,7 +251,7 @@ void currency_test::test_relops()
 {
     currency const a0;
     currency const a1(1728, raw_cents{});
-    LMI_TEST(  C0 == a0);
+    LMI_TEST(  a0 == 0_cents);
     LMI_TEST(  a1 == a1);
     LMI_TEST(  a0 <  a1);
     LMI_TEST(  a0 <= a1);

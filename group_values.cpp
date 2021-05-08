@@ -323,7 +323,7 @@ census_run_result run_census_in_parallel::operator()
                     ;
             for(int month = inforce_month; month < 12; ++month)
                 {
-                currency assets = C0;
+                currency assets = 0_cents;
 
                 // Get total case assets prior to interest crediting because
                 // those assets may determine the M&E charge.
