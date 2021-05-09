@@ -163,6 +163,7 @@ void currency_test::test_literals()
     currency const nc9007199254740992(  -9007199254740992_cents);
     LMI_TEST_EQUAL( -9007199254740992, nc9007199254740992.m_);
 
+#if 0
     // These are run-time errors:
     LMI_TEST_THROW
         (9007199254740993_cents
@@ -176,7 +177,7 @@ void currency_test::test_literals()
         ,std::runtime_error
         ,"currency: 9007199254740993 out of bounds"
         );
-
+#endif // 0
     // These are evaluated at compile time:
     constexpr currency compile_time_constant_pos( 9007199254740992_cents);
     constexpr currency compile_time_constant_neg(-9007199254740992_cents);
@@ -184,9 +185,18 @@ void currency_test::test_literals()
 //  constexpr currency error_at_compile_time_pos( 9007199254740993_cents);
 //  constexpr currency error_at_compile_time_neg(-9007199254740993_cents);
 }
+#include <array>
+
+    consteval currency f() {return C0;}
+    consteval currency g() {return 10_cents;}
+
+    std::array<int, static_cast<int>(       C0.cents())> arr0;
+    std::array<int, static_cast<int>(10_cents .cents())> arr1;
+    std::array<int, static_cast<int>(operator""_cents(10).cents())> arr2;
 
 void currency_test::test_negation()
 {
+    std::cout << arr2[0] << std::endl;
     currency const a1(321, raw_cents{});
     -a1;
     // make sure that didn't mutate the object
