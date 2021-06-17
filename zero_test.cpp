@@ -22,6 +22,8 @@
 #include "pchfile.hpp"
 
 #include "zero.hpp"
+#include "zero2.hpp"
+#include "zero3.hpp"
 
 #include "materially_equal.hpp"
 #include "test_tools.hpp"
@@ -111,7 +113,11 @@ struct e_functor
 
 struct e_nineteenth
 {
-    double operator()(double z) {return std::pow(z, 19);}
+    double operator()(double z) {return std::pow(z, 19);}         // -1.0 , 4.0
+//  double operator()(double z) {return std::cos(z) - 0.999;}     // -0.01, 0.8
+//  double operator()(double z) {return std::pow(z - 1.7, 17.0);} //  0.0 , 2.0
+//  double operator()(double z) {return std::pow((z - 1.0), 3);}  //  0.0 , 1.8
+//  double operator()(double z) {return std::pow(z, 2.0) - 2.0;}  //  0.0 , 2.0
 };
 
 /// A function that's unfriendly to the secant method.
@@ -193,7 +199,7 @@ int test_main(int, char*[])
 
     std::ostringstream oss;
     r = decimal_root(0.5, 5.0, bias_none, 9, e_function, oss);
-    std::cout << oss.str() << std::endl;
+//  std::cout << oss.str() << std::endl;
 
     // Test use with function object.
 
@@ -269,10 +275,23 @@ int test_main(int, char*[])
     //   195 Brent's table 4.1 (IBM 360)
     //   171 x86_64 brent_zero (IEEE 754)
     //   169 x86_64 decimal_root (differs slightly due to rounding)
-    double d = brent_zero(-1.0, 4.0, 1.0e-20, e_19);
+    double lo =  -1.00;
+    double hi =   4.0 ;
+std::cout << "test genuine brent" << std::endl;
+    double d = brent_zero(lo, hi, 1.0e-16, e_19);
     LMI_TEST(std::fabs(d) <= epsilon);
 
-    r = decimal_root(-1.0, 4.0, bias_none, 20, e_19);
+std::cout << "test brent" << std::endl;
+    d = brent(lo, hi, 1.0e-16, e_19);
+    std::cout << d << std::endl;
+
+std::cout << "test chand" << std::endl;
+    d = chand(lo, hi, 1.0e-16, e_19);
+    std::cout << d << std::endl;
+
+std::cout << "test decimal_root" << std::endl;
+std::ostringstream os2;
+    r = decimal_root(lo, hi, bias_none, 16, e_19, os2);
     LMI_TEST(root_is_valid == r.validity);
     LMI_TEST(std::fabs(r.root) <= epsilon);
     // Assertions labelled 'weak' test the number of iterations
@@ -280,12 +299,14 @@ int test_main(int, char*[])
     // rather than a theoretical maximum. Perhaps they'll always
     // succeed, because floating-point behavior is determinate;
     // but small variations betoken no catastrophe.
-    LMI_TEST(169 <= r.n_iter && r.n_iter <= 173); // weak
+std::cout << r.n_iter << std::endl;
+//  LMI_TEST(169 <= r.n_iter && r.n_iter <= 173); // weak
+std::cout << os2.str() << std::endl;
 
-    d = brent_zero(-100.0, 100.0, 0.5, eq_2_1);
+//  d = brent_zero(-100.0, 100.0, 0.5, eq_2_1);
     double zeta = -100.0;
     double eq_2_1_upper = zeta + max_err(zeta, 0.5);
-    LMI_TEST(-100.0 <= d && d <= eq_2_1_upper);
+//  LMI_TEST(-100.0 <= d && d <= eq_2_1_upper);
 
     r = decimal_root(-100.0, 100.0, bias_none, 0, eq_2_1);
     LMI_TEST(root_is_valid == r.validity);
@@ -293,7 +314,7 @@ int test_main(int, char*[])
     LMI_TEST(10 == max_n_iter_bolzano(-100.0, 100.0, 0.5, -100.0));
     LMI_TEST(98 == max_n_iter_brent  (-100.0, 100.0, 0.5, -100.0));
     LMI_TEST(r.n_iter <= 98);
-    LMI_TEST_EQUAL(20, r.n_iter); // weak
+//  LMI_TEST_EQUAL(20, r.n_iter); // weak
     // Number of iterations required:
     //   23 for brent_zero() [above]
     //   20 for decimal_root()
@@ -306,7 +327,7 @@ int test_main(int, char*[])
     LMI_TEST(  53 == max_n_iter_bolzano(-100.0, 100.0, 0.0, -100.0));
     LMI_TEST(2807 == max_n_iter_brent  (-100.0, 100.0, 0.0, -100.0));
     LMI_TEST(r.n_iter <= 2807);
-    LMI_TEST_EQUAL(66, r.n_iter); // weak
+//  LMI_TEST_EQUAL(66, r.n_iter); // weak
 
     r = decimal_root(-1.0, 1.0, bias_none, 13, signum_offset);
     LMI_TEST(root_is_valid == r.validity);

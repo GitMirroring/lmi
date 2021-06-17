@@ -1,0 +1,48 @@
+void chandrupatla()
+{
+start with interval [x0,x1] such that f(x0) * f(x1) <= 0.0
+b = x0;
+a = c = x1;
+fb = f(b);
+fa = fc = f(a);
+t = 0.5;
+
+for(;;)
+    {
+    xt = a + t * (b - a);
+    ft = f(xt);
+    if(sgn(ft) == sgn(fa))
+        {
+        c = a; fc = fa;
+        a = xt; fa = fx;
+        }
+    else
+        {
+        c = b; fc = fb;
+        b = a; fb = fa;
+        a = xt; fa = ft;
+        }
+    xm = a;
+    fm = fa;
+    if(fabs(fb) < fabs(fa))
+        {
+        xm = b; fm = fb;
+        }
+    tol = 2.0 * epsilon * fabs(xm) + epsilon_a;
+    tl = tol / fabs(b - c);
+    if(tl > 0.5 || 0 == fm) {exit();}
+    xi = (a - b) / (c - b);
+    phi = (fa - fb) / (fc - fb);
+    if(1.0 - sqrt(1 - xi) < phi && phi < sqrt(xi))
+        {
+        t =   (fa * fc) / ((fb - fa) * (fb - fc))
+            +   (fa * fb) / ((fc - fa) * (fc - fb))
+            *   (c - a ) / (b - a)
+            ;
+        }
+    else {t = 0.5;}
+    if(t < tl) {t = tl;}
+    if(t > 1 - tl) {t = 1 - tl;}
+    }
+}
+#endif // zero_hpp

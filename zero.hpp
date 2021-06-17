@@ -29,6 +29,7 @@
 
 #include <cfloat>                       // DECIMAL_DIG
 #include <cmath>                        // fabs(), pow()
+#include <iostream>
 #include <limits>
 #include <ostream>
 
@@ -42,6 +43,7 @@ enum interpolation_technique
     {interpolate_initialization
     ,interpolate_bisection0
     ,interpolate_linear
+    ,interpolate_linear2
     ,interpolate_inverse_quadratic
     ,interpolate_bisection1 // bisection when quadratic rejected
     };
@@ -67,13 +69,17 @@ inline void expatiate
     ,interpolation_technique  technique
     ,double                   x
     ,double                   fx
+    ,bool                     cond_0
+    ,bool                     cond_b
+    ,bool                     cond_c
     )
 {
     if(os_trace.good())
         {
         os_trace
             << "iteration " << n_iter
-            << " "          << "IBLQb"[technique]
+            << " "          << "IBLcQb"[technique]
+            << " "          << cond_0 << cond_b << cond_c
             << " iterand "  << x
             << " value "    << fx
             << std::endl
@@ -262,7 +268,7 @@ root_type decimal_root
     ,std::ostream&   os_trace = null_stream()
     )
 {
-    constexpr double        epsilon   {std::numeric_limits<double>::epsilon()};
+    static constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
 
     round_to<double> const  round_dec {decimals, r_to_nearest};
 
@@ -282,14 +288,14 @@ root_type decimal_root
         }
 
     double fa = static_cast<double>(f(a));
-    detail::expatiate(os_trace, n_iter++, technique, a, fa);
+    detail::expatiate(os_trace, n_iter++, technique, a, fa, false, false, false);
     if(0.0 == fa) // Note 0.
         {
         return {a, root_is_valid, n_iter};
         }
 
     double fb = static_cast<double>(f(b));
-    detail::expatiate(os_trace, n_iter++, technique, b, fb);
+    detail::expatiate(os_trace, n_iter++, technique, b, fb, false, false, false);
     if(0.0 == fb) // Note 0 [bis].
         {
         return {b, root_is_valid, n_iter};
@@ -308,18 +314,23 @@ root_type decimal_root
 
     for(;;)
         {
+        bool cond_0 = false;
+        bool cond_c = false;
+        bool cond_b = false;
+//os_trace << " old: " << a << ' ' << b << ' ' << c << "\n      " << fa << ' ' << fb << ' ' << fc << std::endl;
         if((0.0 < fb) == (0.0 < fc))
             {
             c = a;
             fc = fa;
             d = e = b - a;
+//os_trace << " int: " << a << ' ' << b << ' ' << c << "\n      " << fa << ' ' << fb << ' ' << fc << std::endl;
             }
-        // If 'c' is a closer approximant than 'b', then swap them,
-        // discarding the old value of 'a'.
         if(std::fabs(fc) < std::fabs(fb))
             {
+//os_trace << " was: " << a << ' ' << b << ' ' << c << "\n      " << fa << ' ' << fb << ' ' << fc << std::endl;
              a =  b;  b =  c;  c =  a;
             fa = fb; fb = fc; fc = fa;
+//os_trace << " ext: " << a << ' ' << b << ' ' << c << "\n      " << fa << ' ' << fb << ' ' << fc << std::endl;
             }
         double tol = 2.0 * epsilon * std::fabs(b) + t;
         double m = 0.5 * (c - b);
@@ -356,6 +367,9 @@ root_type decimal_root
                 technique = interpolate_linear;
                 p = 2.0 * m * s;
                 q = 1.0 - s;
+                // NEVER USE SECANT ?
+//                  technique = interpolate_bisection1;
+//                  d = e = m;
                 }
             else
                 {
@@ -364,6 +378,21 @@ root_type decimal_root
                 double r = fb / fc;
                 p = s * (2.0 * m * q * (q - r) - (b - a) * (r - 1.0));
                 q = (q - 1.0) * (r - 1.0) * (s - 1.0);
+#if 0
+                double Xi = (b - a) / (c - a);
+                double Phi = (fb - fa) / (fc - fa);
+                cond_c =
+                       (Phi * Phi) < Xi
+                    && ((1.0 - Phi) * (1.0 - Phi)) < (1.0 - Xi)
+                    ;
+                if(!cond_c) // interpolate linearly instead?
+                    {
+os_trace << " chandrupatla..." << std::endl;
+                    technique = interpolate_linear2;
+                    p = 2.0 * m * s;
+                    q = 1.0 - s;
+                    }
+#endif // 0
                 }
             if(0.0 < p)
                 {
@@ -375,12 +404,70 @@ root_type decimal_root
                 }
             s = e;
             e = d;
+
+//          double xi = (a - b) / (c - b);
+//          double phi = (fa - fb) / (fc - fb);
+// no...b is the latest, a is the previous, and c the oldest
+//          double xi = (b - a) / (c - a);
+//          double phi = (fb - fa) / (fc - fa);
+// no...try again...WAIT, ISN'T THIS THE CORRECT ONE?
+//          double xi  = ( b -  c) / ( a -  c);
+//          double phi = (fb - fc) / (fa - fc);
+// no...try again
+            double xi  = (fb - fc) / (fa - fc);
+            double phi = ( b -  c) / ( a -  c);
+#if 0
+            cond_c =
+                   (phi * phi) < xi
+                && ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)
+//              && interpolate_inverse_quadratic == technique
+                ;
+#endif // 0
+            // Chandrupatla acceptance criterion
+            cond_c =
+                   (phi * phi) < xi
+                && ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)
+                ;
+//os_trace << phi << ' ' << xi << std::endl;
+
+            cond_b =  p < 1.5 * m * q - std::fabs(tol * q);
+            cond_0 =  p < std::fabs(0.5 * s * q);
             if
-                (   p < 1.5 * m * q - std::fabs(tol * q)
-                &&  p < std::fabs(0.5 * s * q)
+                (  p < std::fabs(0.5 * s * q)
+#if 1
+                && p < 1.5 * m * q - std::fabs(tol * q)
+#else
+                && (interpolate_inverse_quadratic != technique || cond_c)
+#endif // 1
                 )
                 {
+//std::cout << cond_c << cond_b << cond_0 << std::endl;
                 d = p / q;
+                if(interpolate_inverse_quadratic == technique && !cond_c)
+                    {
+#if 0
+                    os_trace
+                        << "  chandrupatla would reject this:\n"
+                        << "  " << b + p / q << " in favor of\n"
+                        << "  " << b + m
+                        << "  based on these values:\n"
+                        << "  " << p << " p\n"
+                        << "  " << 1.5 * m * q - std::fabs(tol * q) << " 1.5 * m * q - std::fabs(tol * q)\n"
+                        << "  " << a << " a\n"
+                        << "  " << b << " b\n"
+                        << "  " << c << " c\n"
+                        << "  " << fa << " fa\n"
+                        << "  " << fb << " fb\n"
+                        << "  " << fc << " fc\n"
+                        << "  " << xi << " xi\n"
+                        << "  " << phi << " phi\n"
+                        << "  " << ((phi * phi) < xi) << " (phi * phi) < xi\n"
+                        << "  " << (((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)) << " ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)\n"
+                        << std::endl;
+#endif // 0
+                    technique = interpolate_bisection1;
+                    d = e = m;
+                    }
                 }
             else
                 {
@@ -415,7 +502,7 @@ root_type decimal_root
         else
             {
             fb = static_cast<double>(f(b));
-            detail::expatiate(os_trace, n_iter++, technique, b, fb);
+            detail::expatiate(os_trace, n_iter++, technique, b, fb, cond_0, cond_b, cond_c);
             }
         }
 }
@@ -430,7 +517,9 @@ double brent_zero
     ,FunctionalType& f
     )
 {
-    constexpr double epsilon {std::numeric_limits<double>::epsilon()};
+    static constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
+    interpolation_technique technique {interpolate_initialization};
+std::cout.precision(21);
 
     // Returns a zero of the function f in [a,b] to within a tolerance
     //   6 * epsilon * |z| + 2 * t
@@ -442,6 +531,7 @@ double brent_zero
     double d = b - a;
     double e = d;
 
+int j = 0;
     for(;;)
         {
         if((0.0 < fb) == (0.0 < fc))
@@ -464,6 +554,7 @@ double brent_zero
         if(std::fabs(e) < tol || std::fabs(fa) <= std::fabs(fb))
             {
             // Bisection.
+            technique = interpolate_bisection0;
             d = e = m;
             }
         else
@@ -473,12 +564,14 @@ double brent_zero
             if(a == c)
                 {
                 // Linear interpolation.
+                technique = interpolate_linear;
                 p = 2.0 * m * s;
                 q = 1.0 - s;
                 }
             else
                 {
                 // Inverse quadratic interpolation.
+                technique = interpolate_inverse_quadratic;
                 q = fa / fc;
                 double r = fb / fc;
                 p = s * (2.0 * m * q * (q - r) - (b - a) * (r - 1.0));
@@ -520,6 +613,7 @@ double brent_zero
             {
             b -= tol;
             }
+std::cout << ++j << " ze " << "IBLcQb"[technique] << ' ' << b << std::endl;
         fb = f(b);
         }
 }
