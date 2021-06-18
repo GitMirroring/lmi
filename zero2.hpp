@@ -184,7 +184,7 @@ int j = 0;
             b += tol * signum(m);
             }
         fb = f(b);
-//std::cout << ++j << " br " << ' ' << a << ' ' << b << ' ' << c << ' ' << "IBLcQb"[technique] << ' ' << b << std::endl;
+//std::cout << ++j << " br " << ' ' << a << ' ' << b << ' ' << c << ' ' << "IBLcQb"[technique] << std::endl;
 std::cout << ++j << " br " << "IBLcQb"[technique] << ' ' << b << std::endl;
 #if 0 // RECTIFIED
         // Brent does this at the top

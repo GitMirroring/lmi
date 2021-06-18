@@ -74,7 +74,7 @@ int j = 0;
         double x = a + t * (b - a);
         double fx = f(x);
 //std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << x << std::endl;
-std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << t << ' ' << x << ' ' << fx << ' ' << a << ' ' << b << ' ' << c << ' ' << b << std::endl;
+std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << t << ' ' << x << ' ' << fx << ' ' << a << ' ' << b << ' ' << c << std::endl;
         if(signum(fx) == signum(fa))
             {
             c = a;
