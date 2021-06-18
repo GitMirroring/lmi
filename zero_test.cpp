@@ -114,10 +114,10 @@ struct e_functor
 struct e_nineteenth
 {
 //  double operator()(double z) {return std::pow(z, 19);}         // -1.0 , 4.0
-//  double operator()(double z) {return std::cos(z) - 0.999;}     // -0.01, 0.8
+    double operator()(double z) {return std::cos(z) - 0.999;}     // -0.01, 0.8
 //  double operator()(double z) {return std::pow(z - 1.7, 17.0);} //  0.0 , 2.0
 //  double operator()(double z) {return std::pow((z - 1.0), 3);}  //  0.0 , 1.8
-    double operator()(double z) {return std::pow(z, 2.0) - 2.0;}  //  0.0 , 2.0
+//  double operator()(double z) {return std::pow(z, 2.0) - 2.0;}  //  0.0 , 2.0
 };
 
 /// A function that's unfriendly to the secant method.
@@ -275,8 +275,8 @@ int test_main(int, char*[])
     //   195 Brent's table 4.1 (IBM 360)
     //   171 x86_64 brent_zero (IEEE 754)
     //   169 x86_64 decimal_root (differs slightly due to rounding)
-    double lo =   0.0 ;
-    double hi =   2.0 ;
+    double lo =   -0.01;
+    double hi =   0.8 ;
 std::cout << "test genuine brent" << std::endl;
     double d = brent_zero(lo, hi, 1.0e-16, e_19);
 //  LMI_TEST(std::fabs(d) <= epsilon);
