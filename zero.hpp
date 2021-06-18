@@ -589,11 +589,21 @@ int j = 0;
                 }
             s = e;
             e = d;
+            double xi  = ( b -  c) / ( a -  c);
+            double phi = (fb - fc) / (fa - fc);
+            bool cond_c =
+                   (phi * phi) < xi
+                && ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)
+                ;
             if
                 (   p < 1.5 * m * q - std::fabs(tol * q)
                 &&  p < std::fabs(0.5 * s * q)
                 )
                 {
+                if(interpolate_inverse_quadratic == technique && !cond_c)
+                    {
+                    std::cout << "X ";
+                    }
                 d = p / q;
                 }
             else
