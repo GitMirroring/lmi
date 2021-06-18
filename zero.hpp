@@ -602,9 +602,13 @@ int j = 0;
                 {
                 if(interpolate_inverse_quadratic == technique && !cond_c)
                     {
-                    std::cout << "X ";
+                    technique = interpolate_bisection1;
+                    d = e = m;
                     }
-                d = p / q;
+                else
+                    {
+                    d = p / q;
+                    }
                 }
             else
                 {
