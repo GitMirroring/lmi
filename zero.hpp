@@ -405,17 +405,17 @@ os_trace << " chandrupatla..." << std::endl;
             s = e;
             e = d;
 
+//          double xi  = (fb - fc) / (fa - fc);
+//          double phi = ( b -  c) / ( a -  c);
+// no...it's inverse interpolation
 //          double xi = (a - b) / (c - b);
 //          double phi = (fa - fb) / (fc - fb);
 // no...b is the latest, a is the previous, and c the oldest
 //          double xi = (b - a) / (c - a);
 //          double phi = (fb - fa) / (fc - fa);
-// no...try again...WAIT, ISN'T THIS THE CORRECT ONE?
-//          double xi  = ( b -  c) / ( a -  c);
-//          double phi = (fb - fc) / (fa - fc);
 // no...try again
-            double xi  = (fb - fc) / (fa - fc);
-            double phi = ( b -  c) / ( a -  c);
+            double xi  = ( b -  c) / ( a -  c);
+            double phi = (fb - fc) / (fa - fc);
 #if 0
             cond_c =
                    (phi * phi) < xi

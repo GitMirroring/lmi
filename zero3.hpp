@@ -109,10 +109,10 @@ std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << t << ' ' << x << ' '
             {
             return xm;
             }
-// specimen values:
+// specimen observed values:
 // 0.0659374999999999961142 a
-// 0.0406250000000000013878 b this is one side of the bracket
-// 0.0912499999999999977796 c
+// 0.0406250000000000013878 b this is one end of the bracket
+// 0.0912499999999999977796 c so this is the other end of the bracket
 // 0.0447250871687336973292 true value
         double xi = (a - b) / (c - b);
         double phi = (fa - fb) / (fc - fb);
