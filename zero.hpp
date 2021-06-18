@@ -445,9 +445,10 @@ os_trace << " chandrupatla..." << std::endl;
                 d = p / q;
                 if(interpolate_inverse_quadratic == technique && !cond_c)
                     {
-#if 0
+#if 1
                     os_trace
-                        << "  chandrupatla would reject this:\n"
+                        << "\n"
+                        << "  chandrupatla would reject the next iterate:\n"
                         << "  " << b + p / q << " in favor of\n"
                         << "  " << b + m
                         << "  based on these values:\n"
@@ -463,10 +464,11 @@ os_trace << " chandrupatla..." << std::endl;
                         << "  " << phi << " phi\n"
                         << "  " << ((phi * phi) < xi) << " (phi * phi) < xi\n"
                         << "  " << (((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)) << " ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)\n"
-                        << std::endl;
-#endif // 0
-                    technique = interpolate_bisection1;
-                    d = e = m;
+                        << std::flush;
+#endif // 1
+// accept Chandrupatla's rejection:
+//                  technique = interpolate_bisection1;
+//                  d = e = m;
                     }
                 }
             else
