@@ -37,12 +37,6 @@
 #include <iostream>
 #include <limits>
 
-template<typename T>
-inline T signum(T t)
-{
-    return (0 == t) ? 0 : std::signbit(t) ? -1 : 1;
-}
-
 /// A C++ equivalent of Brent's algol60 original, for reference only.
 #if 0
 /// A C++ equivalent of Brent's algol60 original, for reference only.

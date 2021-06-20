@@ -39,14 +39,6 @@
 #include <iostream>
 #include <limits>
 
-#if 0
-template<typename T>
-inline T signum(T t)
-{
-    return (0 == t) ? 0 : std::signbit(t) ? -1 : 1;
-}
-#endif // 0
-
 template<typename FunctionalType>
 double chand
     (double          a

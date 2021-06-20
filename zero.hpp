@@ -33,6 +33,12 @@
 #include <limits>
 #include <ostream>
 
+template<typename T>
+inline T signum(T t)
+{
+    return (0 == t) ? 0 : std::signbit(t) ? -1 : 1;
+}
+
 enum root_bias
     {bias_none   // Return root z with f(z) closest to 0.0 .
     ,bias_lower  // Require f(z) <= 0.0 .
