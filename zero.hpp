@@ -446,11 +446,13 @@ os_trace << " chandrupatla..." << std::endl;
                 {
 //std::cout << cond_c << cond_b << cond_0 << std::endl;
                 d = p / q;
+#if 0 // for demonstration only--not a good general idea
                 if(interpolate_linear == technique) // Suppress secant technique
                     {
                     technique = interpolate_bisection1;
                     d = e = m;
                     }
+#endif // 0 // for demonstration only--not a good general idea
                 if(interpolate_inverse_quadratic == technique && !cond_c)
                     {
 #if 1
@@ -617,11 +619,13 @@ int j = 0;
                     {
                     d = p / q;
                     }
+#if 0 // for demonstration only--not a good general idea
                 if(interpolate_linear == technique) // Suppress secant technique
                     {
                     technique = interpolate_bisection1;
                     d = e = m;
                     }
+#endif // 0 // for demonstration only--not a good general idea
                 }
             else
                 {
