@@ -403,19 +403,11 @@ root_type decimal_root
 // no...try again
             double xi  = ( b -  c) / ( a -  c);
             double phi = (fb - fc) / (fa - fc);
-#if 0
-            cond_c =
-                   (phi * phi) < xi
-                && ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)
-//              && interpolate_inverse_quadratic == technique
-                ;
-#endif // 0
             // Chandrupatla acceptance criterion
             cond_c =
                    (phi * phi) < xi
                 && ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)
                 ;
-//os_trace << phi << ' ' << xi << std::endl;
 
             cond_b =  p < 1.5 * m * q - std::fabs(tol * q);
             cond_0 =  p < std::fabs(0.5 * s * q);
@@ -428,7 +420,6 @@ root_type decimal_root
 #endif // 1
                 )
                 {
-//std::cout << cond_c << cond_b << cond_0 << std::endl;
                 d = p / q;
 #if 0 // for demonstration only--not a good general idea
                 if(interpolate_linear == technique) // Suppress secant technique
