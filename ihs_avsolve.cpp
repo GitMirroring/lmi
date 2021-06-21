@@ -442,10 +442,11 @@ currency AccountValue::Solve
 
     std::ostream os_trace(status().rdbuf());
     std::ofstream ofs_trace;
-    if(contains(yare_input_.Comments, "idiosyncrasyT") && !SolvingForGuarPremium)
+//  if(contains(yare_input_.Comments, "idiosyncrasyT") && !SolvingForGuarPremium)
         {
         ofs_trace.open("trace.txt", ios_out_app_binary());
         os_trace.rdbuf(ofs_trace.rdbuf());
+        os_trace << mc_str(a_SolveType) << "; " << mc_str(a_SolveTarget) << std::endl;
         }
 
     SolveHelper solve_helper(*this, solve_set_fn);
