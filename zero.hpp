@@ -373,9 +373,6 @@ root_type decimal_root
                 technique = interpolate_linear;
                 p = 2.0 * m * s;
                 q = 1.0 - s;
-                // NEVER USE SECANT ?
-//                  technique = interpolate_bisection1;
-//                  d = e = m;
                 }
             else
                 {
@@ -449,6 +446,11 @@ os_trace << " chandrupatla..." << std::endl;
                 {
 //std::cout << cond_c << cond_b << cond_0 << std::endl;
                 d = p / q;
+                if(interpolate_linear == technique) // Suppress secant technique
+                    {
+                    technique = interpolate_bisection1;
+                    d = e = m;
+                    }
                 if(interpolate_inverse_quadratic == technique && !cond_c)
                     {
 #if 1
@@ -614,6 +616,11 @@ int j = 0;
                 else
                     {
                     d = p / q;
+                    }
+                if(interpolate_linear == technique) // Suppress secant technique
+                    {
+                    technique = interpolate_bisection1;
+                    d = e = m;
                     }
                 }
             else
