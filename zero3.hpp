@@ -65,8 +65,8 @@ int j = 0;
         // 't' is coefficient for interpolating (linearly) by any technique
         double x = a + t * (b - a);
         double fx = f(x);
-//std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << x << std::endl;
-std::cout << ++j << " ch " << "IBLcQb"[technique] << ' ' << t << ' ' << x << ' ' << fx << ' ' << a << ' ' << b << ' ' << c << std::endl;
+//std::cout << ++j << " ch " << "IBLQb"[technique] << ' ' << x << std::endl;
+std::cout << ++j << " ch " << "IBLQb"[technique] << ' ' << t << ' ' << x << ' ' << fx << ' ' << a << ' ' << b << ' ' << c << std::endl;
         if(signum(fx) == signum(fa))
             {
             c = a;

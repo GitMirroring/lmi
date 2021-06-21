@@ -49,7 +49,6 @@ enum interpolation_technique
     {interpolate_initialization
     ,interpolate_bisection0
     ,interpolate_linear
-    ,interpolate_linear2
     ,interpolate_inverse_quadratic
     ,interpolate_bisection1 // bisection when quadratic rejected
     };
@@ -84,7 +83,7 @@ inline void expatiate
         {
         os_trace
             << "iteration " << n_iter
-            << " "          << "IBLcQb"[technique]
+            << " "          << "IBLQb"[technique]
             << " "          << cond_0 << cond_b << cond_c
             << " iterand "  << x
             << " value "    << fx
@@ -381,21 +380,6 @@ root_type decimal_root
                 double r = fb / fc;
                 p = s * (2.0 * m * q * (q - r) - (b - a) * (r - 1.0));
                 q = (q - 1.0) * (r - 1.0) * (s - 1.0);
-#if 0
-                double Xi = (b - a) / (c - a);
-                double Phi = (fb - fa) / (fc - fa);
-                cond_c =
-                       (Phi * Phi) < Xi
-                    && ((1.0 - Phi) * (1.0 - Phi)) < (1.0 - Xi)
-                    ;
-                if(!cond_c) // interpolate linearly instead?
-                    {
-os_trace << " chandrupatla..." << std::endl;
-                    technique = interpolate_linear2;
-                    p = 2.0 * m * s;
-                    q = 1.0 - s;
-                    }
-#endif // 0
                 }
             if(0.0 < p)
                 {
@@ -646,7 +630,7 @@ int j = 0;
             {
             b -= tol;
             }
-std::cout << ++j << " ze " << "IBLcQb"[technique] << ' ' << b << std::endl;
+std::cout << ++j << " ze " << "IBLQb"[technique] << ' ' << b << std::endl;
         fb = f(b);
         }
 }
