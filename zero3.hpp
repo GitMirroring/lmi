@@ -47,7 +47,7 @@ double chand
     ,FunctionalType& f
     )
 {
-    static constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
+    constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
     interpolation_technique technique {interpolate_initialization};
 std::cout.precision(21);
 

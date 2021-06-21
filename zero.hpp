@@ -273,7 +273,7 @@ root_type decimal_root
     ,std::ostream&   os_trace = null_stream()
     )
 {
-    static constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
+    constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
 
     round_to<double> const  round_dec {decimals, r_to_nearest};
 
@@ -504,7 +504,7 @@ double brent_zero
     ,FunctionalType& f
     )
 {
-    static constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
+    constexpr double epsilon   {std::numeric_limits<double>::epsilon()};
     interpolation_technique technique {interpolate_initialization};
 std::cout.precision(21);
 
