@@ -432,7 +432,7 @@ root_type decimal_root
 #endif // 0 // for demonstration only--not a good general idea
                 if(interpolate_inverse_quadratic == technique && !cond_c)
                     {
-#if 1
+#if 0
                     os_trace
                         << "\n"
                         << "  chandrupatla would reject the next iterate:\n"
@@ -452,7 +452,7 @@ root_type decimal_root
                         << "  " << ((phi * phi) < xi) << " (phi * phi) < xi\n"
                         << "  " << (((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)) << " ((1.0 - phi) * (1.0 - phi)) < (1.0 - xi)\n"
                         << std::flush;
-#endif // 1
+#endif // 0
                     }
                 }
             else
