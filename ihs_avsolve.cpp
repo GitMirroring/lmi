@@ -245,6 +245,10 @@ currency AccountValue::SolveTest
             );
         }
     if(worst_negative < C0)
+// The following alternative is not as good. Typically, the graph of
+// f(x) as a function of x is a dog-leg, where a solve must find the
+// hock. This pessimization tends to make one part vertical.
+//  if(worst_negative < C0 && C0 <= value)
         {
         value = std::min(value, worst_negative);
         }
