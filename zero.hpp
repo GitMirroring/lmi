@@ -33,7 +33,7 @@
 #include <limits>
 #include <ostream>
 
-//#define USE_CHANDRUPATLA_IQI_CRITERION
+#define USE_CHANDRUPATLA_IQI_CRITERION
 
 template<typename T>
 inline T signum(T t)
