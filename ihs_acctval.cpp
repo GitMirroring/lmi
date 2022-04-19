@@ -1247,7 +1247,7 @@ void AccountValue::FinalizeYear()
     InvariantValues().TermSpecAmt   [Year] = dblize(TermSpecAmt);
     VariantValues().TermPurchased   [Year] = dblize(TermDB);
     // Add term rider DB
-    VariantValues().BaseDeathBft    [Year] = dblize(DBReflectingCorr);
+    VariantValues().BaseDeathBft    [Year] = centize(DBReflectingCorr);
     VariantValues().EOYDeathBft     [Year] = dblize(DBReflectingCorr + TermDB);
 
     // Monthly deduction detail

@@ -435,6 +435,7 @@ format_map_t static_formats()
     std::pair<int,oenum_format_style> f2(2, oe_format_normal);
     std::pair<int,oenum_format_style> f3(0, oe_format_percentage);
     std::pair<int,oenum_format_style> f4(2, oe_format_percentage);
+    std::pair<int,oenum_format_style> f5(0, oe_cents_as_dollars);
 
     static format_map_t const format_map =
 // > Special Formatting for Scalar Items
@@ -619,7 +620,7 @@ format_map_t static_formats()
     ,{"AddonCompOnPremium"              , f1}
     ,{"AvgDeathBft"                     , f1}
     ,{"BOYAssets"                       , f1}
-    ,{"BaseDeathBft"                    , f1}
+    ,{"BaseDeathBft"                    , f5}
     ,{"COICharge"                       , f1}
     ,{"CSVNet"                          , f1}
     ,{"CV7702"                          , f1}
