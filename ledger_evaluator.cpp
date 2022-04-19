@@ -621,7 +621,7 @@ format_map_t static_formats()
     ,{"AvgDeathBft"                     , f1}
     ,{"BOYAssets"                       , f1}
     ,{"BaseDeathBft"                    , f5}
-    ,{"COICharge"                       , f1}
+    ,{"COICharge"                       , f5}
     ,{"CSVNet"                          , f1}
     ,{"CV7702"                          , f1}
     ,{"ClaimsPaid"                      , f1}
@@ -648,7 +648,7 @@ format_map_t static_formats()
     ,{"ModalMinimumPremium"             , f5}
     ,{"NaarForceout"                    , f1}
     ,{"NetClaims"                       , f1}
-    ,{"NetIntCredited"                  , f1}
+    ,{"NetIntCredited"                  , f5}
     ,{"NetPmt"                          , f1}
     ,{"NetWD"                           , f1}
     ,{"NewCashLoan"                     , f1}
@@ -661,7 +661,7 @@ format_map_t static_formats()
     ,{"Salary"                          , f1}
     ,{"SepAcctCharges"                  , f1}
     ,{"SpecAmt"                         , f1}
-    ,{"SpecAmtLoad"                     , f1}
+    ,{"SpecAmtLoad"                     , f5}
     ,{"SpouseRiderAmount"               , f1}
     ,{"SurrChg"                         , f1}
     ,{"TermPurchased"                   , f1}
@@ -758,7 +758,7 @@ ledger_evaluator Ledger::make_evaluator() const
     for(int j = 0; j < max_duration; ++j)
         {
         PremiumLoad[j] = invar.GrossPmt[j] - curr.NetPmt[j];
-        MiscCharges[j] = curr.SpecAmtLoad[j] + curr.PolicyFee[j];
+        MiscCharges[j] = curr.SpecAmtLoad[j] / 100.0 + curr.PolicyFee[j];
         }
 
     vectors   ["PremiumLoad"] = &PremiumLoad;

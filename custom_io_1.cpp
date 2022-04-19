@@ -399,9 +399,9 @@ void custom_io_1_write(Ledger const& ledger_values, std::string const& filename)
             << std::setprecision(4)
             << ',' << Curr_.AnnGAIntRate   [j] * 10000.0 // 'IntRate' in bp.
             << std::setprecision(2)
-            << ',' << Curr_.NetIntCredited [j]
-            << ',' << Curr_.COICharge      [j]
-            << ',' << Curr_.SpecAmtLoad    [j]           // 'MiscFees' = spec amt load.
+            << ',' << Curr_.NetIntCredited [j] / 100.0
+            << ',' << Curr_.COICharge      [j] / 100.0
+            << ',' << Curr_.SpecAmtLoad    [j] / 100.0   // 'MiscFees' = spec amt load.
             << ',' << prem_load            [j]
             << ',' << 0                                  // 'MinPrem' always zero.
             << ',' << surr_chg             [j]

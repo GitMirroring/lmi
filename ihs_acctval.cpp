@@ -1252,18 +1252,18 @@ void AccountValue::FinalizeYear()
 
     // Monthly deduction detail
 
-    VariantValues().COICharge         [Year] = dblize(YearsTotalCoiCharge)    ;
+    VariantValues().COICharge         [Year] = centize(YearsTotalCoiCharge)   ;
     VariantValues().RiderCharges      [Year] = dblize(YearsTotalRiderCharges) ;
     VariantValues().AVRelOnDeath      [Year] = YearsAVRelOnDeath              ;
     VariantValues().ClaimsPaid        [Year] = YearsGrossClaims               ;
     VariantValues().DeathProceedsPaid [Year] = YearsDeathProceeds             ;
     VariantValues().NetClaims         [Year] = YearsNetClaims                 ;
-    VariantValues().NetIntCredited    [Year] = dblize(YearsTotalNetIntCredited);
+    VariantValues().NetIntCredited    [Year] = centize(YearsTotalNetIntCredited);
     VariantValues().GrossIntCredited  [Year] = dblize(YearsTotalGrossIntCredited);
     VariantValues().LoanIntAccrued    [Year] = dblize(YearsTotalLoanIntAccrued);
     VariantValues().PolicyFee         [Year] = dblize(YearsTotalPolicyFee)    ;
     VariantValues().DacTaxLoad        [Year] = YearsTotalDacTaxLoad           ;
-    VariantValues().SpecAmtLoad       [Year] = dblize(YearsTotalSpecAmtLoad)  ;
+    VariantValues().SpecAmtLoad       [Year] = centize(YearsTotalSpecAmtLoad) ;
     VariantValues().PremTaxLoad       [Year] = PremiumTax_->ytd_load()        ;
 
     currency notional_sep_acct_charge =
