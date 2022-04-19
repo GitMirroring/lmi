@@ -81,9 +81,9 @@ std::map<std::string,ledger_metadata> const& ledger_metadata_map()
         m["Outlay"                     ] = ledger_metadata(0, oe_format_normal    , "Net Outlay"                            );
         m["EeGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "EE Gross Payment"                      ); // "Employee Gross Payment"
         m["ErGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "ER Gross Payment"                      ); // "Employer Gross Payment"
-        m["ModalMinimumPremium"        ] = ledger_metadata(0, oe_format_normal    , "Modal Minimum Premium"                 );
-        m["EeModalMinimumPremium"      ] = ledger_metadata(0, oe_format_normal    , "EE Modal Minimum Premium"              );
-        m["ErModalMinimumPremium"      ] = ledger_metadata(0, oe_format_normal    , "ER Modal Minimum Premium"              );
+        m["ModalMinimumPremium"        ] = ledger_metadata(0, oe_cents_as_dollars , "Modal Minimum Premium"                 );
+        m["EeModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "EE Modal Minimum Premium"              );
+        m["ErModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "ER Modal Minimum Premium"              );
         m["NetWD"                      ] = ledger_metadata(0, oe_format_normal    , "Withdrawal"                            );
         m["NewCashLoan"                ] = ledger_metadata(0, oe_format_normal    , "Annual Loan"                           ); // "New Cash Loan"
         m["TotalLoanBalance_Current"   ] = ledger_metadata(0, oe_format_normal    , "Curr Total Loan Balance"               ); // "Current Total Loan Balance"
@@ -746,9 +746,9 @@ void PrintRosterTabDelimited
         << Invar.value_str("SpecAmt"              ,d) << '\t'
         << Invar.value_str("TermSpecAmt"          ,d) << '\t'
         << Invar.value_str("InitTgtPrem"            ) << '\t'
-        << Invar.value_str("ModalMinimumPremium"  ,d) << '\t'
-        << Invar.value_str("EeModalMinimumPremium",d) << '\t'
-        << Invar.value_str("ErModalMinimumPremium",d) << '\t'
+        << Invar.value_str("ModalMinimumPremium"  ,d, 100.0) << '\t'
+        << Invar.value_str("EeModalMinimumPremium",d, 100.0) << '\t'
+        << Invar.value_str("ErModalMinimumPremium",d, 100.0) << '\t'
         << Invar.value_str("ListBillPremium"        ) << '\t'
         << Invar.value_str("EeListBillPremium"      ) << '\t'
         << Invar.value_str("ErListBillPremium"      ) << '\t'

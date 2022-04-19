@@ -632,10 +632,10 @@ format_map_t static_formats()
     ,{"DeathProceedsPaid"               , f1}
     ,{"EOYDeathBft"                     , f1}
     ,{"EeGrossPmt"                      , f1}
-    ,{"EeModalMinimumPremium"           , f1}
+    ,{"EeModalMinimumPremium"           , f5}
 //  ,{"EeMode"                          , f1} // Not numeric.
     ,{"ErGrossPmt"                      , f1}
-    ,{"ErModalMinimumPremium"           , f1}
+    ,{"ErModalMinimumPremium"           , f5}
 //  ,{"ErMode"                          , f1} // Not numeric.
     ,{"ExpenseCharges"                  , f1}
     ,{"FundNumbers"                     , f1}
@@ -645,7 +645,7 @@ format_map_t static_formats()
     ,{"Loads"                           , f1}
     ,{"LoanInt"                         , f1}
     ,{"LoanIntAccrued"                  , f1}
-    ,{"ModalMinimumPremium"             , f1}
+    ,{"ModalMinimumPremium"             , f5}
     ,{"NaarForceout"                    , f1}
     ,{"NetClaims"                       , f1}
     ,{"NetIntCredited"                  , f1}

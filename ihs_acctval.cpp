@@ -1049,8 +1049,8 @@ void AccountValue::set_modal_min_premium()
             ,Outlay_->er_premium_modes()[Year]
             ,base_specamt(Year)
             );
-        InvariantValues().ModalMinimumPremium[Year]   = dblize(z);
-        InvariantValues().ErModalMinimumPremium[Year] = dblize(z);
+        InvariantValues().ModalMinimumPremium[Year]   = centize(z);
+        InvariantValues().ErModalMinimumPremium[Year] = centize(z);
         }
     else
         {
@@ -1060,9 +1060,9 @@ void AccountValue::set_modal_min_premium()
             ,base_specamt(Year)
             ,term_specamt(Year)
             );
-        InvariantValues().EeModalMinimumPremium[Year] = dblize(z.first);
-        InvariantValues().ErModalMinimumPremium[Year] = dblize(z.second);
-        InvariantValues().ModalMinimumPremium[Year] = dblize(z.first + z.second);
+        InvariantValues().EeModalMinimumPremium[Year] = centize(z.first);
+        InvariantValues().ErModalMinimumPremium[Year] = centize(z.second);
+        InvariantValues().ModalMinimumPremium[Year] = centize(z.first + z.second);
         }
 }
 
