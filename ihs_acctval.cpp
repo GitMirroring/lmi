@@ -498,8 +498,8 @@ void AccountValue::InitializeLife(mcenum_run_basis a_Basis)
     LMI_ASSERT(materially_equal(gpt7702_->raw_glp(), Irc7702_->glp()));
     LMI_ASSERT(materially_equal(gpt7702_->raw_gsp(), Irc7702_->gsp()));
 
-    InvariantValues().InitGLP = dblize(gpt7702_->rounded_glp());
-    InvariantValues().InitGSP = dblize(gpt7702_->rounded_gsp());
+    InvariantValues().InitGLP = centize(gpt7702_->rounded_glp());
+    InvariantValues().InitGSP = centize(gpt7702_->rounded_gsp());
 
     // This is notionally called once per *current*-basis run
     // and actually called once per run, with calculations suppressed
@@ -972,7 +972,7 @@ void AccountValue::InitializeSpecAmt()
 
     if(0 == Year)
         {
-        InvariantValues().InitTgtPrem = dblize(AnnualTargetPrem);
+        InvariantValues().InitTgtPrem = centize(AnnualTargetPrem);
         }
 
     // TODO ?? Perform specamt strategy here?
@@ -1011,8 +1011,8 @@ void AccountValue::set_list_bill_premium()
             ,Outlay_->er_premium_modes()[Year]
             ,base_specamt(Year)
             );
-        InvariantValues().ListBillPremium   = dblize(z);
-        InvariantValues().ErListBillPremium = dblize(z);
+        InvariantValues().ListBillPremium   = centize(z);
+        InvariantValues().ErListBillPremium = centize(z);
         }
     else
         {
@@ -1022,9 +1022,9 @@ void AccountValue::set_list_bill_premium()
             ,base_specamt(Year)
             ,term_specamt(Year)
             );
-        InvariantValues().EeListBillPremium = dblize(z.first);
-        InvariantValues().ErListBillPremium = dblize(z.second);
-        InvariantValues().ListBillPremium = dblize(z.first + z.second);
+        InvariantValues().EeListBillPremium = centize(z.first);
+        InvariantValues().ErListBillPremium = centize(z.second);
+        InvariantValues().ListBillPremium = centize(z.first + z.second);
         }
 }
 
@@ -1228,11 +1228,11 @@ void AccountValue::FinalizeYear()
     cv_7702 = std::max(cv_7702, HoneymoonValue);
 
     VariantValues().AcctVal     [Year] = dblize(total_av);
-    VariantValues().AVGenAcct   [Year] = dblize(AVGenAcct + AVRegLn + AVPrfLn);
-    VariantValues().AVSepAcct   [Year] = dblize(AVSepAcct);
+    VariantValues().AVGenAcct   [Year] = centize(AVGenAcct + AVRegLn + AVPrfLn);
+    VariantValues().AVSepAcct   [Year] = centize(AVSepAcct);
     VariantValues().DacTaxRsv   [Year] = DacTaxRsv;
     VariantValues().CSVNet      [Year] = dblize(csv_net);
-    VariantValues().CV7702      [Year] = dblize(cv_7702);
+    VariantValues().CV7702      [Year] = centize(cv_7702);
 
     InvariantValues().Dcv       [Year] = dblize(Dcv);
 
@@ -1245,7 +1245,7 @@ void AccountValue::FinalizeYear()
     TxSetTermAmt();
     // post values to LedgerVariant
     InvariantValues().TermSpecAmt   [Year] = dblize(TermSpecAmt);
-    VariantValues().TermPurchased   [Year] = dblize(TermDB);
+    VariantValues().TermPurchased   [Year] = centize(TermDB);
     // Add term rider DB
     VariantValues().BaseDeathBft    [Year] = centize(DBReflectingCorr);
     VariantValues().EOYDeathBft     [Year] = dblize(DBReflectingCorr + TermDB);
@@ -1253,15 +1253,15 @@ void AccountValue::FinalizeYear()
     // Monthly deduction detail
 
     VariantValues().COICharge         [Year] = centize(YearsTotalCoiCharge)   ;
-    VariantValues().RiderCharges      [Year] = dblize(YearsTotalRiderCharges) ;
+    VariantValues().RiderCharges      [Year] = centize(YearsTotalRiderCharges) ;
     VariantValues().AVRelOnDeath      [Year] = YearsAVRelOnDeath              ;
     VariantValues().ClaimsPaid        [Year] = YearsGrossClaims               ;
     VariantValues().DeathProceedsPaid [Year] = YearsDeathProceeds             ;
     VariantValues().NetClaims         [Year] = YearsNetClaims                 ;
     VariantValues().NetIntCredited    [Year] = centize(YearsTotalNetIntCredited);
-    VariantValues().GrossIntCredited  [Year] = dblize(YearsTotalGrossIntCredited);
-    VariantValues().LoanIntAccrued    [Year] = dblize(YearsTotalLoanIntAccrued);
-    VariantValues().PolicyFee         [Year] = dblize(YearsTotalPolicyFee)    ;
+    VariantValues().GrossIntCredited  [Year] = centize(YearsTotalGrossIntCredited);
+    VariantValues().LoanIntAccrued    [Year] = centize(YearsTotalLoanIntAccrued);
+    VariantValues().PolicyFee         [Year] = centize(YearsTotalPolicyFee)    ;
     VariantValues().DacTaxLoad        [Year] = YearsTotalDacTaxLoad           ;
     VariantValues().SpecAmtLoad       [Year] = centize(YearsTotalSpecAmtLoad) ;
     VariantValues().PremTaxLoad       [Year] = PremiumTax_->ytd_load()        ;
@@ -1271,7 +1271,7 @@ void AccountValue::FinalizeYear()
         + YearsTotalGrossIntCredited
         - YearsTotalNetIntCredited
         ;
-    VariantValues().SepAcctCharges    [Year] = dblize(notional_sep_acct_charge);
+    VariantValues().SepAcctCharges    [Year] = centize(notional_sep_acct_charge);
 
     // Record dynamic interest rate in ledger object.
     //
@@ -1317,8 +1317,9 @@ void AccountValue::FinalizeYear()
         // exist only as an XSL-FO legacy, and the whole
         //   $git grep -h '\<Init[A-Z]' ledger_invariant.hpp
         // family should be eliminated.
-        InvariantValues().InitBaseSpecAmt = InvariantValues().SpecAmt[0];
-        InvariantValues().InitTermSpecAmt = InvariantValues().TermSpecAmt[0];
+        // CURRENCY !! KLUDGE 100.0 is a kludge to work around that kludge.
+        InvariantValues().InitBaseSpecAmt = InvariantValues().SpecAmt[0] * 100.0;
+        InvariantValues().InitTermSpecAmt = InvariantValues().TermSpecAmt[0] * 100.0;
 
         InvariantValues().GrossPmt  [Year]  = 0.0;
         InvariantValues().EeGrossPmt[Year]  = 0.0;
@@ -1340,7 +1341,8 @@ void AccountValue::FinalizeYear()
             }
         if(0 == Year)
             {
-            InvariantValues().InitPrem = InvariantValues().GrossPmt[Year];
+            // CURRENCY !! KLUDGE 100.0
+            InvariantValues().InitPrem = InvariantValues().GrossPmt[Year] * 100.0;
             }
         LMI_ASSERT
             (materially_equal
@@ -1355,7 +1357,7 @@ void AccountValue::FinalizeYear()
             -   InvariantValues().NewCashLoan[Year]
             ;
 
-        InvariantValues().GptForceout[Year] = dblize(YearsTotalGptForceout);
+        InvariantValues().GptForceout[Year] = centize(YearsTotalGptForceout);
 
 // SOMEDAY !! Not yet implemented.
 //        InvariantValues().NaarForceout[Year] = InvariantValues().ErGrossPmt[Year];

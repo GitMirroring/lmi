@@ -158,8 +158,8 @@ void LedgerInvariant::Init(BasicValues const* b)
     // Scalable scalars.
 
     // SOMEDAY !! Things indexed with '[0]' should probably use inforce year instead.
-    InitBaseSpecAmt            = dblize(b->DeathBfts_->specamt()[0]);
-    InitTermSpecAmt            = TermSpecAmt[0];
+    InitBaseSpecAmt            = 100.0 * dblize(b->DeathBfts_->specamt()[0]);
+    InitTermSpecAmt            = 100.0 * TermSpecAmt[0];
     ChildRiderAmount           = b->yare_input_.ChildRiderAmount;
     SpouseRiderAmount          = b->yare_input_.SpouseRiderAmount;
 
@@ -747,8 +747,8 @@ void LedgerInvariant::ReInit(BasicValues const* b)
         }
     SpecAmt                    = dblize(b->DeathBfts_->specamt());
 
-    InitBaseSpecAmt            = dblize(b->DeathBfts_->specamt()[0]);
-    InitTermSpecAmt            = TermSpecAmt[0];
+    InitBaseSpecAmt            = 100.0 * dblize(b->DeathBfts_->specamt()[0]);
+    InitTermSpecAmt            = 100.0 * TermSpecAmt[0];
 
     IsMec                      = false;
     MecMonth                   = 11;

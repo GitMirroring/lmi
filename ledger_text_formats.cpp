@@ -264,20 +264,20 @@ std::string calculation_summary_formatter::format_as_html() const
             << "  <td align=\"right\" nowrap></td>\n"
             << "  <td align=\"left\"  nowrap></td>\n"
             << std::setprecision(2)
-            << "  <td align=\"right\" nowrap>" << invar_.InitGLP          << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << invar_.InitGLP / 100.0  << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial guideline level premium</td>\n"
             << "</tr>\n"
             << "<tr>\n"
             << std::setprecision(0)
-            << "  <td align=\"right\" nowrap>" << invar_.InitBaseSpecAmt  << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << invar_.InitBaseSpecAmt / 100.0 << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial base specified amount</td>\n"
             << std::setprecision(2)
-            << "  <td align=\"right\" nowrap>" << invar_.InitGSP          << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << invar_.InitGSP / 100.0  << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial guideline single premium</td>\n"
             << "</tr>\n"
             << "<tr>\n"
             << std::setprecision(0)
-            << "  <td align=\"right\" nowrap>" << invar_.InitTermSpecAmt << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << invar_.InitTermSpecAmt / 100.0 << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial term specified amount</td>\n"
             << std::setprecision(2)
             << "  <td align=\"right\" nowrap>" << invar_.InitSevenPayPrem << "</td>\n"
@@ -285,10 +285,10 @@ std::string calculation_summary_formatter::format_as_html() const
             << "</tr>\n"
             << "<tr>\n"
             << std::setprecision(0)
-            << "  <td align=\"right\" nowrap>" << invar_.InitBaseSpecAmt + invar_.InitTermSpecAmt << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << (invar_.InitBaseSpecAmt + invar_.InitTermSpecAmt) / 100.0 << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial total specified amount</td>\n"
             << std::setprecision(2)
-            << "  <td align=\"right\" nowrap>" << invar_.InitTgtPrem      << "</td>\n"
+            << "  <td align=\"right\" nowrap>" << invar_.InitTgtPrem / 100.0 << "</td>\n"
             << "  <td align=\"left\"  nowrap>&nbsp;initial target premium</td>\n"
             << "</tr>\n"
             << "</table>\n"
@@ -360,25 +360,25 @@ std::string calculation_summary_formatter::format_as_tsv() const
             }
         oss
             << std::setprecision(2)
-            << invar_.InitGLP
+            << invar_.InitGLP / 100.0
             << "\tinitial guideline level premium\n"
             << std::setprecision(2)
-            << invar_.InitGSP
+            << invar_.InitGSP / 100.0
             << "\tinitial guideline single premium\n"
             << std::setprecision(2)
             << invar_.InitSevenPayPrem
             << "\tinitial seven-pay premium\n"
             << std::setprecision(2)
-            << invar_.InitTgtPrem
+            << invar_.InitTgtPrem / 100.0
             << "\tinitial target premium\n"
             << std::setprecision(0)
-            << invar_.InitBaseSpecAmt
+            << invar_.InitBaseSpecAmt / 100.0
             << "\tinitial base specified amount\n"
             << std::setprecision(0)
-            << invar_.InitTermSpecAmt
+            << invar_.InitTermSpecAmt / 100.0
             << "\tinitial term specified amount\n"
             << std::setprecision(0)
-            << invar_.InitBaseSpecAmt + invar_.InitTermSpecAmt
+            << (invar_.InitBaseSpecAmt + invar_.InitTermSpecAmt) / 100.0
             << "\tinitial total specified amount\n"
             ;
         }
@@ -461,10 +461,10 @@ void PrintCellTabDelimited
     os << "Gender\t\t"            << Invar.value_str("Gender"         ) << '\n';
     os << "Smoker\t\t"            << Invar.value_str("Smoker"         ) << '\n';
     os << "IssueAge\t\t"          << Invar.value_str("Age"            ) << '\n';
-    os << "InitBaseSpecAmt\t\t"   << Invar.value_str("InitBaseSpecAmt") << '\n';
-    os << "InitTermSpecAmt\t\t"   << Invar.value_str("InitTermSpecAmt") << '\n';
+    os << "InitBaseSpecAmt\t\t"   << Invar.value_str("InitBaseSpecAmt", 100.0) << '\n';
+    os << "InitTermSpecAmt\t\t"   << Invar.value_str("InitTermSpecAmt", 100.0) << '\n';
     double total_spec_amt = Invar.InitBaseSpecAmt + Invar.InitTermSpecAmt;
-    os << "  Total:\t\t"     << value_cast<std::string>(total_spec_amt) << '\n';
+    os << "  Total:\t\t"     << value_cast<std::string>(total_spec_amt / 100.0) << '\n';
     os << "PolicyMktgName\t\t"    << Invar.value_str("PolicyMktgName" ) << '\n';
     os << "PolicyForm\t\t"        << Invar.value_str("PolicyForm"     ) << '\n';
     os << "UWClass\t\t"           << Invar.value_str("UWClass"        ) << '\n';
@@ -573,17 +573,17 @@ void PrintCellTabDelimited
 
         os << Curr_.value_str("PremTaxLoad"           ,j) << '\t';
         os << Curr_.value_str("DacTaxLoad"            ,j) << '\t';
-        os << Curr_.value_str("PolicyFee"             ,j) << '\t';
+        os << Curr_.value_str("PolicyFee"             ,j, 100.0) << '\t';
         os << Curr_.value_str("SpecAmtLoad"           ,j, 100.0) << '\t';
         os << Invar.value_str("AnnualFlatExtra"       ,j) << '\t';
         os << Curr_.value_str("COICharge"             ,j, 100.0) << '\t';
-        os << Curr_.value_str("RiderCharges"          ,j) << '\t';
+        os << Curr_.value_str("RiderCharges"          ,j, 100.0) << '\t';
         os << "0\t"; // obsolete
-        os << Curr_.value_str("SepAcctCharges"        ,j) << '\t';
+        os << Curr_.value_str("SepAcctCharges"        ,j, 100.0) << '\t';
 
         os << Curr_.value_str("AnnSAIntRate"          ,j) << '\t';
         os << Curr_.value_str("AnnGAIntRate"          ,j) << '\t';
-        os << Curr_.value_str("GrossIntCredited"      ,j) << '\t';
+        os << Curr_.value_str("GrossIntCredited"      ,j, 100.0) << '\t';
         os << Curr_.value_str("NetIntCredited"        ,j, 100.0) << '\t';
 
         os << Guar_.value_str("AcctVal"               ,j) << '\t';
@@ -745,13 +745,13 @@ void PrintRosterTabDelimited
         << Invar.value_str("Salary"               ,d) << '\t'
         << Invar.value_str("SpecAmt"              ,d) << '\t'
         << Invar.value_str("TermSpecAmt"          ,d) << '\t'
-        << Invar.value_str("InitTgtPrem"            ) << '\t'
+        << Invar.value_str("InitTgtPrem"            , 100.0) << '\t'
         << Invar.value_str("ModalMinimumPremium"  ,d, 100.0) << '\t'
         << Invar.value_str("EeModalMinimumPremium",d, 100.0) << '\t'
         << Invar.value_str("ErModalMinimumPremium",d, 100.0) << '\t'
-        << Invar.value_str("ListBillPremium"        ) << '\t'
-        << Invar.value_str("EeListBillPremium"      ) << '\t'
-        << Invar.value_str("ErListBillPremium"      ) << '\t'
+        << Invar.value_str("ListBillPremium"        , 100.0) << '\t'
+        << Invar.value_str("EeListBillPremium"      , 100.0) << '\t'
+        << Invar.value_str("ErListBillPremium"      , 100.0) << '\t'
         << "'" << Invar.ListBillDate                  << "'\t"
         << Invar.EeMode                           [d] << '\t'
         << Invar.ErMode                           [d] << '\t'

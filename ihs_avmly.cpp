@@ -2943,9 +2943,9 @@ void AccountValue::FinalizeMonth()
         {
         if(0 == Year && 0 == Month)
             {
-            InvariantValues().External1035Amount = dblize(External1035Amount);
-            InvariantValues().Internal1035Amount = dblize(Internal1035Amount);
-            InvariantValues().Dumpin = dblize(Dumpin);
+            InvariantValues().External1035Amount = centize(External1035Amount);
+            InvariantValues().Internal1035Amount = centize(Internal1035Amount);
+            InvariantValues().Dumpin = centize(Dumpin);
             }
 
         // TAXATION !! We could also capture MEC status on other bases here.
