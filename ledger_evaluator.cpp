@@ -632,17 +632,17 @@ format_map_t static_formats()
     ,{"Dcv"                             , f1}
     ,{"DeathProceedsPaid"               , f1}
     ,{"EOYDeathBft"                     , f5}
-    ,{"EeGrossPmt"                      , f1}
+    ,{"EeGrossPmt"                      , f5}
     ,{"EeModalMinimumPremium"           , f5}
 //  ,{"EeMode"                          , f1} // Not numeric.
-    ,{"ErGrossPmt"                      , f1}
+    ,{"ErGrossPmt"                      , f5}
     ,{"ErModalMinimumPremium"           , f5}
 //  ,{"ErMode"                          , f1} // Not numeric.
     ,{"ExpenseCharges"                  , f1}
     ,{"FundNumbers"                     , f1}
     ,{"GptForceout"                     , f5}
     ,{"GrossIntCredited"                , f5}
-    ,{"GrossPmt"                        , f1}
+    ,{"GrossPmt"                        , f5}
     ,{"Loads"                           , f1}
     ,{"LoanInt"                         , f1}
     ,{"LoanIntAccrued"                  , f5}
@@ -650,7 +650,7 @@ format_map_t static_formats()
     ,{"NaarForceout"                    , f1}
     ,{"NetClaims"                       , f1}
     ,{"NetIntCredited"                  , f5}
-    ,{"NetPmt"                          , f1}
+    ,{"NetPmt"                          , f5}
     ,{"NetWD"                           , f5}
     ,{"NewCashLoan"                     , f5}
     ,{"Outlay"                          , f5}
@@ -767,7 +767,7 @@ ledger_evaluator Ledger::make_evaluator() const
     vectors   ["PremiumLoad"] = &PremiumLoad;
     title_map ["PremiumLoad"] = "Premium\nLoad";
     mask_map  ["PremiumLoad"] = "999,999,999";
-    format_map["PremiumLoad"] = f1;
+    format_map["PremiumLoad"] = f5;
 
     vectors   ["MiscCharges"] = &MiscCharges;
     title_map ["MiscCharges"] = "Miscellaneous\nCharges";

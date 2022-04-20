@@ -79,8 +79,8 @@ std::map<std::string,ledger_metadata> const& ledger_metadata_map()
         m["AnnGAIntRate_Current"       ] = ledger_metadata(2, oe_format_percentage, "Curr Ann Gen Acct Int Rate"            ); // "General Account Crediting Rate"
         m["AnnSAIntRate_Current"       ] = ledger_metadata(2, oe_format_percentage, "Curr Ann Sep Acct Int Rate"            ); // "Separate Account Net Rate"
         m["Outlay"                     ] = ledger_metadata(0, oe_cents_as_dollars , "Net Outlay"                            );
-        m["EeGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "EE Gross Payment"                      ); // "Employee Gross Payment"
-        m["ErGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "ER Gross Payment"                      ); // "Employer Gross Payment"
+        m["EeGrossPmt"                 ] = ledger_metadata(0, oe_cents_as_dollars , "EE Gross Payment"                      ); // "Employee Gross Payment"
+        m["ErGrossPmt"                 ] = ledger_metadata(0, oe_cents_as_dollars , "ER Gross Payment"                      ); // "Employer Gross Payment"
         m["ModalMinimumPremium"        ] = ledger_metadata(0, oe_cents_as_dollars , "Modal Minimum Premium"                 );
         m["EeModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "EE Modal Minimum Premium"              );
         m["ErModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "ER Modal Minimum Premium"              );
@@ -108,7 +108,7 @@ std::map<std::string,ledger_metadata> const& ledger_metadata_map()
         m["IrrDb_Current"              ] = ledger_metadata(2, oe_format_percentage, "Curr IRR on DB"                        ); // "Current Death Benefit IRR"
         m["IrrDb_Guaranteed"           ] = ledger_metadata(2, oe_format_percentage, "Guar IRR on DB"                        ); // "Guaranteed Death Benefit IRR"
         m["NetClaims_Current"          ] = ledger_metadata(0, oe_format_normal    , "Curr Net Claims"                       ); // "Experience Rating Current Net Claims"
-        m["GrossPmt"                   ] = ledger_metadata(0, oe_format_normal    , "Premium Outlay"                        ); // "Total Payment"
+        m["GrossPmt"                   ] = ledger_metadata(0, oe_cents_as_dollars , "Premium Outlay"                        ); // "Total Payment"
         m["LoanIntAccrued_Current"     ] = ledger_metadata(0, oe_format_normal    , "Curr Loan Int Accrued"                 ); // "Current Accrued Loan Interest"
         m["NetDeathBenefit"            ] = ledger_metadata(0, oe_format_normal    , "Net Death Benefit"                     ); // "Current Net Death Benefit"
         m["DeathProceedsPaid_Current"  ] = ledger_metadata(0, oe_format_normal    , "Curr Death Proceeds Paid"              ); // "Current Death Proceeds Paid"
@@ -562,14 +562,14 @@ void PrintCellTabDelimited
             os << Invar.DBOpt[j]                          << '\t';
             }
 
-        os << Invar.value_str("EeGrossPmt"            ,j) << '\t';
-        os << Invar.value_str("ErGrossPmt"            ,j) << '\t';
+        os << Invar.value_str("EeGrossPmt"            ,j, 100.0) << '\t';
+        os << Invar.value_str("ErGrossPmt"            ,j, 100.0) << '\t';
         os << Invar.value_str("NetWD"                 ,j, 100.0) << '\t'; // TODO ?? It's *gross* WD.
         os << Invar.value_str("NewCashLoan"           ,j, 100.0) << '\t';
         os << Curr_.value_str("TotalLoanBalance"      ,j, 100.0) << '\t';
         os << Invar.value_str("Outlay"                ,j, 100.0) << '\t';
 
-        os << Curr_.value_str("NetPmt"                ,j) << '\t';
+        os << Curr_.value_str("NetPmt"                ,j, 100.0) << '\t';
 
         os << Curr_.value_str("PremTaxLoad"           ,j) << '\t';
         os << Curr_.value_str("DacTaxLoad"            ,j) << '\t';

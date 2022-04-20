@@ -532,9 +532,9 @@ void custom_io_0_write(Ledger const& ledger_values, std::string const& filename)
 // but this order was accepted; perhaps both were always zero
 // in actual practice.
             << ',' << 0                                  // 'MinPrem' always zero.
-            << ',' << prem_load            [j]
+            << ',' << prem_load            [j] / 100.0
             << ',' << surr_chg             [j]
-            << ',' << Invar.GrossPmt       [j]
+            << ',' << Invar.GrossPmt       [j] / 100.0
             << ',' << Curr_.AnnGAIntRate   [j] * 10000.0 // 'IntRate' in bp.
             << '\n'
             ;

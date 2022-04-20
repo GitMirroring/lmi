@@ -402,10 +402,10 @@ void custom_io_1_write(Ledger const& ledger_values, std::string const& filename)
             << ',' << Curr_.NetIntCredited [j] / 100.0
             << ',' << Curr_.COICharge      [j] / 100.0
             << ',' << Curr_.SpecAmtLoad    [j] / 100.0   // 'MiscFees' = spec amt load.
-            << ',' << prem_load            [j]
+            << ',' << prem_load            [j] / 100.0
             << ',' << 0                                  // 'MinPrem' always zero.
             << ',' << surr_chg             [j]
-            << ',' << Invar.GrossPmt       [j]
+            << ',' << Invar.GrossPmt       [j] / 100.0
             << '\n'
             ;
         }

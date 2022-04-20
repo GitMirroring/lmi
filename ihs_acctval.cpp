@@ -1305,7 +1305,7 @@ void AccountValue::FinalizeYear()
             );
         }
 
-    VariantValues().NetPmt[Year] = dblize(std::accumulate
+    VariantValues().NetPmt[Year] = centize(std::accumulate
         (NetPmts.begin()
         ,NetPmts.end()
         ,-YearsTotalGptForceout
@@ -1329,20 +1329,20 @@ void AccountValue::FinalizeYear()
         // Forceouts should be a distinct component, passed separately
         // to ledger values. Probably we should treat 1035 exchanges
         // and NAAR 'forceouts' the same way.
-        InvariantValues().GrossPmt  [Year]  -= dblize(YearsTotalGptForceout);
-        InvariantValues().EeGrossPmt[Year]  -= dblize(YearsTotalGptForceout);
+        InvariantValues().GrossPmt  [Year]  -= centize(YearsTotalGptForceout);
+        InvariantValues().EeGrossPmt[Year]  -= centize(YearsTotalGptForceout);
 
         for(int j = 0; j < 12; ++j)
             {
             assert_pmts_add_up(__FILE__, __LINE__, j);
-            InvariantValues().GrossPmt  [Year]  += dblize(GrossPmts  [j]);
-            InvariantValues().EeGrossPmt[Year]  += dblize(EeGrossPmts[j]);
-            InvariantValues().ErGrossPmt[Year]  += dblize(ErGrossPmts[j]);
+            InvariantValues().GrossPmt  [Year]  += centize(GrossPmts  [j]);
+            InvariantValues().EeGrossPmt[Year]  += centize(EeGrossPmts[j]);
+            InvariantValues().ErGrossPmt[Year]  += centize(ErGrossPmts[j]);
             }
         if(0 == Year)
             {
             // CURRENCY !! KLUDGE 100.0
-            InvariantValues().InitPrem = InvariantValues().GrossPmt[Year] * 100.0;
+            InvariantValues().InitPrem = InvariantValues().GrossPmt[Year];
             }
         LMI_ASSERT
             (materially_equal
@@ -1352,7 +1352,7 @@ void AccountValue::FinalizeYear()
                 )
             );
         InvariantValues().Outlay[Year] =
-                InvariantValues().GrossPmt   [Year] * 100.0
+                InvariantValues().GrossPmt   [Year]
             -   InvariantValues().NetWD      [Year]
             -   InvariantValues().NewCashLoan[Year]
             ;

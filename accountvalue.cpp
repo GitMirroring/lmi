@@ -348,9 +348,9 @@ void AccountValue::DoYear
     VariantValues().EOYDeathBft[Year] = centize(deathbft);
 
     // IHS !! Change one of these names, which differ only in the terminal 's'.
-    InvariantValues().GrossPmt[Year] += dblize(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
+    InvariantValues().GrossPmt[Year] += centize(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
     InvariantValues().Outlay[Year] =
-            InvariantValues().GrossPmt   [Year] * 100.0
+            InvariantValues().GrossPmt   [Year]
         -   InvariantValues().NetWD      [Year]
         -   InvariantValues().NewCashLoan[Year]
         ;
