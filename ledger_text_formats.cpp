@@ -84,8 +84,8 @@ std::map<std::string,ledger_metadata> const& ledger_metadata_map()
         m["ModalMinimumPremium"        ] = ledger_metadata(0, oe_cents_as_dollars , "Modal Minimum Premium"                 );
         m["EeModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "EE Modal Minimum Premium"              );
         m["ErModalMinimumPremium"      ] = ledger_metadata(0, oe_cents_as_dollars , "ER Modal Minimum Premium"              );
-        m["NetWD"                      ] = ledger_metadata(0, oe_format_normal    , "Withdrawal"                            );
-        m["NewCashLoan"                ] = ledger_metadata(0, oe_format_normal    , "Annual Loan"                           ); // "New Cash Loan"
+        m["NetWD"                      ] = ledger_metadata(0, oe_cents_as_dollars , "Withdrawal"                            );
+        m["NewCashLoan"                ] = ledger_metadata(0, oe_cents_as_dollars , "Annual Loan"                           ); // "New Cash Loan"
         m["TotalLoanBalance_Current"   ] = ledger_metadata(0, oe_format_normal    , "Curr Total Loan Balance"               ); // "Current Total Loan Balance"
         m["TotalLoanBalance_Guaranteed"] = ledger_metadata(0, oe_format_normal    , "Guar Total Loan Balance"               ); // "Guaranteed Total Loan Balance"
         m["AcctVal_Current"            ] = ledger_metadata(0, oe_format_normal    , "Curr Account Value"                    ); // "Current Account Value"
@@ -564,9 +564,9 @@ void PrintCellTabDelimited
 
         os << Invar.value_str("EeGrossPmt"            ,j) << '\t';
         os << Invar.value_str("ErGrossPmt"            ,j) << '\t';
-        os << Invar.value_str("NetWD"                 ,j) << '\t'; // TODO ?? It's *gross* WD.
-        os << Invar.value_str("NewCashLoan"           ,j) << '\t';
-        os << Curr_.value_str("TotalLoanBalance"      ,j) << '\t';
+        os << Invar.value_str("NetWD"                 ,j, 100.0) << '\t'; // TODO ?? It's *gross* WD.
+        os << Invar.value_str("NewCashLoan"           ,j, 100.0) << '\t';
+        os << Curr_.value_str("TotalLoanBalance"      ,j, 100.0) << '\t';
         os << Invar.value_str("Outlay"                ,j) << '\t';
 
         os << Curr_.value_str("NetPmt"                ,j) << '\t';

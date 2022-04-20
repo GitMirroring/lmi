@@ -651,8 +651,8 @@ format_map_t static_formats()
     ,{"NetClaims"                       , f1}
     ,{"NetIntCredited"                  , f5}
     ,{"NetPmt"                          , f1}
-    ,{"NetWD"                           , f1}
-    ,{"NewCashLoan"                     , f1}
+    ,{"NetWD"                           , f5}
+    ,{"NewCashLoan"                     , f5}
     ,{"Outlay"                          , f1}
     ,{"PolicyFee"                       , f5}
     ,{"PrefLoanBalance"                 , f1}
@@ -667,7 +667,7 @@ format_map_t static_formats()
     ,{"SurrChg"                         , f1}
     ,{"TermPurchased"                   , f5}
     ,{"TermSpecAmt"                     , f5}
-    ,{"TotalLoanBalance"                , f1}
+    ,{"TotalLoanBalance"                , f5}
     };
 
     return format_map;
@@ -775,7 +775,7 @@ ledger_evaluator Ledger::make_evaluator() const
     format_map["MiscCharges"] = f5;
 
     std::vector<double> NetDeathBenefit(curr.EOYDeathBft);
-    NetDeathBenefit -= curr.TotalLoanBalance;
+    NetDeathBenefit -= curr.TotalLoanBalance / 100.0;
     vectors   ["NetDeathBenefit"] = &NetDeathBenefit;
     title_map ["NetDeathBenefit"] = "Net\nDeath\nBenefit";
     mask_map  ["NetDeathBenefit"] = "999,999,999";

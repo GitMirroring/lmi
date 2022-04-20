@@ -1173,7 +1173,7 @@ void AccountValue::SetClaims()
 
 void AccountValue::FinalizeYear()
 {
-    VariantValues().TotalLoanBalance[Year] = dblize(RegLnBal + PrfLnBal);
+    VariantValues().TotalLoanBalance[Year] = centize(RegLnBal + PrfLnBal);
 
     currency total_av = TotalAccountValue();
     currency surr_chg = SurrChg();
@@ -1353,8 +1353,8 @@ void AccountValue::FinalizeYear()
             );
         InvariantValues().Outlay[Year] =
                 InvariantValues().GrossPmt   [Year]
-            -   InvariantValues().NetWD      [Year]
-            -   InvariantValues().NewCashLoan[Year]
+            -   InvariantValues().NetWD      [Year] / 100.0
+            -   InvariantValues().NewCashLoan[Year] / 100.0
             ;
 
         InvariantValues().GptForceout[Year] = centize(YearsTotalGptForceout);

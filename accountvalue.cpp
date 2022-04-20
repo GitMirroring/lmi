@@ -351,8 +351,8 @@ void AccountValue::DoYear
     InvariantValues().GrossPmt[Year] += dblize(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
     InvariantValues().Outlay[Year] =
             InvariantValues().GrossPmt   [Year]
-        -   InvariantValues().NetWD      [Year]
-        -   InvariantValues().NewCashLoan[Year]
+        -   InvariantValues().NetWD      [Year] / 100.0
+        -   InvariantValues().NewCashLoan[Year] / 100.0
         ;
 
     if(Debugging)
@@ -727,7 +727,7 @@ void AccountValue::TxLoanRepay()
 
     AVUnloaned -= RequestedLoan;
     AVRegLn += RequestedLoan;    // IHS !! Preferred loans--see lmi.
-    InvariantValues().NewCashLoan[Year] = dblize(RequestedLoan);
+    InvariantValues().NewCashLoan[Year] = centize(RequestedLoan);
 }
 
 /// Set account value before monthly deductions.
@@ -946,7 +946,7 @@ void AccountValue::TxTakeWD()
     wd -= std::min(WDFee, round_withdrawal().c(wd * WDFeeRate));
     // IHS !! This treats input WD as gross; it probably should be net. But compare lmi.
 
-    InvariantValues().NetWD[Year] = dblize(wd);
+    InvariantValues().NetWD[Year] = centize(wd);
 // IHS !!    TaxBasis -= wd; // Withdrawals are subtracted from basis in lmi.
 }
 
@@ -996,7 +996,7 @@ void AccountValue::TxTakeLoan()
 
     AVUnloaned -= RequestedLoan;
     AVRegLn += RequestedLoan;    // IHS !! Also preferred loans: implemented in lmi.
-    InvariantValues().NewCashLoan[Year] = dblize(RequestedLoan);
+    InvariantValues().NewCashLoan[Year] = centize(RequestedLoan);
 }
 
 /// Test for lapse.
