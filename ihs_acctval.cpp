@@ -1234,7 +1234,7 @@ void AccountValue::FinalizeYear()
     VariantValues().CSVNet      [Year] = centize(csv_net);
     VariantValues().CV7702      [Year] = centize(cv_7702);
 
-    InvariantValues().Dcv       [Year] = dblize(Dcv);
+    InvariantValues().Dcv       [Year] = centize(Dcv);
 
     // Update death benefit. 'DBReflectingCorr' currently equals the
     // death benefit as of the beginning of the twelfth month, but its
