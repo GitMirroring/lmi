@@ -511,7 +511,7 @@ void custom_io_0_write(Ledger const& ledger_values, std::string const& filename)
         ;
 
     std::vector<double> surr_chg(Invar.GetLength());
-    assign(surr_chg, Curr_.AcctVal - Curr_.CSVNet / 100.0);
+    assign(surr_chg, Curr_.AcctVal - Curr_.CSVNet);
 
     std::vector<double> prem_load(Invar.GetLength());
     assign(prem_load, Invar.GrossPmt - Curr_.NetPmt);
@@ -523,7 +523,7 @@ void custom_io_0_write(Ledger const& ledger_values, std::string const& filename)
         {
         os
             << std::setprecision(0)
-            <<        Curr_.AcctVal        [j]
+            <<        Curr_.AcctVal        [j] / 100.0
             << ',' << Curr_.CSVNet         [j] / 100.0
             << ',' << Curr_.EOYDeathBft    [j] / 100.0
             << ',' << Curr_.NetIntCredited [j] / 100.0
@@ -533,7 +533,7 @@ void custom_io_0_write(Ledger const& ledger_values, std::string const& filename)
 // in actual practice.
             << ',' << 0                                  // 'MinPrem' always zero.
             << ',' << prem_load            [j] / 100.0
-            << ',' << surr_chg             [j]
+            << ',' << surr_chg             [j] / 100.0
             << ',' << Invar.GrossPmt       [j] / 100.0
             << ',' << Curr_.AnnGAIntRate   [j] * 10000.0 // 'IntRate' in bp.
             << '\n'

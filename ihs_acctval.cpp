@@ -149,7 +149,7 @@ AccountValue::AccountValue(Input const& input)
 currency AccountValue::base_specamt(int year) const
 {
     // CURRENCY !! Cents in ledger will make rounding unnecessary.
-    return round_specamt().c(InvariantValues().SpecAmt[year]);
+    return round_specamt().c(InvariantValues().SpecAmt[year] / 100.0);
 }
 
 /// Specified amount of term rider.
@@ -157,7 +157,7 @@ currency AccountValue::base_specamt(int year) const
 currency AccountValue::term_specamt(int year) const
 {
     // CURRENCY !! Cents in ledger will make rounding unnecessary.
-    return round_specamt().c(InvariantValues().TermSpecAmt[year]);
+    return round_specamt().c(InvariantValues().TermSpecAmt[year] / 100.0);
 }
 
 /// Specified amount for 7702 (not 7702A).
@@ -1227,7 +1227,7 @@ void AccountValue::FinalizeYear()
         }
     cv_7702 = std::max(cv_7702, HoneymoonValue);
 
-    VariantValues().AcctVal     [Year] = dblize(total_av);
+    VariantValues().AcctVal     [Year] = centize(total_av);
     VariantValues().AVGenAcct   [Year] = centize(AVGenAcct + AVRegLn + AVPrfLn);
     VariantValues().AVSepAcct   [Year] = centize(AVSepAcct);
     VariantValues().DacTaxRsv   [Year] = DacTaxRsv;
@@ -1244,7 +1244,7 @@ void AccountValue::FinalizeYear()
     TxSetDeathBft();
     TxSetTermAmt();
     // post values to LedgerVariant
-    InvariantValues().TermSpecAmt   [Year] = dblize(TermSpecAmt);
+    InvariantValues().TermSpecAmt   [Year] = centize(TermSpecAmt);
     VariantValues().TermPurchased   [Year] = centize(TermDB);
     // Add term rider DB
     VariantValues().BaseDeathBft    [Year] = centize(DBReflectingCorr);
@@ -1318,8 +1318,8 @@ void AccountValue::FinalizeYear()
         //   $git grep -h '\<Init[A-Z]' ledger_invariant.hpp
         // family should be eliminated.
         // CURRENCY !! KLUDGE 100.0 is a kludge to work around that kludge.
-        InvariantValues().InitBaseSpecAmt = InvariantValues().SpecAmt[0] * 100.0;
-        InvariantValues().InitTermSpecAmt = InvariantValues().TermSpecAmt[0] * 100.0;
+        InvariantValues().InitBaseSpecAmt = InvariantValues().SpecAmt[0];
+        InvariantValues().InitTermSpecAmt = InvariantValues().TermSpecAmt[0];
 
         InvariantValues().GrossPmt  [Year]  = 0.0;
         InvariantValues().EeGrossPmt[Year]  = 0.0;

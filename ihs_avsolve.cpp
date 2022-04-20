@@ -245,8 +245,11 @@ currency AccountValue::SolveTest
         // CURRENCY !! Cents in ledger will make rounding unnecessary.
         value = round_minutiae().c
             (
-              VariantValues().EOYDeathBft[SolveTargetDuration_ - 1] / 100.0
-            - VariantValues().AcctVal    [SolveTargetDuration_ - 1]
+                (
+                  VariantValues().EOYDeathBft[SolveTargetDuration_ - 1]
+                - VariantValues().AcctVal    [SolveTargetDuration_ - 1]
+                )
+            / 100.0
             );
         }
     if(worst_negative < C0)

@@ -615,7 +615,7 @@ format_map_t static_formats()
     ,{"AVGenAcct"                       , f5}
     ,{"AVRelOnDeath"                    , f1}
     ,{"AVSepAcct"                       , f5}
-    ,{"AcctVal"                         , f1}
+    ,{"AcctVal"                         , f5}
     ,{"AccumulatedPremium"              , f1}
     ,{"AddonCompOnAssets"               , f1}
     ,{"AddonCompOnPremium"              , f1}
@@ -661,7 +661,7 @@ format_map_t static_formats()
     ,{"RiderCharges"                    , f5}
     ,{"Salary"                          , f1}
     ,{"SepAcctCharges"                  , f5}
-    ,{"SpecAmt"                         , f1}
+    ,{"SpecAmt"                         , f5}
     ,{"SpecAmtLoad"                     , f5}
     ,{"SpouseRiderAmount"               , f1}
     ,{"SurrChg"                         , f5}
@@ -796,7 +796,7 @@ ledger_evaluator Ledger::make_evaluator() const
     vectors   ["SupplSpecAmt"            ] = &SupplSpecAmt;
     title_map ["SupplSpecAmt"            ] = "Suppl\nSpecified\nAmount";
     mask_map  ["SupplSpecAmt"            ] = "999,999,999";
-    format_map["SupplSpecAmt"            ] = f1;
+    format_map["SupplSpecAmt"            ] = f5;
 
     // [End of derived columns.]
 
