@@ -623,7 +623,7 @@ format_map_t static_formats()
     ,{"BOYAssets"                       , f1}
     ,{"BaseDeathBft"                    , f5}
     ,{"COICharge"                       , f5}
-    ,{"CSVNet"                          , f1}
+    ,{"CSVNet"                          , f5}
     ,{"CV7702"                          , f5}
     ,{"ClaimsPaid"                      , f1}
     ,{"Composite"                       , f1}
@@ -631,7 +631,7 @@ format_map_t static_formats()
     ,{"DacTaxRsv"                       , f1}
     ,{"Dcv"                             , f1}
     ,{"DeathProceedsPaid"               , f1}
-    ,{"EOYDeathBft"                     , f1}
+    ,{"EOYDeathBft"                     , f5}
     ,{"EeGrossPmt"                      , f1}
     ,{"EeModalMinimumPremium"           , f5}
 //  ,{"EeMode"                          , f1} // Not numeric.
@@ -653,7 +653,7 @@ format_map_t static_formats()
     ,{"NetPmt"                          , f1}
     ,{"NetWD"                           , f5}
     ,{"NewCashLoan"                     , f5}
-    ,{"Outlay"                          , f1}
+    ,{"Outlay"                          , f5}
     ,{"PolicyFee"                       , f5}
     ,{"PrefLoanBalance"                 , f1}
     ,{"PremTaxLoad"                     , f1}
@@ -664,7 +664,7 @@ format_map_t static_formats()
     ,{"SpecAmt"                         , f1}
     ,{"SpecAmtLoad"                     , f5}
     ,{"SpouseRiderAmount"               , f1}
-    ,{"SurrChg"                         , f1}
+    ,{"SurrChg"                         , f5}
     ,{"TermPurchased"                   , f5}
     ,{"TermSpecAmt"                     , f5}
     ,{"TotalLoanBalance"                , f5}
@@ -775,11 +775,11 @@ ledger_evaluator Ledger::make_evaluator() const
     format_map["MiscCharges"] = f5;
 
     std::vector<double> NetDeathBenefit(curr.EOYDeathBft);
-    NetDeathBenefit -= curr.TotalLoanBalance / 100.0;
+    NetDeathBenefit -= curr.TotalLoanBalance;
     vectors   ["NetDeathBenefit"] = &NetDeathBenefit;
     title_map ["NetDeathBenefit"] = "Net\nDeath\nBenefit";
     mask_map  ["NetDeathBenefit"] = "999,999,999";
-    format_map["NetDeathBenefit"] = f1;
+    format_map["NetDeathBenefit"] = f5;
 
     std::vector<double> SupplDeathBft_Current   (curr.TermPurchased);
     std::vector<double> SupplDeathBft_Guaranteed(guar.TermPurchased);

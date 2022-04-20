@@ -340,19 +340,19 @@ void AccountValue::DoYear
         }
 
     VariantValues().AcctVal[Year] = dblize(AVUnloaned + AVRegLn + AVPrfLn);
-    VariantValues().CSVNet[Year] = VariantValues().AcctVal[Year] - VariantValues().SurrChg[Year];
+    VariantValues().CSVNet[Year] = VariantValues().AcctVal[Year] * 100.0 - VariantValues().SurrChg[Year];
     // Update death benefit: "deathbft" currently holds benefit as of the
     //   beginning of month 12, but we want it as of the end of that month,
     //   in case the corridor or option 2 drove it up during the last month.
     TxSetDeathBft();
-    VariantValues().EOYDeathBft[Year] = dblize(deathbft);
+    VariantValues().EOYDeathBft[Year] = centize(deathbft);
 
     // IHS !! Change one of these names, which differ only in the terminal 's'.
     InvariantValues().GrossPmt[Year] += dblize(std::accumulate(GrossPmts.begin(), GrossPmts.end(), C0));
     InvariantValues().Outlay[Year] =
-            InvariantValues().GrossPmt   [Year]
-        -   InvariantValues().NetWD      [Year] / 100.0
-        -   InvariantValues().NewCashLoan[Year] / 100.0
+            InvariantValues().GrossPmt   [Year] * 100.0
+        -   InvariantValues().NetWD      [Year]
+        -   InvariantValues().NewCashLoan[Year]
         ;
 
     if(Debugging)

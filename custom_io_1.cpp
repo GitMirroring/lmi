@@ -381,7 +381,7 @@ void custom_io_1_write(Ledger const& ledger_values, std::string const& filename)
         ;
 
     std::vector<double> surr_chg(Invar.GetLength());
-    assign(surr_chg, Curr_.AcctVal - Curr_.CSVNet);
+    assign(surr_chg, Curr_.AcctVal - Curr_.CSVNet / 100.0);
 
     std::vector<double> prem_load(Invar.GetLength());
     assign(prem_load, Invar.GrossPmt - Curr_.NetPmt);
@@ -394,8 +394,8 @@ void custom_io_1_write(Ledger const& ledger_values, std::string const& filename)
         os
             << std::setprecision(2)
             <<        Curr_.AcctVal        [j]
-            << ',' << Curr_.CSVNet         [j]
-            << ',' << Curr_.EOYDeathBft    [j]
+            << ',' << Curr_.CSVNet         [j] / 100.0
+            << ',' << Curr_.EOYDeathBft    [j] / 100.0
             << std::setprecision(4)
             << ',' << Curr_.AnnGAIntRate   [j] * 10000.0 // 'IntRate' in bp.
             << std::setprecision(2)

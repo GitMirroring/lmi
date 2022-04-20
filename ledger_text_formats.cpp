@@ -78,7 +78,7 @@ std::map<std::string,ledger_metadata> const& ledger_metadata_map()
         m["CorridorFactor"             ] = ledger_metadata(0, oe_format_percentage, "Corridor Factor"                       );
         m["AnnGAIntRate_Current"       ] = ledger_metadata(2, oe_format_percentage, "Curr Ann Gen Acct Int Rate"            ); // "General Account Crediting Rate"
         m["AnnSAIntRate_Current"       ] = ledger_metadata(2, oe_format_percentage, "Curr Ann Sep Acct Int Rate"            ); // "Separate Account Net Rate"
-        m["Outlay"                     ] = ledger_metadata(0, oe_format_normal    , "Net Outlay"                            );
+        m["Outlay"                     ] = ledger_metadata(0, oe_cents_as_dollars , "Net Outlay"                            );
         m["EeGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "EE Gross Payment"                      ); // "Employee Gross Payment"
         m["ErGrossPmt"                 ] = ledger_metadata(0, oe_format_normal    , "ER Gross Payment"                      ); // "Employer Gross Payment"
         m["ModalMinimumPremium"        ] = ledger_metadata(0, oe_cents_as_dollars , "Modal Minimum Premium"                 );
@@ -567,7 +567,7 @@ void PrintCellTabDelimited
         os << Invar.value_str("NetWD"                 ,j, 100.0) << '\t'; // TODO ?? It's *gross* WD.
         os << Invar.value_str("NewCashLoan"           ,j, 100.0) << '\t';
         os << Curr_.value_str("TotalLoanBalance"      ,j, 100.0) << '\t';
-        os << Invar.value_str("Outlay"                ,j) << '\t';
+        os << Invar.value_str("Outlay"                ,j, 100.0) << '\t';
 
         os << Curr_.value_str("NetPmt"                ,j) << '\t';
 
@@ -587,11 +587,11 @@ void PrintCellTabDelimited
         os << Curr_.value_str("NetIntCredited"        ,j, 100.0) << '\t';
 
         os << Guar_.value_str("AcctVal"               ,j) << '\t';
-        os << Guar_.value_str("CSVNet"                ,j) << '\t';
-        os << Guar_.value_str("EOYDeathBft"           ,j) << '\t';
+        os << Guar_.value_str("CSVNet"                ,j, 100.0) << '\t';
+        os << Guar_.value_str("EOYDeathBft"           ,j, 100.0) << '\t';
         os << Curr_.value_str("AcctVal"               ,j) << '\t';
-        os << Curr_.value_str("CSVNet"                ,j) << '\t';
-        os << Curr_.value_str("EOYDeathBft"           ,j) << '\t';
+        os << Curr_.value_str("CSVNet"                ,j, 100.0) << '\t';
+        os << Curr_.value_str("EOYDeathBft"           ,j, 100.0) << '\t';
 
         if(Invar.IsInforce)
             {
@@ -1027,19 +1027,19 @@ void FlatTextLedgerPrinter::PrintNumericalSummary() const
 
         os_.precision(2);
 
-        os_ << std::setw(12) << invar().Outlay     [row];
+        os_ << std::setw(12) << invar().Outlay     [row] / 100.0;
 
         os_ << std::setw(12) << guar_().AcctVal    [row];
-        os_ << std::setw(12) << guar_().CSVNet     [row];
-        os_ << std::setw(12) << guar_().EOYDeathBft[row];
+        os_ << std::setw(12) << guar_().CSVNet     [row] / 100.0;
+        os_ << std::setw(12) << guar_().EOYDeathBft[row] / 100.0;
 
         os_ << std::setw(12) << mdpt_().AcctVal    [row];
-        os_ << std::setw(12) << mdpt_().CSVNet     [row];
-        os_ << std::setw(12) << mdpt_().EOYDeathBft[row];
+        os_ << std::setw(12) << mdpt_().CSVNet     [row] / 100.0;
+        os_ << std::setw(12) << mdpt_().EOYDeathBft[row] / 100.0;
 
         os_ << std::setw(12) << curr_().AcctVal    [row];
-        os_ << std::setw(12) << curr_().CSVNet     [row];
-        os_ << std::setw(12) << curr_().EOYDeathBft[row];
+        os_ << std::setw(12) << curr_().CSVNet     [row] / 100.0;
+        os_ << std::setw(12) << curr_().EOYDeathBft[row] / 100.0;
 
         os_ << endrow;
         }
@@ -1122,15 +1122,15 @@ void FlatTextLedgerPrinter::PrintTabularDetail() const
 
         os_.precision(2);
 
-        os_ << std::setw(12) << invar().Outlay     [j];
+        os_ << std::setw(12) << invar().Outlay     [j] / 100.0;
 
         os_ << std::setw(12) << guar_().AcctVal    [j];
-        os_ << std::setw(12) << guar_().CSVNet     [j];
-        os_ << std::setw(12) << guar_().EOYDeathBft[j];
+        os_ << std::setw(12) << guar_().CSVNet     [j] / 100.0;
+        os_ << std::setw(12) << guar_().EOYDeathBft[j] / 100.0;
 
         os_ << std::setw(12) << curr_().AcctVal    [j];
-        os_ << std::setw(12) << curr_().CSVNet     [j];
-        os_ << std::setw(12) << curr_().EOYDeathBft[j];
+        os_ << std::setw(12) << curr_().CSVNet     [j] / 100.0;
+        os_ << std::setw(12) << curr_().EOYDeathBft[j] / 100.0;
 
         os_ << endrow;
         }

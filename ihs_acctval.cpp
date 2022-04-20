@@ -1231,7 +1231,7 @@ void AccountValue::FinalizeYear()
     VariantValues().AVGenAcct   [Year] = centize(AVGenAcct + AVRegLn + AVPrfLn);
     VariantValues().AVSepAcct   [Year] = centize(AVSepAcct);
     VariantValues().DacTaxRsv   [Year] = DacTaxRsv;
-    VariantValues().CSVNet      [Year] = dblize(csv_net);
+    VariantValues().CSVNet      [Year] = centize(csv_net);
     VariantValues().CV7702      [Year] = centize(cv_7702);
 
     InvariantValues().Dcv       [Year] = dblize(Dcv);
@@ -1248,7 +1248,7 @@ void AccountValue::FinalizeYear()
     VariantValues().TermPurchased   [Year] = centize(TermDB);
     // Add term rider DB
     VariantValues().BaseDeathBft    [Year] = centize(DBReflectingCorr);
-    VariantValues().EOYDeathBft     [Year] = dblize(DBReflectingCorr + TermDB);
+    VariantValues().EOYDeathBft     [Year] = centize(DBReflectingCorr + TermDB);
 
     // Monthly deduction detail
 
@@ -1352,9 +1352,9 @@ void AccountValue::FinalizeYear()
                 )
             );
         InvariantValues().Outlay[Year] =
-                InvariantValues().GrossPmt   [Year]
-            -   InvariantValues().NetWD      [Year] / 100.0
-            -   InvariantValues().NewCashLoan[Year] / 100.0
+                InvariantValues().GrossPmt   [Year] * 100.0
+            -   InvariantValues().NetWD      [Year]
+            -   InvariantValues().NewCashLoan[Year]
             ;
 
         InvariantValues().GptForceout[Year] = centize(YearsTotalGptForceout);
