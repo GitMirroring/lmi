@@ -1317,7 +1317,6 @@ void AccountValue::FinalizeYear()
         // exist only as an XSL-FO legacy, and the whole
         //   $git grep -h '\<Init[A-Z]' ledger_invariant.hpp
         // family should be eliminated.
-        // CURRENCY !! KLUDGE 100.0 is a kludge to work around that kludge.
         InvariantValues().InitBaseSpecAmt = InvariantValues().SpecAmt[0];
         InvariantValues().InitTermSpecAmt = InvariantValues().TermSpecAmt[0];
 
@@ -1341,7 +1340,6 @@ void AccountValue::FinalizeYear()
             }
         if(0 == Year)
             {
-            // CURRENCY !! KLUDGE 100.0
             InvariantValues().InitPrem = InvariantValues().GrossPmt[Year];
             }
         LMI_ASSERT
