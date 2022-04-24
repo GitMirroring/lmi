@@ -305,13 +305,6 @@ void f_3(std::string const& line1, std::string const& line2)
                 (d1 - d2)
             /   ((0.0 == d1) ? d2 : d1)
             );
-    long double rel_err2 =
-        std::fabs(
-                (d1 / 100.0 - d2)
-            /   ((0.0 == d1) ? d2 : d1)
-            );
-    if(0.989 < rel_err && rel_err < 0.991)
-        rel_err = rel_err2;
     max_rel_err = std::max(max_rel_err, rel_err);
 
     if(rel_err < 1.0E-11L)
