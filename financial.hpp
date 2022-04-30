@@ -46,26 +46,23 @@ class calendar_date;
 // When no root is bracketed, -100% is always conservative enough;
 // but if a root is known to exceed the a priori upper bound, then
 // perhaps that upper bound could be returned instead.
-//
-// Is it really advantageous to use long double? Why not use a
-// template type argument instead?
 
 template<typename InputIterator>
-long double fv
+double fv
     (InputIterator first
     ,InputIterator last
-    ,long double i
+    ,double        i
     )
 {
     if(first == last)
         {
-        return 0.0L;
+        return 0.0;
         }
 
     // Symbol v, meaning 1/(1+i), is standard. A corresponding
     // symbol u, meaning (1+i), is not standard, but should be.
-    long double const u = 1.0L + i;
-    long double z = 0.0L;
+    double const u = 1.0 + i;
+    double z = 0.0;
     for(InputIterator j = first; j != last; ++j)
         {
         z += *j;
@@ -81,7 +78,7 @@ class irr_helper
     irr_helper
         (InputIterator first
         ,InputIterator last
-        ,long double   x
+        ,double        x
         ,int           decimals
         )
         :first_    {first}
@@ -90,12 +87,12 @@ class irr_helper
         ,decimals_ {decimals}
         {}
 
-    long double operator()(long double i)
+    double operator()(double i)
         {
         return fv(first_, last_, i) - x_;
         }
 
-    long double operator()()
+    double operator()()
         {
 // Uncomment to trace iterations:
 //      std::ofstream ofs_trace;
@@ -116,7 +113,7 @@ class irr_helper
                 {return z.root;}
             // Return -100% if NPVs of a priori bounds have same sign.
             case root_not_bracketed:
-                {return -1.0L;}
+                {return -1.0;}
             case improper_bounds:
                 {throw "IRR: improper bounds.";}
             }
@@ -126,15 +123,15 @@ class irr_helper
   private:
     InputIterator first_;
     InputIterator last_;
-    long double   x_;
+    double        x_;
     int           decimals_;
 };
 
 template<typename InputIterator>
-long double irr
+double irr
     (InputIterator first
     ,InputIterator last
-    ,long double x
+    ,double        x
     ,int decimals
     )
 {
