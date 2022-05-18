@@ -99,6 +99,40 @@ T signum(T t)
     return (0 == t) ? 0 : std::signbit(t) ? -1 : 1;
 }
 
+namespace lmi
+{
+// Cf. lmi commit 16afb361c29 .
+
+#define LOGE2L  6.9314718055994530941723E-1L
+#define LOG2EL  1.4426950408889634073599E0L
+
+long double expm1(long double x)
+{
+  if(std::fabs(x) < LOGE2L)
+      {
+      x *= LOG2EL;
+      __asm__("f2xm1" : "=t" (x) : "0" (x));
+      return x;
+      }
+  else
+    return std::exp(x) - 1.0;
+}
+
+long double log1p(long double x)
+{
+  if(std::fabs(x) < 1 - LOGE2L / 2)
+      {
+      long double y = LOGE2L;
+//    __asm__("fldln2");
+//    __asm__("fxch");
+      __asm__("fyl2xp1" : "=t" (x) : "0" (x), "u" (y) : "st(1)");
+      return x;
+      }
+  else
+    return std::log(1.0 + x);
+}
+} // namespace lmi
+
 // Actuarial functions.
 //
 // Some inputs are nonsense, like interest rates less than 100%.

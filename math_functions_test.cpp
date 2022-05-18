@@ -196,6 +196,16 @@ void sample_results()
         << "  double prec, std::pow\n"
         ;
 
+    std::cout
+        << "  " << std::expm1(1.01) << " std::expm1(1.01)\n"
+        << "  " << std::log1p(0.01) << " std::log1p(0.01)\n"
+        << "  " << std::expm1(std::log1p(0.04) / 12) << " std::expm1(std::log1p(0.04) / 12)\n"
+        << "  " << lmi::expm1(1.01) << " lmi::expm1(1.01)\n"
+        << "  " << lmi::log1p(0.01) << " lmi::log1p(0.01)\n"
+        << "  " << lmi::expm1(lmi::log1p(0.04) / 12) << " lmi::expm1(lmi::log1p(0.04) / 12)\n"
+        << std::endl
+        ;
+
     fenv_initialize();
 }
 
