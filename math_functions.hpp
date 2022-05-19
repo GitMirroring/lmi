@@ -24,8 +24,6 @@
 
 #include "config.hpp"
 
-#include "bourn_cast.hpp"
-
 #include <algorithm>                    // max(), min(), transform()
 #include <cmath>                        // expm1(), log1p(), signbit()
 #include <limits>
@@ -103,35 +101,14 @@ T signum(T t)
 
 namespace lmi
 {
-// Cf. lmi commit 16afb361c29 .
-
-#define LOGE2L  6.9314718055994530941723E-1L
-#define LOG2EL  1.4426950408889634073599E0L
-
-inline double expm1(long double x)
+inline double expm1(double x)
 {
-  if(std::fabs(x) < LOGE2L)
-      {
-      x *= LOG2EL;
-      __asm__("f2xm1" : "=t" (x) : "0" (x));
-      return bourn_cast<double>(x);
-      }
-  else
-    return bourn_cast<double>(std::exp(x) - 1.0);
+    return __builtin_expm1(x);
 }
 
-inline double log1p(long double x)
+inline double log1p(double x)
 {
-  if(std::fabs(x) < 1 - LOGE2L / 2)
-      {
-      long double y = LOGE2L;
-//    __asm__("fldln2");
-//    __asm__("fxch");
-      __asm__("fyl2xp1" : "=t" (x) : "0" (x), "u" (y) : "st(1)");
-      return bourn_cast<double>(x);
-      }
-  else
-    return bourn_cast<double>(std::log(1.0 + x));
+    return __builtin_log1p(x);
 }
 } // namespace lmi
 

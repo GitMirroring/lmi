@@ -171,8 +171,8 @@ void sample_results()
         << ", by various methods:\n"
         << "      000000000111111111122\n"
         << "      123456789012345678901\n"
-        << "  " << i_upper_n_over_n_from_i      <long double,12>()(intrate)
-        << "  long double prec, production template\n"
+//      << "  " << i_upper_n_over_n_from_i      <long double,12>()(intrate)
+//      << "  long double prec, production template\n"
         ;
 #if defined LMI_X87
     fenv_precision(fe_ldblprec);
