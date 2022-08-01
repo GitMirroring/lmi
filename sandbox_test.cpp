@@ -28,19 +28,20 @@
 
 /// Induce ambiguity between a class's copy and move ctors.
 ///
-/// If class T has both a copy and a move ctor, both of which
-/// can be considered in overload resolution, then this:
+/// If class T has both a copy and a move ctor, both of which can be
+/// considered in overload resolution, then instantiating this:
 ///   T t {ambiguator<T>{}};
-/// is an error because neither ctor is better than the other.
-/// As clang says:
+/// would be an error because neither ctor is better than the other.
+/// However, detecting that ambiguity in this way:
+///   bool equiplausible = !std::is_constructible_v<T, ambiguator<T>>
+/// is not an error.
+///
+/// The clang-13 diagnostic for attempted instantiation would be:
 ///   error: call to constructor of 'T' is ambiguous
 ///   T t {ambiguator<T>{}};
 ///     ^ ~~~~~~~~~~~~~~~~~
 ///   note: candidate constructor (the implicit copy constructor)
 ///   note: candidate constructor (the implicit move constructor)
-/// Detecting that condition in this way:
-///   bool equiplausible = !std::is_constructible_v<T, ambiguator<T>>
-/// is not an error.
 
 template<typename T>
 struct ambiguator
