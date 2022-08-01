@@ -50,6 +50,12 @@ struct ambiguator
     operator T&&();
 };
 
+// Terse alternatives
+//   well_move_a5able  for  well_move_assignable
+//   well_move_c8ible  for  well_move_constructible
+// were considered, but they looked too much like
+//   a Sable, c Bible
+
 template<typename T> constexpr bool equiplausible_construct()
 {
     return !std::is_constructible_v<T,ambiguator<T>>;
@@ -59,6 +65,14 @@ template<typename T> constexpr bool equiplausible_assign()
 {
     return !std::is_assignable_v<T,ambiguator<T>>;
 }
+
+// This thing is mercifully unnecessary: unnecessary because nothing
+// in this file depends upon it, and mercifully so because there are
+// at least three different notions in the standard:
+//   std::is_copy_constructible
+//   std::copy_constructible
+//   std::copyable
+// and using the name of one as an alias for another is nightmarish.
 
 template<typename T> constexpr bool copyable()
 {
