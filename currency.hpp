@@ -24,10 +24,14 @@
 
 #include "config.hpp"
 
+#include "smf.hpp"                      // well_move_*<>
+
 #include <cmath>                        // rint()
+#include <concepts>
 #include <limits>
 #include <ostream>
 #include <stdexcept>                    // runtime_error
+#include <type_traits>
 #include <vector>
 
 class raw_cents {}; // Tag class.
@@ -45,6 +49,7 @@ class currency
 
   public:
     using data_type = double;
+    static_assert(std::is_arithmetic_v<data_type>);
 
     currency() = default;
     currency(currency const&) = default;
@@ -68,6 +73,12 @@ class currency
 
     data_type m_ = {};
 };
+// Becomes 'regular' below, once equality operators are defined.
+static_assert(std::semiregular<currency>);
+// Move operations deliberately not defined because there is only one
+// data member and it is of a builtin arithmetic type.
+static_assert(!well_move_assignable<currency>);
+static_assert(!well_move_constructible<currency>);
 
 consteval currency operator""_cents(unsigned long long int cents)
 {
@@ -92,6 +103,8 @@ inline bool operator<=(currency lhs, currency rhs)
     {return !operator> (lhs, rhs);}
 inline bool operator>=(currency lhs, currency rhs)
     {return !operator< (lhs, rhs);}
+
+static_assert(std::regular<currency>);
 
 inline currency operator+(currency lhs, currency rhs)
     {return currency {lhs} += rhs;}
