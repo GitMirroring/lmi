@@ -26,8 +26,10 @@
 
 #include "cache_file_reads.hpp"
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 
+#include <concepts>
 #include <string>
 #include <vector>
 
@@ -57,6 +59,10 @@ class LMI_SO FundInfo final
     std::string LongName_  {};
     std::string gloss_     {};
 };
+// Should this class be comparable?
+//static_assert(std::regular<FundInfo>);
+static_assert(well_move_assignable<FundInfo>);
+static_assert(well_move_constructible<FundInfo>);
 
 class LMI_SO FundData final
     :public cache_file_reads<FundData>
@@ -80,6 +86,11 @@ class LMI_SO FundData final
 
     std::vector<FundInfo> FundInfo_ {};
 };
+// Should this class be default-constructible, comparable,
+// copyable, or movable?
+//static_assert(std::regular<FundData>);
+//static_assert(well_move_assignable<FundData>);
+//static_assert(well_move_constructible<FundData>);
 
 inline double FundInfo::ScalarIMF() const
 {

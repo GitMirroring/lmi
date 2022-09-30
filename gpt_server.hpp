@@ -27,7 +27,10 @@
 #include "gpt_state.hpp"
 #include "mc_enum_type_enums.hpp"       // mcenum_emission
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
+
+#include <concepts>
 
 class gpt_input;
 
@@ -64,5 +67,9 @@ class LMI_SO gpt_server final
     double seconds_for_calculations_ {0.0};
     double seconds_for_output_       {0.0};
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<gpt_server>);
+static_assert(well_move_assignable<gpt_server>);
+static_assert(well_move_constructible<gpt_server>);
 
 #endif // gpt_server_hpp

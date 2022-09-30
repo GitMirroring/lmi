@@ -25,10 +25,12 @@
 #include "config.hpp"
 
 #include "datum_base.hpp"
-
+#include "smf.hpp"                      // well_move_*<>
 #include "value_cast.hpp"
 
+#include <concepts>
 #include <string>
+#include <type_traits>
 
 class datum_string_base
     :public datum_base
@@ -48,6 +50,10 @@ class datum_string_base
   private:
     std::string value_;
 };
+static_assert(std::is_abstract_v<datum_string_base>);
+//static_assert(std::regular<datum_string_base>);
+static_assert(well_move_assignable<datum_string_base>);
+//static_assert(well_move_constructible<datum_string_base>);
 
 bool operator==(datum_string_base const&, datum_string_base const&);
 
@@ -63,6 +69,9 @@ class datum_string final
   private:
     void concrete_if_not_pure() override {}
 };
+static_assert(std::regular<datum_string>);
+static_assert(well_move_assignable<datum_string>);
+static_assert(well_move_constructible<datum_string>);
 
 bool operator==(datum_string const&, datum_string const&);
 

@@ -26,7 +26,9 @@
 
 #include "calendar_date.hpp"
 #include "mc_enum_type_enums.hpp"
+#include "smf.hpp"                      // well_move_*<>
 
+#include <concepts>
 #include <string>
 #include <vector>
 
@@ -247,6 +249,10 @@ class yare_input final
     std::vector<mcenum_pmt_strategy > PaymentStrategy                 ;
     std::vector<mcenum_pmt_strategy > CorporationPaymentStrategy      ;
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<yare_input>);
+static_assert(well_move_assignable<yare_input>);
+static_assert(well_move_constructible<yare_input>);
 
 bool is_policy_rated(yare_input const&);
 

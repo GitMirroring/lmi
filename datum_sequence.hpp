@@ -25,11 +25,13 @@
 #include "config.hpp"
 
 #include "datum_string.hpp"
-
+#include "smf.hpp"                      // well_move_*<>
 #include "value_cast.hpp"
 
+//#include <concepts>
 #include <map>
 #include <string>
+#include <type_traits>
 
 /// Abstract base class for MVC input sequences.
 ///
@@ -72,6 +74,10 @@ class sequence_base
 
     void assert_sanity() const;
 };
+static_assert(std::is_abstract_v<datum_base>);
+//static_assert(std::regular<sequence_base>);
+static_assert(well_move_assignable<sequence_base>);
+//static_assert(well_move_constructible<sequence_base>);
 
 bool operator==(sequence_base const&, sequence_base const&);
 

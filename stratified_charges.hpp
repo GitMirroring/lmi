@@ -28,9 +28,11 @@
 #include "cache_file_reads.hpp"
 #include "mc_enum_type_enums.hpp"
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 #include "xml_serializable.hpp"
 
+#include <concepts>
 #include <string>
 #include <vector>
 
@@ -92,6 +94,9 @@ class LMI_SO stratified_entity final
     std::vector<double> values_ {};
     std::string         gloss_  {};
 };
+static_assert(std::regular<stratified_entity>);
+static_assert(well_move_assignable<stratified_entity>);
+static_assert(well_move_constructible<stratified_entity>);
 
 /// Rates that depend upon the amount they're multiplied by.
 

@@ -29,9 +29,11 @@
 #include "mc_enum.hpp"
 #include "mc_enum_types.hpp"
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 #include "xml_serializable.hpp"
 
+#include <concepts>
 #include <string>
 
 /// Parameters of a rounding rule.
@@ -63,6 +65,10 @@ class LMI_SO rounding_parameters final
     mce_rounding_style style_    {r_indeterminate};
     std::string        gloss_    {};
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<rounding_parameters>);
+static_assert(well_move_assignable<rounding_parameters>);
+static_assert(well_move_constructible<rounding_parameters>);
 
 /// Product rounding rules.
 ///

@@ -27,9 +27,11 @@
 #include "any_member.hpp"
 #include "cache_file_reads.hpp"
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 #include "xml_serializable.hpp"
 
+#include <concepts>
 #include <string>
 
 /// A single product datum: a string with an optional gloss.
@@ -60,6 +62,9 @@ class glossed_string final
     std::string datum_ {};
     std::string gloss_ {};
 };
+static_assert(std::regular<glossed_string>);
+static_assert(well_move_assignable<glossed_string>);
+static_assert(well_move_constructible<glossed_string>);
 
 class product_data;
 

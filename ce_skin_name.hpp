@@ -25,7 +25,9 @@
 #include "config.hpp"
 
 #include "mc_enum.hpp"
+#include "smf.hpp"                      // well_move_*<>
 
+#include <concepts>
 #include <string>
 #include <vector>
 
@@ -75,5 +77,8 @@ class ce_skin_name final
 
     std::string value_;
 };
+static_assert(std::regular<ce_skin_name>);
+static_assert(well_move_assignable<ce_skin_name>);
+static_assert(well_move_constructible<ce_skin_name>);
 
 #endif // ce_skin_name_hpp

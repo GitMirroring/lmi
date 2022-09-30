@@ -27,7 +27,10 @@
 #include "mc_enum_type_enums.hpp"       // mcenum_emission
 #include "mec_state.hpp"
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
+
+#include <concepts>
 
 class mec_input;
 
@@ -64,5 +67,9 @@ class LMI_SO mec_server final
     double seconds_for_calculations_ {0.0};
     double seconds_for_output_       {0.0};
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<mec_server>);
+static_assert(well_move_assignable<mec_server>);
+static_assert(well_move_constructible<mec_server>);
 
 #endif // mec_server_hpp

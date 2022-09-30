@@ -24,14 +24,17 @@
 #include "any_member.hpp"
 
 #include "crtp_base.hpp"                // abstract_base
+#include "smf.hpp"                      // well_move_*<>
 #include "test_tools.hpp"
 
 #include <cmath>                        // exp()
+//#include <concepts>
 #include <functional>
 #include <iostream>
 #include <istream>
 #include <ostream>
 #include <sstream>
+#include <type_traits>
 
 struct base_datum : private lmi::abstract_base<base_datum>
 {
@@ -46,6 +49,10 @@ struct base_datum : private lmi::abstract_base<base_datum>
 
     int sane;
 };
+static_assert(std::is_abstract_v<base_datum>);
+//static_assert(std::regular<base_datum>);
+static_assert(well_move_assignable<base_datum>);
+//static_assert(well_move_constructible<base_datum>);
 
 // Unused stub.
 std::istream& operator>>(std::istream& is, base_datum&      )
@@ -68,6 +75,9 @@ struct derived_datum final
   private:
     void concrete_if_not_pure() override {}
 };
+static_assert(std::regular<derived_datum>);
+static_assert(well_move_assignable<derived_datum>);
+static_assert(well_move_constructible<derived_datum>);
 
 // Unused stub.
 std::istream& operator>>(std::istream& is, derived_datum&      )

@@ -26,9 +26,11 @@
 
 #include "ledger_evaluator.hpp"
 #include "mc_enum_type_enums.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 #include "xml_lmi.hpp"
 
+#include <concepts>
 #include <iosfwd>
 #include <memory>                       // shared_ptr
 #include <string>
@@ -133,6 +135,10 @@ class LMI_SO Ledger final
     // from which we want to shield other classes where possible.
     std::vector<mcenum_run_basis> run_bases_;
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<Ledger>);
+static_assert(well_move_assignable<Ledger>);
+static_assert(well_move_constructible<Ledger>);
 
 std::vector<double> numeric_vector
     (Ledger const&      ledger

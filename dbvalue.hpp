@@ -25,9 +25,11 @@
 #include "config.hpp"
 
 #include "dbindex.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 #include "xml_lmi_fwd.hpp"
 
+#include <concepts>
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -104,6 +106,9 @@ class LMI_SO database_entity final
     // Glosses are deprecated.
     std::string         gloss_;
 };
+static_assert(std::regular<database_entity>);
+static_assert(well_move_assignable<database_entity>);
+static_assert(well_move_constructible<database_entity>);
 
 LMI_SO std::vector<int> const& maximum_database_dimensions();
 

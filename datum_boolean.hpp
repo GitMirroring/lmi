@@ -25,6 +25,9 @@
 #include "config.hpp"
 
 #include "datum_base.hpp"
+#include "smf.hpp"                      // well_move_*<>
+
+#include <concepts>
 
 class datum_boolean final
     :public datum_base
@@ -45,6 +48,9 @@ class datum_boolean final
 
     bool value_;
 };
+static_assert(std::semiregular<datum_boolean>);
+static_assert(well_move_assignable<datum_boolean>);
+static_assert(well_move_constructible<datum_boolean>);
 
 bool operator==(datum_boolean const&, datum_boolean const&);
 

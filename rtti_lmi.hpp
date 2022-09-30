@@ -24,11 +24,14 @@
 
 #include "config.hpp"
 
+#include "smf.hpp"                      // well_move_*<>
+
 #if defined __GNUC__
 #   include <cstdlib>                   // free()
 #   include <cxxabi.h>
 #endif // defined __GNUC__
 
+#include <concepts>
 #include <ostream>
 #include <string>
 #include <type_traits>
@@ -135,6 +138,10 @@ class TypeInfo final
   private:
     std::type_info const* ti_;
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<TypeInfo>);
+static_assert(well_move_assignable<TypeInfo>);
+static_assert(well_move_constructible<TypeInfo>);
 
 inline std::ostream& operator<<(std::ostream& os, TypeInfo const& z)
 {

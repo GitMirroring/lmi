@@ -25,9 +25,12 @@
 #include "config.hpp"
 
 #include "crtp_base.hpp"                // abstract_base
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 
+//#include <concepts>
 #include <iosfwd>
+#include <type_traits>
 
 /// Base class for GUI input fields.
 ///
@@ -46,6 +49,10 @@ class LMI_SO datum_base : private lmi::abstract_base<datum_base>
   private:
     bool enabled_ {true};
 };
+static_assert(std::is_abstract_v<datum_base>);
+//static_assert(std::regular<datum_base>);
+static_assert(well_move_assignable<datum_base>);
+//static_assert(well_move_constructible<datum_base>);
 
 std::istream& operator>>(std::istream&, datum_base&);
 std::ostream& operator<<(std::ostream&, datum_base const&);

@@ -25,9 +25,12 @@
 #include "config.hpp"
 
 #include "crtp_base.hpp"                // abstract_base
+#include "smf.hpp"                      // well_move_*<>
 
+//#include <concepts>
 #include <ostream>
 #include <string>
+#include <type_traits>
 #include <typeinfo>
 
 /// Abstract class any_entity specifies the interface required for
@@ -45,6 +48,10 @@ class any_entity : private lmi::abstract_base<any_entity>
   private:
     virtual any_entity& assign(std::string const&) = 0;
 };
+static_assert(std::is_abstract_v<any_entity>);
+//static_assert(std::regular<any_entity>);
+static_assert(well_move_assignable<any_entity>);
+//static_assert(well_move_constructible<any_entity>);
 
 /// Design notes: numeric stream output.
 ///

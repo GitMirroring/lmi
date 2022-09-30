@@ -25,7 +25,9 @@
 #include "config.hpp"
 
 #include "datum_base.hpp"
+#include "smf.hpp"                      // well_move_*<>
 
+#include <concepts>
 #include <string>
 #include <type_traits>
 #include <typeinfo>
@@ -288,6 +290,10 @@ class tn_range final
     Number maximum_;
     Number value_;
 };
+// concepts cannot be templated
+//static_assert(std::regular<tn_range>);
+//static_assert(well_move_assignable<tn_range>);
+//static_assert(well_move_constructible<tn_range>);
 
 // Define these few equality operators inline.
 //

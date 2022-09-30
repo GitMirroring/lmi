@@ -374,6 +374,13 @@ tn_range<Number,Trammel>::tn_range()
     ,value_   {trammel_.default_initializer()}
 {
     trammel_.assert_sanity();
+// These assertions could be
+//  - copied to the other ctors
+//  - factored out into a function that all ctors would call
+//  - moved to a dtor (which is presently undeclared)
+static_assert(std::regular<tn_range<Number,Trammel>>);
+static_assert(well_move_assignable<tn_range<Number,Trammel>>);
+static_assert(well_move_constructible<tn_range<Number,Trammel>>);
 }
 
 template<typename Number, typename Trammel>

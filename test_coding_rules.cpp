@@ -27,10 +27,12 @@
 #include "miscellany.hpp"               // begins_with(), split_into_lines()
 #include "path.hpp"
 #include "pcre_regex.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "ssize_lmi.hpp"
 #include "unwind.hpp"                   // scoped_unwind_toggler
 
 #include <algorithm>                    // is_sorted()
+#include <concepts>
 #include <ctime>                        // time_t
 #include <iomanip>
 #include <ios>
@@ -1178,6 +1180,9 @@ class statistics
     int lines_   {0};
     int defects_ {0};
 };
+static_assert(std::semiregular<statistics>);
+static_assert(well_move_assignable<statistics>);
+static_assert(well_move_constructible<statistics>);
 
 statistics& statistics::operator+=(statistics const& z)
 {

@@ -26,8 +26,10 @@
 
 #include "mc_enum_type_enums.hpp"       // mcenum_emission
 #include "path.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 
+#include <concepts>
 #include <memory>                       // shared_ptr
 #include <vector>
 
@@ -60,6 +62,10 @@ class LMI_SO illustrator final
     double seconds_for_calculations_;
     double seconds_for_output_;
 };
+// Should this class be default-constructible?
+//static_assert(std::regular<illustrator>);
+static_assert(well_move_assignable<illustrator>);
+static_assert(well_move_constructible<illustrator>);
 
 LMI_SO Input const& default_cell();
 

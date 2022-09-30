@@ -25,8 +25,10 @@
 #include "config.hpp"
 
 #include "mc_enum.hpp"
+#include "smf.hpp"                      // well_move_*<>
 #include "so_attributes.hpp"
 
+#include <concepts>
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -85,6 +87,9 @@ class LMI_SO ce_product_name final
 
     std::string value_;
 };
+static_assert(std::regular<ce_product_name>);
+static_assert(well_move_assignable<ce_product_name>);
+static_assert(well_move_constructible<ce_product_name>);
 
 bool operator==(std::string const&, ce_product_name const&);
 
